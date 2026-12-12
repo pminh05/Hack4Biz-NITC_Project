@@ -1,0 +1,341 @@
+{
+  "skills": {
+    "ai-prompt-engineering-safety-review": {
+      "commit": "661f6a79af554bc8dde726805b757a35b3a6224a",
+      "computedHash": "ddd4b034c77151f5e470bb97a492564efbc2e19d01410afe3ac599f7c1c35a19",
+      "skillPath": "skills/ai-prompt-engineering-safety-review/SKILL.md",
+      "source": "github/awesome-copilot",
+      "sourceType": "github"
+    },
+    "analytics-insights": {
+      "commit": "fa70a77738a7b55bd1929bc676b03fe69dc2cc02",
+      "computedHash": "81649ff864002f250c38a27ff43a2bb59d77bdff8ea713aa57295c423512f443",
+      "skillPath": "skills/analytics-insights/SKILL.md",
+      "source": "mrthames/lean-pm-skills",
+      "sourceType": "github"
+    },
+    "analyze": {
+      "commit": "ac1fedc80c3113d3e2dee55b7c5a17ff887d0c25",
+      "computedHash": "e2357b25219372781f4ade269f1548c7f95c51ca57e1955a8640a7a0cd56b39c",
+      "skillPath": "data/skills/analyze/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "build-dashboard": {
+      "commit": "ac1fedc80c3113d3e2dee55b7c5a17ff887d0c25",
+      "computedHash": "e37e26000f4642eac60fcaf689cea136dfead1be7719cbb138639c3f6c42dfd7",
+      "skillPath": "data/skills/build-dashboard/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "build-vs-buy": {
+      "commit": "fa70a77738a7b55bd1929bc676b03fe69dc2cc02",
+      "computedHash": "12e1d1b54bb700bd7627aaa6a5090705ecee3d535d6994f81a8e1965dee3efd2",
+      "skillPath": "skills/build-vs-buy/SKILL.md",
+      "source": "mrthames/lean-pm-skills",
+      "sourceType": "github"
+    },
+    "business-case": {
+      "commit": "fa70a77738a7b55bd1929bc676b03fe69dc2cc02",
+      "computedHash": "8f4d0efa9dbb7dcc6121a1291ce0b5e30013037e074f2f73a88f3433adc283ae",
+      "skillPath": "skills/business-case/SKILL.md",
+      "source": "mrthames/lean-pm-skills",
+      "sourceType": "github"
+    },
+    "competitive-response": {
+      "commit": "fa70a77738a7b55bd1929bc676b03fe69dc2cc02",
+      "computedHash": "0ac5f68346d9501333bd96a270599be74a2356e62efe210fabff9bd300f3ccf7",
+      "skillPath": "skills/competitive-response/SKILL.md",
+      "source": "mrthames/lean-pm-skills",
+      "sourceType": "github"
+    },
+    "create-viz": {
+      "commit": "ac1fedc80c3113d3e2dee55b7c5a17ff887d0c25",
+      "computedHash": "5fb839a14d8a38d2516fcfc749026cf80c2ec04526754f9059f280f29e926707",
+      "skillPath": "data/skills/create-viz/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "data-context-extractor": {
+      "commit": "ac1fedc80c3113d3e2dee55b7c5a17ff887d0c25",
+      "computedHash": "12def1688b911e63324761d526d8da588fb64959e61f0a94da76db5ec8c3cbd3",
+      "skillPath": "data/skills/data-context-extractor/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "data-visualization": {
+      "commit": "ac1fedc80c3113d3e2dee55b7c5a17ff887d0c25",
+      "computedHash": "2d313aa0dc3624db43c11139b10cb2e3e7a264fae1a687ad097d3d0a2fad016b",
+      "skillPath": "data/skills/data-visualization/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "diagnosing-bugs": {
+      "commit": "26fa27ad68141638ee4bc87a99b37dbca79a13da",
+      "computedHash": "87c78ae966e591f9ceb177789cc5cc9de69277cd26679ffd36ca5300f430d513",
+      "skillPath": "skills/engineering/diagnosing-bugs/SKILL.md",
+      "source": "mattpocock/skills",
+      "sourceType": "github"
+    },
+    "discovery-process": {
+      "commit": "fa70a77738a7b55bd1929bc676b03fe69dc2cc02",
+      "computedHash": "12c7d1d796a4876ab1ce2370bd856757eacae8abeb74d18f769827b11153b684",
+      "skillPath": "skills/discovery-process/SKILL.md",
+      "source": "mrthames/lean-pm-skills",
+      "sourceType": "github"
+    },
+    "epic-definition": {
+      "commit": "fa70a77738a7b55bd1929bc676b03fe69dc2cc02",
+      "computedHash": "e09594db3fe0cde2fcfeb0a31ea7ee3f51ef93541a6d6df4ef303b8d865dff7a",
+      "skillPath": "skills/epic-definition/SKILL.md",
+      "source": "mrthames/lean-pm-skills",
+      "sourceType": "github"
+    },
+    "experiment-design": {
+      "commit": "fa70a77738a7b55bd1929bc676b03fe69dc2cc02",
+      "computedHash": "042d7ec338475a4eb5528dc68d3742a18b13bd7ec2e795e36989c4eec7eddac5",
+      "skillPath": "skills/experiment-design/SKILL.md",
+      "source": "mrthames/lean-pm-skills",
+      "sourceType": "github"
+    },
+    "explore-data": {
+      "commit": "ac1fedc80c3113d3e2dee55b7c5a17ff887d0c25",
+      "computedHash": "d70b247b5675b4bcd7f3c2921f0d4b230f967288ad7c4e66fe553ea682a8ab2f",
+      "skillPath": "data/skills/explore-data/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "feature-specification": {
+      "commit": "fa70a77738a7b55bd1929bc676b03fe69dc2cc02",
+      "computedHash": "4df62aac59bde24346467d01f69cab308aff1ead6b7bf0b23390df3b8e0989d8",
+      "skillPath": "skills/feature-specification/SKILL.md",
+      "source": "mrthames/lean-pm-skills",
+      "sourceType": "github"
+    },
+    "feature-sunset": {
+      "commit": "fa70a77738a7b55bd1929bc676b03fe69dc2cc02",
+      "computedHash": "dd1083f9837c424af79c8263a57fe0b79a554d6ef3ce2d84768d1b39524e26c5",
+      "skillPath": "skills/feature-sunset/SKILL.md",
+      "source": "mrthames/lean-pm-skills",
+      "sourceType": "github"
+    },
+    "financial-analysis": {
+      "commit": "fa70a77738a7b55bd1929bc676b03fe69dc2cc02",
+      "computedHash": "ffb01c7521cf49d655ab2adaf2c475625a08fa484e76e1a315d2dd5990d3892c",
+      "skillPath": "skills/financial-analysis/SKILL.md",
+      "source": "mrthames/lean-pm-skills",
+      "sourceType": "github"
+    },
+    "go-to-market-planning": {
+      "commit": "fa70a77738a7b55bd1929bc676b03fe69dc2cc02",
+      "computedHash": "74d986599ffe912343987e955077987f740916277c5dd7389cec9d7a4e58441a",
+      "skillPath": "skills/go-to-market-planning/SKILL.md",
+      "source": "mrthames/lean-pm-skills",
+      "sourceType": "github"
+    },
+    "grill-me": {
+      "commit": "26fa27ad68141638ee4bc87a99b37dbca79a13da",
+      "computedHash": "ab1acb9fbd9eaee03da254abb8a8de228d1e7a07475fe959da4a5eefa34ea4b9",
+      "skillPath": "skills/productivity/grill-me/SKILL.md",
+      "source": "mattpocock/skills",
+      "sourceType": "github"
+    },
+    "grill-with-docs": {
+      "commit": "26fa27ad68141638ee4bc87a99b37dbca79a13da",
+      "computedHash": "02e258f41d210f9b2e7cce9faf62b3c59e8fcebe5d2736369c3cd07d471324f8",
+      "skillPath": "skills/engineering/grill-with-docs/SKILL.md",
+      "source": "mattpocock/skills",
+      "sourceType": "github"
+    },
+    "grilling": {
+      "commit": "26fa27ad68141638ee4bc87a99b37dbca79a13da",
+      "computedHash": "d5a97de4772ce8bd340be2870235fe94a0c97ec19cfb33f1d9459d59a9dbbd40",
+      "skillPath": "skills/productivity/grilling/SKILL.md",
+      "source": "mattpocock/skills",
+      "sourceType": "github"
+    },
+    "growth-retention-diagnostics": {
+      "commit": "fa70a77738a7b55bd1929bc676b03fe69dc2cc02",
+      "computedHash": "382946f807c1f4531b764bcf156a2f3843ea0c9fa5f1a7b3e895f475a1694858",
+      "skillPath": "skills/growth-retention-diagnostics/SKILL.md",
+      "source": "mrthames/lean-pm-skills",
+      "sourceType": "github"
+    },
+    "mermaid-diagrams": {
+      "commit": "3027f20f3181758385a1bb8c022d4041dfb4de84",
+      "computedHash": "c425d7bc17756e5c0538e57286a008b18a45d0967401695c003692badf0cb37a",
+      "skillPath": "skills/mermaid-diagrams/SKILL.md",
+      "source": "softaworks/agent-toolkit",
+      "sourceType": "github"
+    },
+    "metrics-review": {
+      "commit": "fa70a77738a7b55bd1929bc676b03fe69dc2cc02",
+      "computedHash": "56c0fd843f7f16df32db9c887289ee12311b830f15bb46ced97a4cb60652cd19",
+      "skillPath": "skills/metrics-review/SKILL.md",
+      "source": "mrthames/lean-pm-skills",
+      "sourceType": "github"
+    },
+    "okr-goal-setting": {
+      "commit": "fa70a77738a7b55bd1929bc676b03fe69dc2cc02",
+      "computedHash": "2094c0d195b4a2858871172f3bc60c92e176d318581f89af408754bb716bfe12",
+      "skillPath": "skills/okr-goal-setting/SKILL.md",
+      "source": "mrthames/lean-pm-skills",
+      "sourceType": "github"
+    },
+    "openapi-spec-generation": {
+      "commit": "5f9deaac0f4162d47171d2ba67981ef7ddac9252",
+      "computedHash": "7d034b06630d89c13d4ac440529eb1832ac8643beddb62ba68fc05324e0a21f1",
+      "skillPath": "plugins/documentation-generation/skills/openapi-spec-generation/SKILL.md",
+      "source": "wshobson/agents",
+      "sourceType": "github"
+    },
+    "post-mortem": {
+      "commit": "fa70a77738a7b55bd1929bc676b03fe69dc2cc02",
+      "computedHash": "a58184fa93aaab7526409da0001a55ba37de24037581a91c2575c914bb68edcd",
+      "skillPath": "skills/post-mortem/SKILL.md",
+      "source": "mrthames/lean-pm-skills",
+      "sourceType": "github"
+    },
+    "prd-writing": {
+      "commit": "fa70a77738a7b55bd1929bc676b03fe69dc2cc02",
+      "computedHash": "45f3f3985c140b1f61651fcc3c8c400cb5e950c8d2523060d08fcd950bfd7e72",
+      "skillPath": "skills/prd-writing/SKILL.md",
+      "source": "mrthames/lean-pm-skills",
+      "sourceType": "github"
+    },
+    "pricing-packaging": {
+      "commit": "fa70a77738a7b55bd1929bc676b03fe69dc2cc02",
+      "computedHash": "8ee714752004dc18f573a9fefa1d9aaae3e212068ce9d05e8f702d224b578509",
+      "skillPath": "skills/pricing-packaging/SKILL.md",
+      "source": "mrthames/lean-pm-skills",
+      "sourceType": "github"
+    },
+    "product-strategy-vision": {
+      "commit": "fa70a77738a7b55bd1929bc676b03fe69dc2cc02",
+      "computedHash": "f9cd342193bd7a4f01d66f5821412c6c35da84f0218dab519c3213a6afebe7d9",
+      "skillPath": "skills/product-strategy-vision/SKILL.md",
+      "source": "mrthames/lean-pm-skills",
+      "sourceType": "github"
+    },
+    "roadmap-planning": {
+      "commit": "fa70a77738a7b55bd1929bc676b03fe69dc2cc02",
+      "computedHash": "4f88dc1719bd088d020c7f9c6ab7630e32a64d33b872c7bcce8bb6d247362d46",
+      "skillPath": "skills/roadmap-planning/SKILL.md",
+      "source": "mrthames/lean-pm-skills",
+      "sourceType": "github"
+    },
+    "sprint-release-planning": {
+      "commit": "fa70a77738a7b55bd1929bc676b03fe69dc2cc02",
+      "computedHash": "ad8e2c5e0366338012d974c300c2652c8656871d1c985197b284c9a8e92de5c8",
+      "skillPath": "skills/sprint-release-planning/SKILL.md",
+      "source": "mrthames/lean-pm-skills",
+      "sourceType": "github"
+    },
+    "sql-queries": {
+      "commit": "ac1fedc80c3113d3e2dee55b7c5a17ff887d0c25",
+      "computedHash": "b466ccfeda5f2b46338652bf0994ff8f6938bc1743cf18d65cb6cb42f7551429",
+      "skillPath": "data/skills/sql-queries/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "stakeholder-alignment": {
+      "commit": "fa70a77738a7b55bd1929bc676b03fe69dc2cc02",
+      "computedHash": "a8c3ff675640e7831569eedd2ab34ade093cf85087de82e886af22bbd643ece9",
+      "skillPath": "skills/stakeholder-alignment/SKILL.md",
+      "source": "mrthames/lean-pm-skills",
+      "sourceType": "github"
+    },
+    "statistical-analysis": {
+      "commit": "ac1fedc80c3113d3e2dee55b7c5a17ff887d0c25",
+      "computedHash": "4242cec3fbadc3d0621935c2d2c31546320aa8447059d529df61b7ceb7fb849d",
+      "skillPath": "data/skills/statistical-analysis/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "story-breakdown": {
+      "commit": "fa70a77738a7b55bd1929bc676b03fe69dc2cc02",
+      "computedHash": "dd724f6fbf953db6869c8bb11a07b0afa9ebc589b86d551c0ccb1d2b6a9b55e3",
+      "skillPath": "skills/story-breakdown/SKILL.md",
+      "source": "mrthames/lean-pm-skills",
+      "sourceType": "github"
+    },
+    "story-writing": {
+      "commit": "fa70a77738a7b55bd1929bc676b03fe69dc2cc02",
+      "computedHash": "059f71d909ef0c4019fd82e5655946e676b7610d748c42507d324405689af122",
+      "skillPath": "skills/story-writing/SKILL.md",
+      "source": "mrthames/lean-pm-skills",
+      "sourceType": "github"
+    },
+    "tdd": {
+      "commit": "26fa27ad68141638ee4bc87a99b37dbca79a13da",
+      "computedHash": "bffd3030bb0bf970d839dbff3e643492a45932d2a33e61edc8f193f4f69159a1",
+      "skillPath": "skills/engineering/tdd/SKILL.md",
+      "source": "mattpocock/skills",
+      "sourceType": "github"
+    },
+    "tech-debt-communication": {
+      "commit": "fa70a77738a7b55bd1929bc676b03fe69dc2cc02",
+      "computedHash": "f24e269d923a429932bdd1b4b7e4e8df0e36c64649f43f7863efab3cb6f53902",
+      "skillPath": "skills/tech-debt-communication/SKILL.md",
+      "source": "mrthames/lean-pm-skills",
+      "sourceType": "github"
+    },
+    "to-spec": {
+      "commit": "26fa27ad68141638ee4bc87a99b37dbca79a13da",
+      "computedHash": "eb934b5eda9523c7853a2741544bd4721ee1bea471f5a04f8397827f67bdbdda",
+      "skillPath": "skills/engineering/to-spec/SKILL.md",
+      "source": "mattpocock/skills",
+      "sourceType": "github"
+    },
+    "to-tickets": {
+      "commit": "26fa27ad68141638ee4bc87a99b37dbca79a13da",
+      "computedHash": "47fd8213fdeb06518742443d9acee53deeded22572a88d8528dfca523234503b",
+      "skillPath": "skills/engineering/to-tickets/SKILL.md",
+      "source": "mattpocock/skills",
+      "sourceType": "github"
+    },
+    "user-research-methods": {
+      "commit": "fa70a77738a7b55bd1929bc676b03fe69dc2cc02",
+      "computedHash": "ac668486eaadf82923235335c4bc0887964a0df79f93f284d1058430d759aeaf",
+      "skillPath": "skills/user-research-methods/SKILL.md",
+      "source": "mrthames/lean-pm-skills",
+      "sourceType": "github"
+    },
+    "user-stories": {
+      "commit": "9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef",
+      "computedHash": "6459465d5eaa1d61b5af3b20e97545a480c0c2bd05023e7bb1b88049886b92ad",
+      "skillPath": "pm-execution/skills/user-stories/SKILL.md",
+      "source": "phuryn/pm-skills",
+      "sourceType": "github"
+    },
+    "validate-data": {
+      "commit": "ac1fedc80c3113d3e2dee55b7c5a17ff887d0c25",
+      "computedHash": "987f2eed5fcb84cc84f62f3c38636dffffe0356c8b1caa36bd152568987e25c3",
+      "skillPath": "data/skills/validate-data/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "wait-what": {
+      "commit": "26fa27ad68141638ee4bc87a99b37dbca79a13da",
+      "computedHash": "70c9bf9f5a84b6849760f9492f569d5aa12307a0310323fde5f583144730c26c",
+      "skillPath": "skills/productivity/wait-what/SKILL.md",
+      "source": "mattpocock/skills",
+      "sourceType": "github"
+    },
+    "webapp-testing": {
+      "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+      "computedHash": "48cd9a742a59250edec6db89cf081ef5465f365e2133f6d6c5e29c380b754b7d",
+      "skillPath": "skills/webapp-testing/SKILL.md",
+      "source": "anthropics/skills",
+      "sourceType": "github"
+    },
+    "write-query": {
+      "commit": "ac1fedc80c3113d3e2dee55b7c5a17ff887d0c25",
+      "computedHash": "61003e8fe94e9f44de8920f54dbf98c4252153e2c2ac014d7c867d69f02606c4",
+      "skillPath": "data/skills/write-query/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
