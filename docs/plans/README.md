@@ -86,9 +86,9 @@ Mỗi lượt chạy một đợt. Hai plan trong đợt chạy song song, trừ
 | P06 | xong · astryx doctor đạt 26/26 | 021fb44 |
 | P07 | xong · 20 test API, `pnpm dev` chạy cả hai | e8a29db |
 | P08 | xong · 6 màn khách, đi trọn SME0009, SME0007 | 37120d2 |
-| P09 | đang chạy (đợt 5) | |
+| P09 | xong · 4 hồ sơ đi trọn, chat 6 câu mẫu | 0e151e2 |
 | P10 | xong · duyệt, trả lại, tham số, 13/13, dấu vết agent | a20ecfd |
-| P11 | chưa chạy | |
+| P11 | đang chạy (đợt 6) | |
 | P12 | xong · 2 nghiêm trọng, 6 quan trọng, 11 nhỏ; đang sửa | (báo cáo) |
 
 ## Ghi chú giữa các đợt
