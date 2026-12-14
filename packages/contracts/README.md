@@ -1,0 +1,25 @@
+# @biz/contracts
+
+Zod schemas, and the types inferred from them, for everything that crosses a block boundary: dataset rows, outputs of agent steps 2–9, parameters, LLM calls, run traces, API bodies and errors. No logic and no I/O, so the web app can import it too.
+
+| File | Holds | Trace |
+| --- | --- | --- |
+| `number.ts` | `TracedNumber` `{ value, display, source: { table, column, rows }, formula }`, `TracedItem` | [ASM §6.4-P5](../../docs/0.%20ASSIGNMENT.md:130) |
+| `case.ts` | `CaseRow` (the 38 columns of [all_cases.json](../../ref/prototype/all_cases.json)), one row schema per per-case table, `CaseData`, `CaseSummary` | [ASM §Crit-Penalty](../../docs/0.%20ASSIGNMENT.md:193), [§6.4-P4](../../docs/0.%20ASSIGNMENT.md:129) |
+| `role.ts`, `status.ts` | `Role`: owner, accountant, rm, ops. `CaseStatus`: none … approved, returned | [ASM §6.4-P1](../../docs/0.%20ASSIGNMENT.md:126), [§6.4-P3](../../docs/0.%20ASSIGNMENT.md:128) |
+| `params.ts` | `Params` (keys of the engine `DEFAULTS`), `ParamsPatch`, `PARAM_RANGES` | [ASM §5.3](../../docs/0.%20ASSIGNMENT.md:93) |
+| `steps.ts` | `Forecast`, `Analysis`, `Eligibility`, `Feasibility`, `Ranking`, `Gate`, `Scope`, `Recommendation`, `RecoType`, and `Evaluation` (the whole result) | [ASM §6.2](../../docs/0.%20ASSIGNMENT.md:109), [§AppA](../../docs/0.%20ASSIGNMENT.md:199) |
+| `llm.ts` | `LlmJob`, `LlmCall`, `GuardVerdict`, and the JSON output of each of the 4 jobs | [ASM §6.4-P2](../../docs/0.%20ASSIGNMENT.md:127), [§6.4-P4](../../docs/0.%20ASSIGNMENT.md:129) |
+| `trace.ts` | `StepName` (the 10 steps in order), `StepTrace`, `RunTrace` | [ASM §6.4-P5](../../docs/0.%20ASSIGNMENT.md:130) |
+| `api.ts` | Body and response of the 13 endpoints of the [Contract](../../ref/prototype/canvas/Contract.dc.html) plus `GET /cases`, `GET /runs/{runId}/trace`, `POST /demo/reset`; `ENDPOINTS` (method, path, roles); `ApiError`, `ERROR_STATUS` | [ASM §6.4-P2](../../docs/0.%20ASSIGNMENT.md:127), [§Crit-Penalty](../../docs/0.%20ASSIGNMENT.md:193) |
+| `atom.ts` | `AtomInput`, `Atom`: what `pnpm atom` hands to a block | |
+
+Choices other blocks rely on:
+
+- Rows keep the dataset column names and its TEXT values (strings), as the prototype engine reads them.
+- Step outputs keep the key names of `evaluate` in [engine_body.js](../../ref/prototype/engine_body.js). They were written from its real output and are checked against it in [engine-shape.test.ts](../data/src/engine-shape.test.ts).
+- `Infinity` (no limit: an unsecured product needs no funding source) parses to `null`, the same value it has after a JSON round trip.
+- Defaults are not here: they live in `packages/agent/params.ts`. Merge a `ParamsPatch` onto them, then parse `Params`.
+- Besides the 5 Contract error codes there are `NOT_FOUND` 404, `FORBIDDEN_ROLE` 403 and `INVALID_INPUT` 422.
+
+Test on its own: `pnpm vitest run --project @biz/contracts`.

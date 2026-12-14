@@ -1,0 +1,180 @@
+import { z } from 'zod';
+import { CaseSummary } from './case.ts';
+import { AskAnswer, DossierDraft, HealthExplanation } from './llm.ts';
+import { TracedItem } from './number.ts';
+import { Params, ParamsPatch } from './params.ts';
+import { Role } from './role.ts';
+import { CaseStatus } from './status.ts';
+import { Cause, DocItem, Forecast, Gate, Metrics, NonLoanOption, ProductEval, RecoType, Scope } from './steps.ts';
+import { RunStatus, RunTrace, StepTrace } from './trace.ts';
+
+// /api/v1, per ref/prototype/canvas/Contract.dc.html. There is no disburse, sign or loan-approval
+// endpoint [ASM §6.4-P2]; each request reads only the case in its path [ASM §Crit-Penalty].
+
+export const ERROR_STATUS = {
+  CONSENT_REQUIRED: 403, // [ASM §6.4-P3] no data consent yet
+  AWAITING_RM: 423, // [ASM §6.4-P1] customer asks for advice the RM has not approved
+  INVALID_STATE: 409, // wrong state for the action (already consented, run in progress, already approved)
+  REASON_REQUIRED: 422, // return without a reason
+  LLM_UNAVAILABLE: 502, // a code-written sentence is returned instead; never blocks the flow
+  // Generic HTTP errors the Contract table leaves implicit:
+  NOT_FOUND: 404,
+  FORBIDDEN_ROLE: 403,
+  INVALID_INPUT: 422, // empty text, params out of range, malformed body
+} as const;
+export type ErrorCode = keyof typeof ERROR_STATUS;
+export const ErrorCode = z.enum(Object.keys(ERROR_STATUS) as [ErrorCode, ...ErrorCode[]]);
+export const ApiError = z.object({
+  error: z.object({ code: ErrorCode, message: z.string(), trace_id: z.string() }),
+});
+export type ApiError = z.infer<typeof ApiError>;
+
+const caseId = z.string().regex(/^SME\d{4}$/);
+export const CaseIdParam = z.object({ id: caseId });
+export const RunIdParam = z.object({ runId: z.string().min(1) });
+
+// POST /cases/{id}/consent
+export const ConsentScopes = z.object({ cic: z.boolean(), acct: z.boolean(), inv: z.boolean() });
+export const ConsentBody = z.object({ scopes: ConsentScopes });
+export const ConsentResponse = z.object({ consentAt: z.iso.datetime(), scopes: ConsentScopes });
+
+// GET /cases/{id}/snapshot: inputs for the accountant to check, each with its source
+export const SnapshotResponse = z.object({ caseId, items: z.array(TracedItem) });
+
+// POST /cases/{id}/flags
+export const FlagBody = z.object({ text: z.string().trim().min(1) });
+export const FlagResponse = z.object({ flagId: z.string() });
+
+// POST /cases/{id}/runs
+export const RunBody = z.object({ submitDate: z.iso.date().optional() });
+export const RunStarted = z.object({ runId: z.string(), status: CaseStatus });
+
+// GET /runs/{runId}: ten steps, the current one, the status
+export const RunView = z.object({
+  runId: z.string(),
+  caseId,
+  status: RunStatus,
+  currentStep: z.number().int().min(1).max(10).nullable(),
+  steps: z.array(StepTrace),
+});
+
+// GET /cases/{id}/health: B(k) for 26 weeks, KPIs, causes, assumptions [ASM §6.2-Forecast]
+export const HealthResponse = z.object({
+  caseId,
+  runId: z.string(),
+  forecast: Forecast,
+  metrics: Metrics,
+  causes: z.array(Cause),
+  kpis: z.array(TracedItem),
+  assumptions: z.array(z.string()),
+  explanation: HealthExplanation.nullable(),
+});
+
+// GET /cases/{id}/dossier: type, top option, comparison, VPBank option, documents, non-loan plan
+export const DossierResponse = z.object({
+  caseId,
+  runId: z.string(),
+  status: CaseStatus,
+  type: RecoType,
+  top: ProductEval.nullable(),
+  ranking: z.array(ProductEval),
+  excluded: z.array(ProductEval),
+  vpb: Scope,
+  gate: Gate,
+  nonLoan: z.array(NonLoanOption),
+  docs: z.array(DocItem),
+  conditional: z.array(z.string()),
+  remaining: z.number(),
+  kpis: z.array(TracedItem),
+  draft: DossierDraft.nullable(),
+  rmNote: z.string(),
+});
+
+// POST /cases/{id}/review. The server enforces the reason on return (REASON_REQUIRED).
+export const ReviewBody = z.object({ action: z.enum(['approve', 'return']), reason: z.string().optional() });
+export const ReviewResponse = z.object({ status: CaseStatus });
+
+// PATCH /cases/{id}/note: every RM edit is logged [ASM §6.4-P1]
+export const NoteBody = z.object({ note: z.string() });
+export const Edit = z.object({
+  caseId,
+  field: z.string(),
+  before: z.string(),
+  after: z.string(),
+  by: z.string(),
+  at: z.iso.datetime(),
+});
+
+// POST /cases/{id}/ask
+export const AskBody = z.object({ question: z.string().trim().min(1) });
+export const AskResponse = AskAnswer.extend({ fallback: z.boolean() });
+
+// GET, PUT /params: PUT returns the effect on the sample cases
+export const ParamsResponse = z.object({ params: Params });
+export const Outcome = z.object({ type: RecoType, topId: z.string().nullable(), need: z.number() });
+export const ImpactRow = z.object({ caseId, before: Outcome, after: Outcome, changed: z.boolean() });
+export const ParamsUpdateResponse = z.object({ params: Params, impact: z.array(ImpactRow) });
+
+// GET /audit: append-only log
+export const AuditQuery = z.object({
+  caseId: caseId.optional(),
+  from: z.iso.datetime().optional(),
+  to: z.iso.datetime().optional(),
+});
+export const AuditEvent = z.object({
+  at: z.iso.datetime(),
+  actor: z.string(),
+  role: z.union([Role, z.literal('agent')]),
+  caseId: caseId.nullable(),
+  action: z.string(),
+});
+export const AuditResponse = z.object({ events: z.array(AuditEvent) });
+
+// GET /selftest
+export const SelfTest = z.object({ id: z.string(), label: z.string(), pass: z.boolean(), detail: z.string() });
+export const SelfTestResponse = z.object({ tests: z.array(SelfTest) });
+
+// Added for the demo: GET /cases, GET /runs/{runId}/trace, POST /demo/reset
+export const QueueItem = CaseSummary.extend({
+  status: CaseStatus,
+  type: RecoType.nullable(),
+  need: z.number().nullable(),
+  hasFlag: z.boolean(),
+});
+export const CasesResponse = z.object({ cases: z.array(QueueItem) });
+export const DemoResetBody = z.object({ caseId: caseId.optional() });
+export const DemoResetResponse = z.object({ reset: z.array(caseId) });
+
+type Endpoint = {
+  method: 'GET' | 'POST' | 'PUT' | 'PATCH';
+  path: string;
+  roles: readonly Role[]; // the "Vai" column of the Contract
+  params?: z.ZodType;
+  query?: z.ZodType;
+  body?: z.ZodType;
+  response: z.ZodType;
+};
+
+const SME = ['owner', 'accountant'] as const;
+const ALL = ['owner', 'accountant', 'rm', 'ops'] as const;
+const id = CaseIdParam;
+
+export const ENDPOINTS = {
+  consent: { method: 'POST', path: '/cases/{id}/consent', roles: ['owner'], params: id, body: ConsentBody, response: ConsentResponse },
+  snapshot: { method: 'GET', path: '/cases/{id}/snapshot', roles: ['accountant'], params: id, response: SnapshotResponse },
+  flag: { method: 'POST', path: '/cases/{id}/flags', roles: ['accountant'], params: id, body: FlagBody, response: FlagResponse },
+  startRun: { method: 'POST', path: '/cases/{id}/runs', roles: ['accountant'], params: id, body: RunBody, response: RunStarted },
+  run: { method: 'GET', path: '/runs/{runId}', roles: [...SME, 'rm'], params: RunIdParam, response: RunView },
+  health: { method: 'GET', path: '/cases/{id}/health', roles: [...SME, 'rm'], params: id, response: HealthResponse },
+  dossier: { method: 'GET', path: '/cases/{id}/dossier', roles: [...SME, 'rm'], params: id, response: DossierResponse },
+  review: { method: 'POST', path: '/cases/{id}/review', roles: ['rm'], params: id, body: ReviewBody, response: ReviewResponse },
+  note: { method: 'PATCH', path: '/cases/{id}/note', roles: ['rm'], params: id, body: NoteBody, response: Edit },
+  ask: { method: 'POST', path: '/cases/{id}/ask', roles: [...SME, 'rm'], params: id, body: AskBody, response: AskResponse },
+  getParams: { method: 'GET', path: '/params', roles: ['ops'], response: ParamsResponse },
+  putParams: { method: 'PUT', path: '/params', roles: ['ops'], body: ParamsPatch, response: ParamsUpdateResponse },
+  audit: { method: 'GET', path: '/audit', roles: ['ops', 'rm'], query: AuditQuery, response: AuditResponse },
+  selftest: { method: 'GET', path: '/selftest', roles: ['ops'], response: SelfTestResponse },
+  cases: { method: 'GET', path: '/cases', roles: ALL, response: CasesResponse },
+  trace: { method: 'GET', path: '/runs/{runId}/trace', roles: ['ops', 'rm'], params: RunIdParam, response: RunTrace },
+  demoReset: { method: 'POST', path: '/demo/reset', roles: ALL, body: DemoResetBody, response: DemoResetResponse },
+} as const satisfies Record<string, Endpoint>;

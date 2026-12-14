@@ -1,0 +1,12 @@
+{
+  "name": "@biz/web",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@astryxdesign/cli": "^0.7.23",
+    "@astryxdesign/core": "^0.7.23",
+    "@astryxdesign/theme-neutral": "^0.7.23",
+    "@stylexjs/stylex": "^0.19.2"
+  }
+}
