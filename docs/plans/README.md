@@ -89,7 +89,7 @@ Mỗi lượt chạy một đợt. Hai plan trong đợt chạy song song, trừ
 | P09 | đang chạy (đợt 5) | |
 | P10 | xong · duyệt, trả lại, tham số, 13/13, dấu vết agent | a20ecfd |
 | P11 | chưa chạy | |
-| P12 | đang chạy (chạy sớm, song song P09) | |
+| P12 | xong · 2 nghiêm trọng, 6 quan trọng, 11 nhỏ; đang sửa | (báo cáo) |
 
 ## Ghi chú giữa các đợt
 
