@@ -84,8 +84,8 @@ Mỗi lượt chạy một đợt. Hai plan trong đợt chạy song song, trừ
 | P04 | xong · 68 test, đã chạy thử OpenRouter thật | 20cdda3 |
 | P05 | xong · 41 test, tự kiểm 13/13 | a6dcc7d |
 | P06 | xong · astryx doctor đạt 26/26 | 021fb44 |
-| P07 | đang chạy (đợt 4) | |
-| P08 | chưa chạy | |
+| P07 | xong · 20 test API, `pnpm dev` chạy cả hai | e8a29db |
+| P08 | đang chạy (đợt 4) | |
 | P09 | chưa chạy | |
 | P10 | chưa chạy | |
 | P11 | chưa chạy | |
@@ -100,3 +100,4 @@ Mỗi lượt chạy một đợt. Hai plan trong đợt chạy song song, trừ
 - Sau đợt 2: vài chuỗi engine giữ nguyên từ prototype còn mã nội bộ ("ở T21", "(§AppA-7)"). P08, P09 không được hiện nguyên văn cho khách; dùng `plainNum` như prototype.
 - Sau đợt 2, chạy thử OpenRouter thật: `z-ai/glm-5.3:free` bị giới hạn lượt (HTTP 429) ở mọi lần gọi; `upstage/solar-mini-4-5` dùng được 93% câu trả lời, rẻ nhất. Nên cân nhắc đưa solar lên làm model chính trong `.env` (người dùng quyết).
 - Sau đợt 3: màn gắn vào router ở `apps/web/src/routes.ts` (thêm component làm tham số cuối của dòng trong `SCREENS`); màn không tự vẽ banner, dòng miễn trừ, tab hay PageHeader vì khung đã có. Gọi API bằng `useCase().act(...)` và `useApiData(...)`. Orchestrator: `createOrchestrator()` trong `@biz/agent`, lỗi `OrchestratorError` có `.code`, `.status`.
+- Sau đợt 4 (P07): danh sách hồ sơ (`GET /cases`) có thêm `runId` của lượt đang chạy, để màn khách theo dõi lượt chạy lại sau khi chuyên viên trả hồ sơ. `LLM_MODE=mock` trong `.env` để demo không cần mạng.
