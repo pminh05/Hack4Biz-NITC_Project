@@ -87,7 +87,7 @@ Mỗi lượt chạy một đợt. Hai plan trong đợt chạy song song, trừ
 | P07 | xong · 20 test API, `pnpm dev` chạy cả hai | e8a29db |
 | P08 | đang chạy (đợt 4) | |
 | P09 | chưa chạy | |
-| P10 | chưa chạy | |
+| P10 | đang chạy (chạy sớm, song song P08) | |
 | P11 | chưa chạy | |
 | P12 | chưa chạy | |
 
