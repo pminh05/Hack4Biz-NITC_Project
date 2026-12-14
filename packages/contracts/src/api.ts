@@ -92,7 +92,8 @@ export const DossierResponse = z.object({
 
 // POST /cases/{id}/review. The server enforces the reason on return (REASON_REQUIRED).
 export const ReviewBody = z.object({ action: z.enum(['approve', 'return']), reason: z.string().optional() });
-export const ReviewResponse = z.object({ status: CaseStatus });
+// runId: the rerun Bizziz starts after a return, to poll with GET /runs/{runId}.
+export const ReviewResponse = z.object({ status: CaseStatus, runId: z.string().optional() });
 
 // PATCH /cases/{id}/note: every RM edit is logged [ASM §6.4-P1]
 export const NoteBody = z.object({ note: z.string() });
@@ -142,6 +143,7 @@ export const QueueItem = CaseSummary.extend({
   type: RecoType.nullable(),
   need: z.number().nullable(),
   hasFlag: z.boolean(),
+  runId: z.string().nullable().default(null), // current run, so a rerun after an RM return can be followed
 });
 export const CasesResponse = z.object({ cases: z.array(QueueItem) });
 export const DemoResetBody = z.object({ caseId: caseId.optional() });

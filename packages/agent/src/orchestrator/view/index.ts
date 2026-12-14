@@ -133,7 +133,7 @@ export function queue(ctx: Ctx): Cases {
     const st = ctx.store.getCase(c.sme_id);
     const run = st?.doneRunId ? getRun(ctx.store, st.doneRunId) : null;
     const hasFlag = !!st?.consentAt && ctx.store.one('SELECT 1 AS n FROM flags WHERE case_id = ? AND at >= ?', c.sme_id, st.consentAt) != null;
-    return { ...c, status: st?.status ?? 'none', type: (run?.type as Cases['cases'][number]['type']) ?? null, need: run?.need ?? null, hasFlag };
+    return { ...c, status: st?.status ?? 'none', type: (run?.type as Cases['cases'][number]['type']) ?? null, need: run?.need ?? null, hasFlag, runId: st?.runId ?? null };
   });
   return { cases };
 }
