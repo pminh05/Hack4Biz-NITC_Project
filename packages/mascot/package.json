@@ -1,0 +1,26 @@
+{
+  "name": "@biz/mascot",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "preview": "vite --open /preview.html",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "open-bot-avatar": "^0.5.2"
+  },
+  "peerDependencies": {
+    "react": ">=18"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "vite": "^8.4.3"
+  }
+}
