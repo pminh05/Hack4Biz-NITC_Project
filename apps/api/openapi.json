@@ -1,0 +1,3738 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Biziness API",
+    "version": "0.1.0",
+    "description": "Generated from @biz/contracts by apps/api/src/openapi.ts. No disburse, sign or loan-approval endpoint."
+  },
+  "servers": [
+    {
+      "url": "/api/v1"
+    }
+  ],
+  "x-roles": [
+    "owner",
+    "accountant",
+    "rm",
+    "ops"
+  ],
+  "paths": {
+    "/cases": {
+      "get": {
+        "operationId": "cases",
+        "x-roles": [
+          "owner",
+          "accountant",
+          "rm",
+          "ops"
+        ],
+        "parameters": [
+          {
+            "name": "X-Role",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Role"
+            },
+            "description": "Allowed: owner, accountant, rm, ops"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CasesResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN_ROLE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "INVALID_INPUT",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/cases/{id}/consent": {
+      "post": {
+        "operationId": "consent",
+        "x-roles": [
+          "owner"
+        ],
+        "parameters": [
+          {
+            "name": "X-Role",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Role"
+            },
+            "description": "Allowed: owner"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^SME\\d{4}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConsentBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsentResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN_ROLE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "INVALID_STATE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "INVALID_INPUT",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/cases/{id}/snapshot": {
+      "get": {
+        "operationId": "snapshot",
+        "x-roles": [
+          "accountant"
+        ],
+        "parameters": [
+          {
+            "name": "X-Role",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Role"
+            },
+            "description": "Allowed: accountant"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^SME\\d{4}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SnapshotResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN_ROLE | CONSENT_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "INVALID_INPUT",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/cases/{id}/flags": {
+      "post": {
+        "operationId": "flag",
+        "x-roles": [
+          "accountant"
+        ],
+        "parameters": [
+          {
+            "name": "X-Role",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Role"
+            },
+            "description": "Allowed: accountant"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^SME\\d{4}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FlagBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FlagResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN_ROLE | CONSENT_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "INVALID_INPUT",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/cases/{id}/runs": {
+      "post": {
+        "operationId": "startRun",
+        "x-roles": [
+          "accountant"
+        ],
+        "parameters": [
+          {
+            "name": "X-Role",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Role"
+            },
+            "description": "Allowed: accountant"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^SME\\d{4}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RunBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunStarted"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN_ROLE | CONSENT_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "INVALID_STATE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "INVALID_INPUT",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/cases/{id}/health": {
+      "get": {
+        "operationId": "health",
+        "x-roles": [
+          "owner",
+          "accountant",
+          "rm"
+        ],
+        "parameters": [
+          {
+            "name": "X-Role",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Role"
+            },
+            "description": "Allowed: owner, accountant, rm"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^SME\\d{4}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN_ROLE | CONSENT_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "INVALID_INPUT",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/cases/{id}/dossier": {
+      "get": {
+        "operationId": "dossier",
+        "x-roles": [
+          "owner",
+          "accountant",
+          "rm"
+        ],
+        "parameters": [
+          {
+            "name": "X-Role",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Role"
+            },
+            "description": "Allowed: owner, accountant, rm"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^SME\\d{4}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DossierResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN_ROLE | CONSENT_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "INVALID_INPUT",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "423": {
+            "description": "AWAITING_RM",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/cases/{id}/ask": {
+      "post": {
+        "operationId": "ask",
+        "x-roles": [
+          "owner",
+          "accountant",
+          "rm"
+        ],
+        "parameters": [
+          {
+            "name": "X-Role",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Role"
+            },
+            "description": "Allowed: owner, accountant, rm"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^SME\\d{4}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AskBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AskResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN_ROLE | CONSENT_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "INVALID_INPUT",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "LLM_UNAVAILABLE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/runs/{runId}": {
+      "get": {
+        "operationId": "run",
+        "x-roles": [
+          "owner",
+          "accountant",
+          "rm"
+        ],
+        "parameters": [
+          {
+            "name": "X-Role",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Role"
+            },
+            "description": "Allowed: owner, accountant, rm"
+          },
+          {
+            "name": "runId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "caseId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^SME\\d{4}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunView"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN_ROLE | CONSENT_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "INVALID_INPUT",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/runs/{runId}/trace": {
+      "get": {
+        "operationId": "trace",
+        "x-roles": [
+          "ops",
+          "rm"
+        ],
+        "parameters": [
+          {
+            "name": "X-Role",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Role"
+            },
+            "description": "Allowed: ops, rm"
+          },
+          {
+            "name": "runId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "caseId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^SME\\d{4}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunTrace"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN_ROLE | CONSENT_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "INVALID_INPUT",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/cases/{id}/review": {
+      "post": {
+        "operationId": "review",
+        "x-roles": [
+          "rm"
+        ],
+        "parameters": [
+          {
+            "name": "X-Role",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Role"
+            },
+            "description": "Allowed: rm"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^SME\\d{4}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN_ROLE | CONSENT_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "INVALID_STATE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "INVALID_INPUT | REASON_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/cases/{id}/note": {
+      "patch": {
+        "operationId": "note",
+        "x-roles": [
+          "rm"
+        ],
+        "parameters": [
+          {
+            "name": "X-Role",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Role"
+            },
+            "description": "Allowed: rm"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^SME\\d{4}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NoteBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Edit"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN_ROLE | CONSENT_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "INVALID_STATE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "INVALID_INPUT",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/params": {
+      "get": {
+        "operationId": "getParams",
+        "x-roles": [
+          "ops"
+        ],
+        "parameters": [
+          {
+            "name": "X-Role",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Role"
+            },
+            "description": "Allowed: ops"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ParamsResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN_ROLE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "INVALID_INPUT",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "putParams",
+        "x-roles": [
+          "ops"
+        ],
+        "parameters": [
+          {
+            "name": "X-Role",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Role"
+            },
+            "description": "Allowed: ops"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ParamsPatch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ParamsUpdateResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN_ROLE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "INVALID_INPUT",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/audit": {
+      "get": {
+        "operationId": "audit",
+        "x-roles": [
+          "ops",
+          "rm"
+        ],
+        "parameters": [
+          {
+            "name": "X-Role",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Role"
+            },
+            "description": "Allowed: ops, rm"
+          },
+          {
+            "name": "caseId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^SME\\d{4}$"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN_ROLE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "INVALID_INPUT",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/selftest": {
+      "get": {
+        "operationId": "selftest",
+        "x-roles": [
+          "ops"
+        ],
+        "parameters": [
+          {
+            "name": "X-Role",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Role"
+            },
+            "description": "Allowed: ops"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SelfTestResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN_ROLE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "INVALID_INPUT",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/demo/reset": {
+      "post": {
+        "operationId": "demoReset",
+        "x-roles": [
+          "owner",
+          "accountant",
+          "rm",
+          "ops"
+        ],
+        "parameters": [
+          {
+            "name": "X-Role",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Role"
+            },
+            "description": "Allowed: owner, accountant, rm, ops"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DemoResetBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DemoResetResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN_ROLE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "INVALID_STATE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "INVALID_INPUT",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AdviceScope": {
+        "type": "string",
+        "enum": [
+          "thi_truong",
+          "chi_vpbank"
+        ]
+      },
+      "ApiError": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "$ref": "#/components/schemas/ErrorCode"
+              },
+              "message": {
+                "type": "string"
+              },
+              "trace_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "message",
+              "trace_id"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "additionalProperties": false
+      },
+      "AskBody": {
+        "type": "object",
+        "properties": {
+          "question": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "question"
+        ],
+        "additionalProperties": false
+      },
+      "AskResponse": {
+        "type": "object",
+        "properties": {
+          "answer": {
+            "type": "string",
+            "minLength": 1
+          },
+          "numberIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "fallback": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "answer",
+          "numberIds",
+          "fallback"
+        ],
+        "additionalProperties": false
+      },
+      "AuditEvent": {
+        "type": "object",
+        "properties": {
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "actor": {
+            "type": "string"
+          },
+          "role": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Role"
+              },
+              {
+                "type": "string",
+                "const": "agent"
+              }
+            ]
+          },
+          "caseId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^SME\\d{4}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "action": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "at",
+          "actor",
+          "role",
+          "caseId",
+          "action"
+        ],
+        "additionalProperties": false
+      },
+      "AuditResponse": {
+        "type": "object",
+        "properties": {
+          "events": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AuditEvent"
+            }
+          }
+        },
+        "required": [
+          "events"
+        ],
+        "additionalProperties": false
+      },
+      "CaseStatus": {
+        "type": "string",
+        "enum": [
+          "none",
+          "consented",
+          "running",
+          "draft",
+          "pending",
+          "approved",
+          "returned"
+        ]
+      },
+      "CasesResponse": {
+        "type": "object",
+        "properties": {
+          "cases": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QueueItem"
+            }
+          }
+        },
+        "required": [
+          "cases"
+        ],
+        "additionalProperties": false
+      },
+      "Cause": {
+        "type": "object",
+        "properties": {
+          "k": {
+            "type": "string"
+          },
+          "ev": {
+            "type": "string"
+          },
+          "src": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "k",
+          "ev",
+          "src"
+        ],
+        "additionalProperties": false
+      },
+      "Collateral": {
+        "type": "string",
+        "enum": [
+          "khong",
+          "hang_ton",
+          "bat_dong_san",
+          "may_moc",
+          "dat_nong_nghiep",
+          "kho_nong_san"
+        ]
+      },
+      "ConsentBody": {
+        "type": "object",
+        "properties": {
+          "scopes": {
+            "$ref": "#/components/schemas/ConsentScopes"
+          }
+        },
+        "required": [
+          "scopes"
+        ],
+        "additionalProperties": false
+      },
+      "ConsentResponse": {
+        "type": "object",
+        "properties": {
+          "consentAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "scopes": {
+            "$ref": "#/components/schemas/ConsentScopes"
+          }
+        },
+        "required": [
+          "consentAt",
+          "scopes"
+        ],
+        "additionalProperties": false
+      },
+      "ConsentScopes": {
+        "type": "object",
+        "properties": {
+          "cic": {
+            "type": "boolean"
+          },
+          "acct": {
+            "type": "boolean"
+          },
+          "inv": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "cic",
+          "acct",
+          "inv"
+        ],
+        "additionalProperties": false
+      },
+      "DemoResetBody": {
+        "type": "object",
+        "properties": {
+          "caseId": {
+            "type": "string",
+            "pattern": "^SME\\d{4}$"
+          }
+        },
+        "additionalProperties": false
+      },
+      "DemoResetResponse": {
+        "type": "object",
+        "properties": {
+          "reset": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^SME\\d{4}$"
+            }
+          }
+        },
+        "required": [
+          "reset"
+        ],
+        "additionalProperties": false
+      },
+      "DocItem": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "have": {
+            "type": "boolean"
+          },
+          "who": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "src": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "have",
+          "who",
+          "kind",
+          "src"
+        ],
+        "additionalProperties": false
+      },
+      "DossierDraft": {
+        "type": "object",
+        "properties": {
+          "rationale": {
+            "type": "string",
+            "minLength": 1
+          },
+          "risks": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "benefits": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "rmNote": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "rationale",
+          "risks",
+          "benefits",
+          "rmNote"
+        ],
+        "additionalProperties": false
+      },
+      "DossierResponse": {
+        "type": "object",
+        "properties": {
+          "caseId": {
+            "type": "string",
+            "pattern": "^SME\\d{4}$"
+          },
+          "runId": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/CaseStatus"
+          },
+          "type": {
+            "$ref": "#/components/schemas/RecoType"
+          },
+          "top": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProductEval"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ranking": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductEval"
+            }
+          },
+          "excluded": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductEval"
+            }
+          },
+          "vpb": {
+            "$ref": "#/components/schemas/Scope"
+          },
+          "gate": {
+            "$ref": "#/components/schemas/Gate"
+          },
+          "nonLoan": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NonLoanOption"
+            }
+          },
+          "docs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DocItem"
+            }
+          },
+          "conditional": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "remaining": {
+            "type": "number"
+          },
+          "kpis": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TracedItem"
+            }
+          },
+          "draft": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DossierDraft"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rmNote": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "caseId",
+          "runId",
+          "status",
+          "type",
+          "top",
+          "ranking",
+          "excluded",
+          "vpb",
+          "gate",
+          "nonLoan",
+          "docs",
+          "conditional",
+          "remaining",
+          "kpis",
+          "draft",
+          "rmNote"
+        ],
+        "additionalProperties": false
+      },
+      "Edit": {
+        "type": "object",
+        "properties": {
+          "caseId": {
+            "type": "string",
+            "pattern": "^SME\\d{4}$"
+          },
+          "field": {
+            "type": "string"
+          },
+          "before": {
+            "type": "string"
+          },
+          "after": {
+            "type": "string"
+          },
+          "by": {
+            "type": "string"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          }
+        },
+        "required": [
+          "caseId",
+          "field",
+          "before",
+          "after",
+          "by",
+          "at"
+        ],
+        "additionalProperties": false
+      },
+      "ErrorCode": {
+        "type": "string",
+        "enum": [
+          "CONSENT_REQUIRED",
+          "AWAITING_RM",
+          "INVALID_STATE",
+          "REASON_REQUIRED",
+          "LLM_UNAVAILABLE",
+          "NOT_FOUND",
+          "FORBIDDEN_ROLE",
+          "INVALID_INPUT"
+        ]
+      },
+      "Fail": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/FailCode"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "FailCode": {
+        "type": "string",
+        "enum": [
+          "§AppA-1",
+          "§AppA-2",
+          "§AppA-3",
+          "§AppA-4",
+          "§AppA-5",
+          "§AppA-6",
+          "§AppA-7",
+          "§AppA-8",
+          "§AppA-9",
+          "§AppA-10"
+        ]
+      },
+      "FlagBody": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "FlagResponse": {
+        "type": "object",
+        "properties": {
+          "flagId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "flagId"
+        ],
+        "additionalProperties": false
+      },
+      "Forecast": {
+        "type": "object",
+        "properties": {
+          "traced": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "$ref": "#/components/schemas/TracedNumber"
+            }
+          },
+          "b0": {
+            "type": "number"
+          },
+          "weeks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Week"
+            }
+          },
+          "minB": {
+            "type": "number"
+          },
+          "minWeek": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "firstNeg": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lastNeg": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "negWeeks": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "opex": {
+            "type": "number"
+          },
+          "buffer": {
+            "type": "number"
+          },
+          "deficit": {
+            "type": "number"
+          },
+          "need": {
+            "type": "number"
+          },
+          "thinWeeks": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            }
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "deficit",
+              "thin",
+              "ok"
+            ]
+          },
+          "critical": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              },
+              {
+                "type": "string",
+                "const": ""
+              }
+            ]
+          },
+          "criticalSrc": {
+            "type": "string"
+          },
+          "criticalAssumed": {
+            "type": "boolean"
+          },
+          "recoverWeek": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "returnsPositive": {
+            "type": "boolean"
+          },
+          "fileMatch": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "b0",
+          "weeks",
+          "minB",
+          "minWeek",
+          "firstNeg",
+          "lastNeg",
+          "negWeeks",
+          "opex",
+          "buffer",
+          "deficit",
+          "need",
+          "thinWeeks",
+          "status",
+          "critical",
+          "criticalSrc",
+          "criticalAssumed",
+          "recoverWeek",
+          "returnsPositive",
+          "fileMatch"
+        ],
+        "additionalProperties": false
+      },
+      "Gate": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/GateReason"
+        }
+      },
+      "GateReason": {
+        "type": "object",
+        "properties": {
+          "k": {
+            "type": "string"
+          },
+          "ev": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "k",
+          "ev"
+        ],
+        "additionalProperties": false
+      },
+      "GuardCheck": {
+        "type": "string",
+        "enum": [
+          "mask",
+          "numbers",
+          "banned",
+          "schema"
+        ]
+      },
+      "GuardVerdict": {
+        "type": "object",
+        "properties": {
+          "pass": {
+            "type": "boolean"
+          },
+          "failures": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "check": {
+                  "$ref": "#/components/schemas/GuardCheck"
+                },
+                "detail": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "check",
+                "detail"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "pass",
+          "failures"
+        ],
+        "additionalProperties": false
+      },
+      "HealthExplanation": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sentences": {
+            "minItems": 2,
+            "maxItems": 4,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "required": [
+          "title",
+          "sentences"
+        ],
+        "additionalProperties": false
+      },
+      "HealthResponse": {
+        "type": "object",
+        "properties": {
+          "caseId": {
+            "type": "string",
+            "pattern": "^SME\\d{4}$"
+          },
+          "runId": {
+            "type": "string"
+          },
+          "forecast": {
+            "$ref": "#/components/schemas/Forecast"
+          },
+          "metrics": {
+            "$ref": "#/components/schemas/Metrics"
+          },
+          "causes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Cause"
+            }
+          },
+          "kpis": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TracedItem"
+            }
+          },
+          "assumptions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "explanation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HealthExplanation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "caseId",
+          "runId",
+          "forecast",
+          "metrics",
+          "causes",
+          "kpis",
+          "assumptions",
+          "explanation"
+        ],
+        "additionalProperties": false
+      },
+      "ImpactRow": {
+        "type": "object",
+        "properties": {
+          "caseId": {
+            "type": "string",
+            "pattern": "^SME\\d{4}$"
+          },
+          "before": {
+            "$ref": "#/components/schemas/Outcome"
+          },
+          "after": {
+            "$ref": "#/components/schemas/Outcome"
+          },
+          "changed": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "caseId",
+          "before",
+          "after",
+          "changed"
+        ],
+        "additionalProperties": false
+      },
+      "LlmCall": {
+        "type": "object",
+        "properties": {
+          "job": {
+            "$ref": "#/components/schemas/LlmJob"
+          },
+          "caseId": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "fallbackUsed": {
+            "type": "boolean"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "live",
+              "mock"
+            ]
+          },
+          "promptVersion": {
+            "type": "string"
+          },
+          "tokensIn": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "tokensOut": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "costUsd": {
+            "type": "number",
+            "minimum": 0
+          },
+          "ms": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "guard": {
+            "$ref": "#/components/schemas/GuardVerdict"
+          },
+          "usedTemplate": {
+            "type": "boolean"
+          },
+          "error": {
+            "type": "string"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          }
+        },
+        "required": [
+          "job",
+          "caseId",
+          "model",
+          "fallbackUsed",
+          "mode",
+          "promptVersion",
+          "tokensIn",
+          "tokensOut",
+          "costUsd",
+          "ms",
+          "guard",
+          "usedTemplate",
+          "at"
+        ],
+        "additionalProperties": false
+      },
+      "LlmJob": {
+        "type": "string",
+        "enum": [
+          "explainHealth",
+          "draftDossier",
+          "ask",
+          "classifyFlag"
+        ]
+      },
+      "Metrics": {
+        "type": "object",
+        "properties": {
+          "traced": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "$ref": "#/components/schemas/TracedNumber"
+            }
+          },
+          "gm": {
+            "type": "number"
+          },
+          "opexR": {
+            "type": "number"
+          },
+          "structural": {
+            "type": "boolean"
+          },
+          "rev12": {
+            "type": "number"
+          },
+          "cogs12": {
+            "type": "number"
+          },
+          "arOpen": {
+            "type": "number"
+          },
+          "arOver": {
+            "type": "number"
+          },
+          "apOpen": {
+            "type": "number"
+          },
+          "apOver": {
+            "type": "number"
+          },
+          "dso": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "dpo": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "cic": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "overdue": {
+            "type": "boolean"
+          },
+          "debt": {
+            "type": "number"
+          },
+          "limitTotal": {
+            "type": "number"
+          },
+          "unused": {
+            "type": "number"
+          },
+          "limitUsed": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "limitRate": {
+            "type": "number"
+          },
+          "collateral": {
+            "$ref": "#/components/schemas/Collateral"
+          },
+          "collateralValue": {
+            "type": "number"
+          },
+          "topCust": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "topShare": {
+            "type": "number"
+          },
+          "lossOrders": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrderRow"
+            }
+          },
+          "months": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "m": {
+                  "type": "string"
+                },
+                "rev": {
+                  "type": "number"
+                },
+                "cogs": {
+                  "type": "number"
+                },
+                "opex": {
+                  "type": "number"
+                },
+                "ebitda": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "m",
+                "rev",
+                "cogs",
+                "opex",
+                "ebitda"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "gm",
+          "opexR",
+          "structural",
+          "rev12",
+          "cogs12",
+          "arOpen",
+          "arOver",
+          "apOpen",
+          "apOver",
+          "dso",
+          "dpo",
+          "cic",
+          "overdue",
+          "debt",
+          "limitTotal",
+          "unused",
+          "limitUsed",
+          "limitRate",
+          "collateral",
+          "collateralValue",
+          "topCust",
+          "topShare",
+          "lossOrders",
+          "months"
+        ],
+        "additionalProperties": false
+      },
+      "NonLoanOption": {
+        "type": "object",
+        "properties": {
+          "k": {
+            "type": "string"
+          },
+          "amount": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "detail": {
+            "type": "string"
+          },
+          "src": {
+            "type": "string"
+          },
+          "confirm": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "k",
+          "amount",
+          "detail",
+          "src",
+          "confirm"
+        ],
+        "additionalProperties": false
+      },
+      "NoteBody": {
+        "type": "object",
+        "properties": {
+          "note": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "note"
+        ],
+        "additionalProperties": false
+      },
+      "OrderRow": {
+        "type": "object",
+        "properties": {
+          "order_id": {
+            "type": "string"
+          },
+          "sme_id": {
+            "type": "string"
+          },
+          "customer_code": {
+            "type": "string"
+          },
+          "phan_loai_khach": {
+            "type": "string"
+          },
+          "ngay_ky": {
+            "type": "string"
+          },
+          "ngay_giao_du_kien": {
+            "type": "string"
+          },
+          "ngay_thu_tien_du_kien": {
+            "type": "string"
+          },
+          "gia_tri_hop_dong_vnd": {
+            "type": "string"
+          },
+          "chi_phi_thuc_hien_vnd": {
+            "type": "string"
+          },
+          "da_tam_ung_vnd": {
+            "type": "string"
+          },
+          "trang_thai": {
+            "type": "string"
+          },
+          "ngoai_te": {
+            "type": "string"
+          },
+          "ty_gia_quy_doi": {
+            "type": "string"
+          },
+          "la_nguon_tai_tro_don_hang": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "order_id",
+          "sme_id",
+          "customer_code",
+          "phan_loai_khach",
+          "ngay_ky",
+          "ngay_giao_du_kien",
+          "ngay_thu_tien_du_kien",
+          "gia_tri_hop_dong_vnd",
+          "chi_phi_thuc_hien_vnd",
+          "da_tam_ung_vnd",
+          "trang_thai",
+          "ngoai_te",
+          "ty_gia_quy_doi",
+          "la_nguon_tai_tro_don_hang"
+        ],
+        "additionalProperties": false
+      },
+      "Outcome": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "$ref": "#/components/schemas/RecoType"
+          },
+          "topId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "need": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "type",
+          "topId",
+          "need"
+        ],
+        "additionalProperties": false
+      },
+      "Params": {
+        "$ref": "#/components/schemas/ParamsShape"
+      },
+      "ParamsPatch": {
+        "type": "object",
+        "properties": {
+          "evalDate": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "submitDate": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              },
+              {
+                "type": "string",
+                "const": ""
+              }
+            ]
+          },
+          "bufferDays": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 60
+          },
+          "bufferMin": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 200000000
+          },
+          "minAmount": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 500000000
+          },
+          "loanCover": {
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 1
+          },
+          "partialCover": {
+            "type": "number",
+            "minimum": 0.2,
+            "maximum": 0.7
+          },
+          "structuralPP": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 0.05
+          },
+          "rateMode": {
+            "type": "string",
+            "enum": [
+              "cic",
+              "max"
+            ]
+          },
+          "cicFactor": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            ],
+            "items": false,
+            "minItems": 5,
+            "maxItems": 5
+          },
+          "youngBonus": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 0.3
+          },
+          "tenorRule": {
+            "type": "string",
+            "enum": [
+              "strict",
+              "soft"
+            ]
+          },
+          "revUnsecuredCap": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 8000000000
+          },
+          "minUseDays": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 30
+          },
+          "marketplaceDays": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 90
+          },
+          "w": {
+            "$ref": "#/components/schemas/Weights"
+          },
+          "wUrgent": {
+            "$ref": "#/components/schemas/Weights"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ParamsResponse": {
+        "type": "object",
+        "properties": {
+          "params": {
+            "$ref": "#/components/schemas/Params"
+          }
+        },
+        "required": [
+          "params"
+        ],
+        "additionalProperties": false
+      },
+      "ParamsShape": {
+        "type": "object",
+        "properties": {
+          "evalDate": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "submitDate": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              },
+              {
+                "type": "string",
+                "const": ""
+              }
+            ]
+          },
+          "bufferDays": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 60
+          },
+          "bufferMin": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 200000000
+          },
+          "minAmount": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 500000000
+          },
+          "loanCover": {
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 1
+          },
+          "partialCover": {
+            "type": "number",
+            "minimum": 0.2,
+            "maximum": 0.7
+          },
+          "structuralPP": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 0.05
+          },
+          "rateMode": {
+            "type": "string",
+            "enum": [
+              "cic",
+              "max"
+            ]
+          },
+          "cicFactor": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            ],
+            "items": false,
+            "minItems": 5,
+            "maxItems": 5
+          },
+          "youngBonus": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 0.3
+          },
+          "tenorRule": {
+            "type": "string",
+            "enum": [
+              "strict",
+              "soft"
+            ]
+          },
+          "revUnsecuredCap": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 8000000000
+          },
+          "minUseDays": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 30
+          },
+          "marketplaceDays": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 90
+          },
+          "w": {
+            "$ref": "#/components/schemas/Weights"
+          },
+          "wUrgent": {
+            "$ref": "#/components/schemas/Weights"
+          }
+        },
+        "required": [
+          "evalDate",
+          "submitDate",
+          "bufferDays",
+          "bufferMin",
+          "minAmount",
+          "loanCover",
+          "partialCover",
+          "structuralPP",
+          "rateMode",
+          "cicFactor",
+          "youngBonus",
+          "tenorRule",
+          "revUnsecuredCap",
+          "minUseDays",
+          "marketplaceDays",
+          "w",
+          "wUrgent"
+        ],
+        "additionalProperties": false
+      },
+      "ParamsUpdateResponse": {
+        "type": "object",
+        "properties": {
+          "params": {
+            "$ref": "#/components/schemas/Params"
+          },
+          "impact": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ImpactRow"
+            }
+          }
+        },
+        "required": [
+          "params",
+          "impact"
+        ],
+        "additionalProperties": false
+      },
+      "PracticeCheck": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "pass": {
+            "type": "boolean"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "passed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "pass",
+          "detail",
+          "passed",
+          "total"
+        ],
+        "additionalProperties": false
+      },
+      "ProductEval": {
+        "type": "object",
+        "properties": {
+          "traced": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "$ref": "#/components/schemas/TracedNumber"
+            }
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "group": {
+            "type": "string"
+          },
+          "isVPB": {
+            "type": "boolean"
+          },
+          "eligible": {
+            "type": "boolean"
+          },
+          "fails": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Fail"
+            }
+          },
+          "feasible": {
+            "type": "boolean"
+          },
+          "why": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "src": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "vSrc": {
+                "type": "string"
+              },
+              "repay": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Repay"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "value",
+              "vSrc",
+              "repay"
+            ],
+            "additionalProperties": false
+          },
+          "disb": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "onTime": {
+            "type": "boolean"
+          },
+          "latestSubmit": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              },
+              {
+                "type": "string",
+                "const": ""
+              }
+            ]
+          },
+          "useDays": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tenor": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "tenorOk": {
+            "type": "boolean"
+          },
+          "cap": {
+            "type": "number"
+          },
+          "capSrc": {
+            "type": "string"
+          },
+          "adv": {
+            "type": "number"
+          },
+          "srcCap": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "amount": {
+            "type": "number"
+          },
+          "cover": {
+            "type": "number"
+          },
+          "rate": {
+            "type": "number"
+          },
+          "rateBasis": {
+            "type": "string"
+          },
+          "rateHow": {
+            "type": "string"
+          },
+          "fee": {
+            "type": "number"
+          },
+          "interest": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "feeAmt": {
+            "type": "number"
+          },
+          "cost": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "speed": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "collateral": {
+            "type": "string"
+          },
+          "score": {
+            "type": "number"
+          },
+          "urgent": {
+            "type": "boolean"
+          },
+          "weights": {
+            "$ref": "#/components/schemas/Weights"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "provider",
+          "group",
+          "isVPB",
+          "eligible",
+          "fails",
+          "feasible",
+          "why",
+          "src",
+          "disb",
+          "onTime",
+          "latestSubmit",
+          "useDays",
+          "tenor",
+          "tenorOk",
+          "cap",
+          "capSrc",
+          "adv",
+          "srcCap",
+          "amount",
+          "cover",
+          "rate",
+          "rateBasis",
+          "rateHow",
+          "fee",
+          "interest",
+          "feeAmt",
+          "cost",
+          "speed",
+          "collateral",
+          "score",
+          "urgent",
+          "weights"
+        ],
+        "additionalProperties": false
+      },
+      "QueueItem": {
+        "type": "object",
+        "properties": {
+          "case_id": {
+            "type": "string"
+          },
+          "sme_id": {
+            "type": "string"
+          },
+          "loai_hinh": {
+            "type": "string"
+          },
+          "ma_nganh": {
+            "type": "string"
+          },
+          "nganh": {
+            "type": "string"
+          },
+          "tinh_thanh": {
+            "type": "string"
+          },
+          "pham_vi_tu_van": {
+            "$ref": "#/components/schemas/AdviceScope"
+          },
+          "status": {
+            "$ref": "#/components/schemas/CaseStatus"
+          },
+          "type": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RecoType"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "need": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "hasFlag": {
+            "type": "boolean"
+          },
+          "runId": {
+            "default": null,
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "case_id",
+          "sme_id",
+          "loai_hinh",
+          "ma_nganh",
+          "nganh",
+          "tinh_thanh",
+          "pham_vi_tu_van",
+          "status",
+          "type",
+          "need",
+          "hasFlag",
+          "runId"
+        ],
+        "additionalProperties": false
+      },
+      "RecoType": {
+        "type": "string",
+        "enum": [
+          "borrow",
+          "partial",
+          "not_eligible",
+          "no_borrow",
+          "none",
+          "none_thin"
+        ]
+      },
+      "Repay": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "name": {
+            "type": "string"
+          },
+          "src": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "date",
+          "name",
+          "src"
+        ],
+        "additionalProperties": false
+      },
+      "ReviewBody": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "approve",
+              "return"
+            ]
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "action"
+        ],
+        "additionalProperties": false
+      },
+      "ReviewResponse": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/CaseStatus"
+          },
+          "runId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      "Role": {
+        "type": "string",
+        "enum": [
+          "owner",
+          "accountant",
+          "rm",
+          "ops"
+        ]
+      },
+      "RunBody": {
+        "type": "object",
+        "properties": {
+          "submitDate": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          }
+        },
+        "additionalProperties": false
+      },
+      "RunStarted": {
+        "type": "object",
+        "properties": {
+          "runId": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/CaseStatus"
+          }
+        },
+        "required": [
+          "runId",
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      "RunStatus": {
+        "type": "string",
+        "enum": [
+          "running",
+          "done",
+          "failed"
+        ]
+      },
+      "RunTrace": {
+        "type": "object",
+        "properties": {
+          "runId": {
+            "type": "string"
+          },
+          "caseId": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/RunStatus"
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "finishedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StepTrace"
+            }
+          },
+          "llmCalls": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LlmCall"
+            }
+          }
+        },
+        "required": [
+          "runId",
+          "caseId",
+          "status",
+          "startedAt",
+          "finishedAt",
+          "steps",
+          "llmCalls"
+        ],
+        "additionalProperties": false
+      },
+      "RunView": {
+        "type": "object",
+        "properties": {
+          "runId": {
+            "type": "string"
+          },
+          "caseId": {
+            "type": "string",
+            "pattern": "^SME\\d{4}$"
+          },
+          "status": {
+            "$ref": "#/components/schemas/RunStatus"
+          },
+          "currentStep": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StepTrace"
+            }
+          }
+        },
+        "required": [
+          "runId",
+          "caseId",
+          "status",
+          "currentStep",
+          "steps"
+        ],
+        "additionalProperties": false
+      },
+      "Scope": {
+        "anyOf": [
+          {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "const": "eligible"
+                  },
+                  "e": {
+                    "$ref": "#/components/schemas/ProductEval"
+                  },
+                  "lead": {
+                    "$ref": "#/components/schemas/ProductEval"
+                  },
+                  "better": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "required": [
+                  "status",
+                  "e",
+                  "lead",
+                  "better"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "const": "blocked"
+                  },
+                  "e": {
+                    "$ref": "#/components/schemas/ProductEval"
+                  },
+                  "lead": {
+                    "$ref": "#/components/schemas/ProductEval"
+                  },
+                  "blockers": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/Fail"
+                    }
+                  }
+                },
+                "required": [
+                  "status",
+                  "e",
+                  "lead",
+                  "blockers"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "SelfTest": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "pass": {
+            "type": "boolean"
+          },
+          "detail": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "pass",
+          "detail"
+        ],
+        "additionalProperties": false
+      },
+      "SelfTestResponse": {
+        "type": "object",
+        "properties": {
+          "tests": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SelfTest"
+            }
+          },
+          "practice": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PracticeCheck"
+            }
+          }
+        },
+        "required": [
+          "tests"
+        ],
+        "additionalProperties": false
+      },
+      "SnapshotResponse": {
+        "type": "object",
+        "properties": {
+          "caseId": {
+            "type": "string",
+            "pattern": "^SME\\d{4}$"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TracedItem"
+            }
+          }
+        },
+        "required": [
+          "caseId",
+          "items"
+        ],
+        "additionalProperties": false
+      },
+      "SourceTable": {
+        "type": "string",
+        "enum": [
+          "working_capital_cases",
+          "weekly_cashflow_forecast",
+          "accounts_receivable",
+          "accounts_payable",
+          "sales_orders",
+          "financing_products",
+          "credit_file_items",
+          "monthly_financials",
+          "params"
+        ]
+      },
+      "StepName": {
+        "type": "string",
+        "enum": [
+          "consent",
+          "analyze",
+          "forecast",
+          "eligibility",
+          "feasibility",
+          "rank",
+          "gate",
+          "scope",
+          "recommend",
+          "review"
+        ]
+      },
+      "StepStatus": {
+        "type": "string",
+        "enum": [
+          "pending",
+          "running",
+          "done",
+          "failed"
+        ]
+      },
+      "StepTrace": {
+        "type": "object",
+        "properties": {
+          "step": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
+          },
+          "name": {
+            "$ref": "#/components/schemas/StepName"
+          },
+          "ms": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "inputSummary": {
+            "type": "string"
+          },
+          "outputSummary": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/StepStatus"
+          }
+        },
+        "required": [
+          "step",
+          "name",
+          "ms",
+          "inputSummary",
+          "outputSummary",
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      "TracedItem": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "minLength": 1
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "value": {
+            "$ref": "#/components/schemas/TracedNumber"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "value"
+        ],
+        "additionalProperties": false
+      },
+      "TracedNumber": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "display": {
+            "type": "string"
+          },
+          "source": {
+            "type": "object",
+            "properties": {
+              "table": {
+                "$ref": "#/components/schemas/SourceTable"
+              },
+              "column": {
+                "type": "string",
+                "minLength": 1
+              },
+              "rows": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "table",
+              "column",
+              "rows"
+            ],
+            "additionalProperties": false
+          },
+          "formula": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "value",
+          "display",
+          "source",
+          "formula"
+        ],
+        "additionalProperties": false
+      },
+      "Week": {
+        "type": "object",
+        "properties": {
+          "k": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "start": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "end": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "thu": {
+            "type": "number"
+          },
+          "chi": {
+            "type": "number"
+          },
+          "b": {
+            "type": "number"
+          },
+          "fileB": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "k",
+          "start",
+          "end",
+          "thu",
+          "chi",
+          "b",
+          "fileB"
+        ],
+        "additionalProperties": false
+      },
+      "Weights": {
+        "type": "object",
+        "properties": {
+          "cover": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "cost": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "time": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "tenor": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        },
+        "required": [
+          "cover",
+          "cost",
+          "time",
+          "tenor"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+}
