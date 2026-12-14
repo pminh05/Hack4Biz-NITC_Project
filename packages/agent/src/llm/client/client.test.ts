@@ -2,7 +2,7 @@ import { LlmCall } from '@biz/contracts';
 import { describe, expect, it } from 'vitest';
 import { explainHealth } from '../explain-health/index.ts';
 import { completion, evalCase, liveLlm, TEST_CONFIG } from '../test-support.ts';
-import { createLlm, llmConfig } from './index.ts';
+import { createBudget, createLlm, llmConfig } from './index.ts';
 
 const health = { title: 'Có thể thiếu tiền', sentences: ['Số dư xuống âm từ tuần 24/12–30/12.', 'Anh/chị cần chuẩn bị khoảng 5,31 tỷ.'] };
 const ev = evalCase('SME0009');
@@ -72,6 +72,26 @@ describe('budget and usage [cost cap]', () => {
     expect(third.call).toMatchObject({ usedTemplate: true, costUsd: 0 });
     expect(third.call.error).toMatch(/^BUDGET_EXCEEDED/);
     expect(calls.map((c) => [c.tokensIn, c.tokensOut, c.costUsd])).toEqual([[120, 40, 0.006], [120, 40, 0.006], [0, 0, 0]]);
+  });
+
+  // P12 finding 17: one cap for every run of the process; a call reserves before it goes out.
+  it('runs sharing one budget never pass the cap together', async () => {
+    let release!: () => void;
+    const gate = new Promise<void>((ok) => (release = ok));
+    let fetched = 0;
+    const fetch = (async () => {
+      fetched++;
+      await gate;
+      return new Response(JSON.stringify(completion(health, { cost: 0.004 })), { status: 200 });
+    }) as typeof globalThis.fetch;
+    const budget = createBudget(0.01, 0.0098); // $0.0098 already spent, as the store says after a restart
+    const [a, b] = [createLlm({ config: TEST_CONFIG, budget, fetch }), createLlm({ config: TEST_CONFIG, budget, fetch })];
+    const pending = [a.chat({ messages: [] }), b.chat({ messages: [] })];
+    release();
+    const replies = await Promise.all(pending);
+    expect(fetched).toBe(1);
+    expect(replies.map((r) => (r.ok ? 'ok' : r.error.split(':')[0]))).toEqual(['ok', 'BUDGET_EXCEEDED']);
+    expect([a.spentUsd(), b.spentUsd(), budget.spentUsd()].map((x) => x.toFixed(4))).toEqual(['0.0138', '0.0138', '0.0138']);
   });
 
   it('counts spend recorded before a restart', async () => {

@@ -1,12 +1,14 @@
 // Block `run`: steps 2–9 with the real engine (src/steps), one StepTrace per step, explainHealth after step 3
 // and draftDossier after step 9 (one LlmCall each), then the dossier goes to the RM (step 10, pending).
-// Async: the case is "running" while it works; a second start is INVALID_STATE (409). [ASM §6.2] [ASM §6.4-P1]
+// Async: the case is "running" while it works. It starts from "consented" or "returned" only; otherwise
+// INVALID_STATE (409). [ASM §6.2] [ASM §6.4-P1]
 import { randomUUID } from 'node:crypto';
 import type { Atom, LlmCall, Params } from '@biz/contracts';
 import { resolveParams } from '../../../params.ts';
 import { draftDossier, explainHealth, type JobResult } from '../../llm/index.ts';
 import { caseContext, causes, decide, eligibility, feasibility, forecast, gate, metrics, rank, recommend, scope } from '../../steps/index.ts';
 import { ownRows } from '../../steps/values.ts';
+import { demoTime } from '../clock.ts';
 import { requireConsent } from '../consent/index.ts';
 import type { Ctx } from '../context.ts';
 import { AGENT, allow, fail, invalidParams, type Who } from '../errors.ts';
@@ -16,10 +18,6 @@ import * as line from './summaries.ts';
 export type RunStarted = { runId: string; status: 'running' };
 
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
-
-/** Vietnam time, for the trace lines a person reads. */
-export const vnTime = (iso: string) =>
-  new Intl.DateTimeFormat('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' }).format(new Date(iso));
 
 /** Current params, with the case's submission date (A-08) on top. Out of range: INVALID_INPUT (422). */
 export function runParams(ctx: Ctx, submitDate: string): Params {
@@ -34,12 +32,15 @@ export function startRun(ctx: Ctx, caseId: string, body: { submitDate?: string }
   const a = who === 'agent' ? AGENT : allow('startRun', who);
   const st = requireConsent(ctx, caseId);
   if (ctx.active.has(caseId) || st.status === 'running' || st.status === 'draft') fail('INVALID_STATE', 'Bizziz đang phân tích hồ sơ này');
+  // [ASM §6.4-P1] A new run only from consent or after an RM return: never under review, never over an approved advice.
+  if (st.status === 'pending') fail('INVALID_STATE', 'Hồ sơ đang chờ chuyên viên duyệt, chưa chạy lại được');
+  if (st.status === 'approved') fail('INVALID_STATE', 'Lời tư vấn đã được chuyên viên xem lại, không chạy lại');
   const submitDate = body.submitDate ?? st.submitDate;
   const params = runParams(ctx, submitDate);
   const runId = `r-${randomUUID()}`;
   const origin = who === 'agent' ? 'return' : 'start';
   ctx.store.tx(() => {
-    insertRun(ctx.store, { runId, caseId, origin, prevStatus: st.status, params }, `Đồng ý lúc ${vnTime(st.consentAt!)}`);
+    insertRun(ctx.store, { runId, caseId, origin, prevStatus: st.status, params }, `Đồng ý lúc ${demoTime(st.consentAt!, params.evalDate)}`);
     ctx.store.putCase(caseId, { status: 'running', runId, submitDate });
     const audit = (action: string) => ctx.store.audit({ actor: a.name, role: a.role, caseId, action });
     if (submitDate !== st.submitDate) audit(`Đổi ngày nộp hồ sơ thành ${submitDate || 'ngày đánh giá'}`);

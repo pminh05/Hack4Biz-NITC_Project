@@ -19,12 +19,10 @@ import { LlmCalls } from './LlmCalls.tsx';
 import { Steps } from './Steps.tsx';
 
 // Ops › Dấu vết agent: one run of Bizziz as it happened. The 10 steps with time, what went in and out and
-// their status; every LLM call with its guardrail verdict; this run's spend against the budget cap
-// [ASM §6.4-P1], [ASM §6.4-P4], [ASM §Crit-SD].
+// their status; every LLM call with its guardrail verdict; this run's spend, and the spend of every run against
+// the LLM_BUDGET_USD cap, both from the trace (budgetUsd, spentUsd) [ASM §6.4-P1], [ASM §6.4-P4], [ASM §Crit-SD].
 
 const T = vi.console.trace;
-/** Mirrors LLM_BUDGET_USD's default in packages/agent (the API does not return the cap). */
-export const BUDGET_USD = 2;
 
 function Tile({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
@@ -52,7 +50,9 @@ export function TraceScreen() {
   const t = trace.data?.runId === runId ? trace.data : undefined;
   usePoll(t?.status === 'running', reload);
 
-  const spend = t ? t.llmCalls.reduce((s, c) => s + c.costUsd, 0) : 0;
+  const spend = t ? t.llmCalls.reduce((s, c) => s + c.costUsd, 0) : 0; // this run
+  const cap = t?.budgetUsd;
+  const spentAll = t?.spentUsd ?? spend; // every run of the server, against the one cap
   const done = t ? t.steps.filter((s) => s.status === 'done').length : 0;
   const guardFails = t ? t.llmCalls.filter((c) => !c.guard.pass).length : 0;
 
@@ -75,7 +75,7 @@ export function TraceScreen() {
             <Tile label={T.tiles.time} value={dur(wall(t))} sub={T.compute(dur(total(t.steps)))} />
             <Tile label={T.tiles.steps} value={`${done}/10`} />
             <Tile label={T.tiles.llm} value={String(t.llmCalls.length)} sub={guardFails ? T.guardFails(guardFails) : T.guardOk} />
-            <Tile label={T.tiles.spend} value={usd(spend)} sub={T.ofCap(usd(BUDGET_USD))} />
+            <Tile label={T.tiles.spend} value={usd(spend)} sub={cap != null ? T.ofCap(usd(cap)) : undefined} />
           </Grid>
           <VStack gap={2}>
             <HStack justify="between" wrap="wrap" gap={2}>
@@ -91,14 +91,16 @@ export function TraceScreen() {
             </HStack>
             <LlmCalls calls={t.llmCalls} />
           </VStack>
-          <Card>
-            <VStack gap={2}>
-              <Heading level={3}>{T.spend}</Heading>
-              <ProgressBar label={T.spendLabel} value={Math.min(spend, BUDGET_USD)} max={BUDGET_USD} hasValueLabel
-                formatValueLabel={() => `${usd(spend)} / ${usd(BUDGET_USD)}`} />
-              <Text type="supporting" color="secondary">{T.spendNote}</Text>
-            </VStack>
-          </Card>
+          {cap != null && (
+            <Card>
+              <VStack gap={2}>
+                <Heading level={3}>{T.spend}</Heading>
+                <ProgressBar label={T.spendLabel} value={Math.min(spentAll, cap)} max={cap} hasValueLabel
+                  formatValueLabel={() => `${usd(spentAll)} / ${usd(cap)}`} />
+                <Text type="supporting" color="secondary">{T.spendNote}</Text>
+              </VStack>
+            </Card>
+          )}
         </>
       )}
     </VStack>

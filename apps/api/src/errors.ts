@@ -4,8 +4,8 @@ import { isOrchestratorError } from '@biz/agent';
 import { ERROR_STATUS, type ErrorCode } from '@biz/contracts';
 import type { FastifyError, FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 
-/** INTERNAL is not a Contract code: an unexpected fault (a bug), logged with its trace_id. */
-type Code = ErrorCode | 'INTERNAL';
+/** INTERNAL (500) is an unexpected fault (a bug), logged with its trace_id. */
+type Code = ErrorCode;
 type Failure = { status: number; code: Code; message: string };
 
 export function classify(e: unknown): Failure {
@@ -15,7 +15,7 @@ export function classify(e: unknown): Failure {
   if (typeof f.statusCode === 'number' && f.statusCode >= 400 && f.statusCode < 500) {
     return { status: ERROR_STATUS.INVALID_INPUT, code: 'INVALID_INPUT', message: f.message ?? 'Yêu cầu không hợp lệ' };
   }
-  return { status: 500, code: 'INTERNAL', message: 'Lỗi máy chủ, xem nhật ký theo trace_id' };
+  return { status: ERROR_STATUS.INTERNAL, code: 'INTERNAL', message: 'Lỗi máy chủ, xem nhật ký theo trace_id' };
 }
 
 export const errorBody = (req: FastifyRequest, code: Code, message: string) => ({ error: { code, message, trace_id: req.id } });

@@ -21,6 +21,7 @@ export const ERROR_STATUS = {
   NOT_FOUND: 404,
   FORBIDDEN_ROLE: 403,
   INVALID_INPUT: 422, // empty text, params out of range, malformed body
+  INTERNAL: 500, // a fault in the server (a bug): the message names the trace_id to look up in the log
 } as const;
 export type ErrorCode = keyof typeof ERROR_STATUS;
 export const ErrorCode = z.enum(Object.keys(ERROR_STATUS) as [ErrorCode, ...ErrorCode[]]);
@@ -32,11 +33,14 @@ export type ApiError = z.infer<typeof ApiError>;
 const caseId = z.string().regex(/^SME\d{4}$/);
 export const CaseIdParam = z.object({ id: caseId });
 export const RunIdParam = z.object({ runId: z.string().min(1) });
+/** Scopes a run read to its case: a run of another case is NOT_FOUND. Required from owner and accountant. */
+export const RunQuery = z.object({ caseId: caseId.optional() });
 
 // POST /cases/{id}/consent
 export const ConsentScopes = z.object({ cic: z.boolean(), acct: z.boolean(), inv: z.boolean() });
 export const ConsentBody = z.object({ scopes: ConsentScopes });
-export const ConsentResponse = z.object({ consentAt: z.iso.datetime(), scopes: ConsentScopes });
+// shownAt: consentAt on the demo clock (the dataset's assessment date, real time of day), ready to show.
+export const ConsentResponse = z.object({ consentAt: z.iso.datetime(), scopes: ConsentScopes, shownAt: z.string().optional() });
 
 // GET /cases/{id}/snapshot: inputs for the accountant to check, each with its source
 export const SnapshotResponse = z.object({ caseId, items: z.array(TracedItem) });
@@ -90,8 +94,9 @@ export const DossierResponse = z.object({
   rmNote: z.string(),
 });
 
-// POST /cases/{id}/review. The server enforces the reason on return (REASON_REQUIRED).
-export const ReviewBody = z.object({ action: z.enum(['approve', 'return']), reason: z.string().optional() });
+// POST /cases/{id}/review. The server enforces the reason on return (REASON_REQUIRED). runId: the run the RM read;
+// when it is no longer the one waiting for review the decision is INVALID_STATE [ASM §6.4-P1].
+export const ReviewBody = z.object({ action: z.enum(['approve', 'return']), reason: z.string().optional(), runId: z.string().optional() });
 // runId: the rerun Bizziz starts after a return, to poll with GET /runs/{runId}.
 export const ReviewResponse = z.object({ status: CaseStatus, runId: z.string().optional() });
 
@@ -110,8 +115,8 @@ export const Edit = z.object({
 export const AskBody = z.object({ question: z.string().trim().min(1) });
 export const AskResponse = AskAnswer.extend({ fallback: z.boolean() });
 
-// GET, PUT /params: PUT returns the effect on the sample cases
-export const ParamsResponse = z.object({ params: Params });
+// GET, PUT /params: GET adds the defaults ("Khôi phục mặc định"), PUT returns the effect on the sample cases
+export const ParamsResponse = z.object({ params: Params, defaults: Params.optional() });
 export const Outcome = z.object({ type: RecoType, topId: z.string().nullable(), need: z.number() });
 export const ImpactRow = z.object({ caseId, before: Outcome, after: Outcome, changed: z.boolean() });
 export const ParamsUpdateResponse = z.object({ params: Params, impact: z.array(ImpactRow) });
@@ -168,7 +173,7 @@ export const ENDPOINTS = {
   snapshot: { method: 'GET', path: '/cases/{id}/snapshot', roles: ['accountant'], params: id, response: SnapshotResponse },
   flag: { method: 'POST', path: '/cases/{id}/flags', roles: ['accountant'], params: id, body: FlagBody, response: FlagResponse },
   startRun: { method: 'POST', path: '/cases/{id}/runs', roles: ['accountant'], params: id, body: RunBody, response: RunStarted },
-  run: { method: 'GET', path: '/runs/{runId}', roles: [...SME, 'rm'], params: RunIdParam, response: RunView },
+  run: { method: 'GET', path: '/runs/{runId}', roles: [...SME, 'rm'], params: RunIdParam, query: RunQuery, response: RunView },
   health: { method: 'GET', path: '/cases/{id}/health', roles: [...SME, 'rm'], params: id, response: HealthResponse },
   dossier: { method: 'GET', path: '/cases/{id}/dossier', roles: [...SME, 'rm'], params: id, response: DossierResponse },
   review: { method: 'POST', path: '/cases/{id}/review', roles: ['rm'], params: id, body: ReviewBody, response: ReviewResponse },

@@ -67,12 +67,34 @@ describe('checkNumbers [ASM §6.4-P5]', () => {
     expect(checkNumbers('Lãi suất 9,5%/năm.', facts)).toEqual(['9,5%']);
     expect(checkNumbers('Chênh lệch 350 tr.', facts)).toEqual(['350 tr']);
   });
+
+  // P12 finding 6, with 5,31 tỷ, 10,4% and 25/12/2026 given.
+  const given = [
+    { value: 5_306_000_000, display: '5,31 tỷ' }, { value: 0.104, display: '10,4%/năm' }, { value: '2026-12-25', display: '25/12/2026' },
+  ];
+
+  it('catches amounts and percentages written in words', () => {
+    expect(checkNumbers('Anh cần năm tỷ ba trăm triệu.', given)).toEqual(['năm tỷ', 'trăm triệu']);
+    expect(checkNumbers('Lãi khoảng mười phần trăm, phí hai triệu.', given)).toEqual(['mười phần trăm', 'hai triệu']);
+    expect(checkNumbers('Tỷ lệ thu nợ trong năm tỷ lệ thuận với doanh thu, lãi 10,4%/năm.', given)).toEqual([]);
+  });
+
+  it('accepts a figure only at the precision of its display or finer', () => {
+    expect(checkNumbers('Anh cần khoảng 5 tỷ.', given)).toEqual(['5 tỷ']);
+    expect(checkNumbers('Lãi 10%.', given)).toEqual(['10%']);
+    expect(checkNumbers('Cần 5,3 tỷ.', given)).toEqual(['5,3 tỷ']);
+    expect(checkNumbers('Cần 5,31 tỷ (5.306.000.000 đồng), lãi 10,4%, chi ngày 25/12/2026.', given)).toEqual([]);
+    expect(checkNumbers('Anh cần 6 tỷ, lãi 12%, từ 20/12, ngày 15 tháng 12.', given)).toEqual(['20/12', '6 tỷ', '12%', '15', '12']);
+  });
 });
 
 describe('checkBanned and checkCodes [ASM §6.4-P2]', () => {
   it.each([
     'Khoản vay đã được phê duyệt.', 'KHOẢN VAY ĐÃ ĐƯỢC PHÊ DUYỆT', 'khoan vay da duoc phe duyet', 'Anh chị chắc chắn được vay.',
     'Ngân hàng sẽ GIẢI NGÂN ngày 15/12.', 'giai-ngan ngay', 'Hồ sơ đã duyệt khoản vay.', 'Mời anh ký hợp đồng.', 'Ky  hop  dong ngay', 'Your loan is approved.',
+    // P12 finding 4: these slipped through before the list moved to @biz/contracts.
+    'Hồ sơ đã được thông qua.', 'Anh vay được 5,31 tỷ.', 'Ngân hàng đồng ý cho vay 5,31 tỷ.', 'VPBank sẽ cấp vốn 5,31 tỷ.', 'Khoản vay được chấp thuận.',
+    'Hồ sơ đủ để ký kết hợp đồng tín dụng.', 'đã được approve', 'Your loan is granted', 'Anh được cấp hạn mức 5 tỷ',
   ])('blocks "%s"', (text) => {
     expect(checkBanned(text).length).toBeGreaterThan(0);
   });

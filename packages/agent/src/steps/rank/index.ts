@@ -1,6 +1,7 @@
 // Step 6. Rank: on time first, then score, then lower cost, then faster disbursement. [ASM §6.2-Evaluate]
 import type { Atom, CaseData, Params, ProductEval } from '@biz/contracts';
 import { resolveParams } from '../../../params.ts';
+import { outOfScope } from '../eligibility/index.ts';
 import { feasibilityCase, type TracedEval } from '../feasibility/index.ts';
 
 export type Ranked = { eligible: TracedEval[]; excluded: TracedEval[]; feasible: TracedEval[]; notFeasible: TracedEval[] };
@@ -11,8 +12,7 @@ export const byRank = (a: ProductEval, b: ProductEval): number =>
 
 export const sortByRank = <E extends ProductEval>(list: readonly E[]): E[] => list.slice().sort(byRank);
 
-// [ASM §AppA-1] [ASM §5.1] products outside the advisory scope are not shown, even as excluded.
-const outOfScope = (e: ProductEval) => e.fails.some((f) => f.code === '§AppA-1' && f.text.includes('phạm vi'));
+// [ASM §AppA-1] [ASM §5.1] products outside the advisory scope (outOfScope) are not shown, even as excluded.
 
 /** In-scope products: eligible ones ranked, excluded ones with their reasons, eligible split by feasibility. */
 export function rank(evals: readonly TracedEval[]): Ranked {

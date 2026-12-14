@@ -1,4 +1,4 @@
-import type { TracedNumber } from '@biz/contracts';
+import { findBanned, findCodes, type TracedNumber } from '@biz/contracts';
 
 // Display formats of the prototype engine (short, vnd, dmy, pct) and its customer-wording helper
 // (plainNum in ref/prototype/main_logic.js). Console-local on purpose: merge with P08's src/lib later.
@@ -68,6 +68,5 @@ export function plain(text: string, weeks: readonly WeekStart[] = []): string {
     .replace(/\bT(\d{1,2})\b/g, (_, k: string) => day(k));
 }
 
-/** [ASM §6.4-P2] Words a customer must never read, and internal codes. */
-export const CUSTOMER_FORBIDDEN = [/phê duyệt/i, /được vay/i, /giải ngân/i, /SME\d{4}/, /\bT\d{1,2}\b/, /§/];
-export const customerSafe = (t: string) => CUSTOMER_FORBIDDEN.every((re) => !re.test(t));
+/** [ASM §6.4-P2] No wording of a loan decision and no internal code: the one list of @biz/contracts. */
+export const customerSafe = (t: string) => !findBanned(t).length && !findCodes(t).length;

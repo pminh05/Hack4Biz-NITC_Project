@@ -2,18 +2,11 @@ import { PARAM_RANGES, type Params, type Weights } from '@biz/contracts';
 import { vi } from '../../../copy/vi.ts';
 import { pct, short } from '../format.ts';
 
-// The preset buttons of Ops › Tham số, as in ref/prototype/main_logic.js (opsP). DEFAULTS mirrors
-// packages/agent/params.ts (the web app does not depend on @biz/agent): it marks "mặc định" and feeds
-// "Khôi phục mặc định". Keep the two in step.
-
-export const DEFAULTS: Params = {
-  evalDate: '2026-12-03', submitDate: '', bufferDays: 14, bufferMin: 30_000_000, minAmount: 50_000_000, loanCover: 0.7,
-  partialCover: 0.45, structuralPP: 0.005, rateMode: 'cic', cicFactor: [0.15, 0.55, 0.85, 1, 1], youngBonus: 0.1,
-  tenorRule: 'strict', revUnsecuredCap: 2_000_000_000, minUseDays: 7, marketplaceDays: 30,
-  w: { cover: 0.34, cost: 0.36, time: 0.16, tenor: 0.14 }, wUrgent: { cover: 0.3, cost: 0.16, time: 0.4, tenor: 0.14 },
-};
+// The preset buttons of Ops › Tham số, as in ref/prototype/main_logic.js (opsP). The defaults ("mặc định",
+// "Khôi phục mặc định") come from GET /params (`defaults`), never from a copy here [ASM §5.3].
 
 const U = vi.console.params.units;
+const W1: Weights = { cover: 0.34, cost: 0.36, time: 0.16, tenor: 0.14 }; // the prototype's preset "W1"
 const W2: Weights = { cover: 0.3, cost: 0.3, time: 0.2, tenor: 0.2 };
 
 export type Key = keyof typeof vi.console.params.rows;
@@ -35,7 +28,7 @@ export const OPTIONS: Record<Key, Option[]> = {
   rateMode: [{ value: 'cic', label: U.rateCic }, { value: 'max', label: U.rateMax }],
   tenorRule: [{ value: 'strict', label: U.strict }, { value: 'soft', label: U.soft }],
   revUnsecuredCap: [{ value: 2_000_000_000, label: '2 tỷ' }, { value: 8_000_000_000, label: U.catalogue }],
-  w: [{ value: DEFAULTS.w, label: U.w1 }, { value: W2, label: U.w2 }],
+  w: [{ value: W1, label: U.w1 }, { value: W2, label: U.w2 }],
   youngBonus: share([0, 0.1, 0.2]),
   minUseDays: days([3, 7, 14]),
   marketplaceDays: days([14, 30, 45]),

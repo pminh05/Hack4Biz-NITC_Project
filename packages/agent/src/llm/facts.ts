@@ -92,6 +92,8 @@ export function dossierFacts(ev: DossierInput): Fact[] {
       f('cost', 'Chi phí ước tính', top.cost, top.cost == null ? 'Chưa tính được' : short(top.cost), fin,
         top.interest == null ? '' : `Lãi ${short(top.interest)} + phí ${short(top.feeAmt)}`),
       f('rate', 'Lãi suất dùng để tính', top.rate, `${pct(top.rate)}/năm (${BASIS[top.rateBasis] ?? top.rateBasis})`, `${fin}.lai_suat_nam_toi_thieu, lai_suat_nam_toi_da`),
+      f('from', 'Ngày bắt đầu đếm ngày tiền về', P.submitDate || P.evalDate, dmy(P.submitDate || P.evalDate), 'params',
+        P.submitDate ? 'Ngày nộp hồ sơ kế toán nhập' : 'Ngày đánh giá của bộ dữ liệu, khi chưa có ngày nộp'),
       f('disb', 'Ngày tiền về dự kiến', top.disb, dmy(top.disb), `${fin}.so_ngay_giai_ngan`, `Chờ khoảng ${top.speed} ngày từ ngày nộp hồ sơ`),
       f('speed', 'Số ngày chờ tiền về', top.speed, `${top.speed} ngày`, `${fin}.so_ngay_giai_ngan`),
       ...(top.latestSubmit ? [f('latestSubmit', 'Hạn nộp hồ sơ muộn nhất để kịp khoản chi lớn', top.latestSubmit, dmy(top.latestSubmit), fin)] : []),

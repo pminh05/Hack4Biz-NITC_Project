@@ -9,7 +9,7 @@ afterEach(async () => t?.dispose());
 
 function expectError(r: Reply, status: number, code: string) {
   expect([r.status, r.body?.error?.code]).toEqual([status, code]);
-  if (code !== 'INTERNAL') ApiError.parse(r.body);
+  ApiError.parse(r.body); // INTERNAL too: it is a Contract code (P12 finding 13)
   expect(r.body.error.trace_id).toBe(r.headers['x-trace-id']);
   expect(r.body.error.message).toBeTruthy();
 }

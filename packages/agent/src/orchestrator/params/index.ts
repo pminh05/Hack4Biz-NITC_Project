@@ -20,7 +20,8 @@ export function currentParams(store: Store): Params {
   return resolveParams(over);
 }
 
-export const getParams = (ctx: Ctx, who: Who) => (allow('getParams', who), { params: ctx.params() });
+/** Current values and the defaults, so the console never keeps its own copy [ASM §5.3]. */
+export const getParams = (ctx: Ctx, who: Who) => (allow('getParams', who), { params: ctx.params(), defaults: resolveParams({}) });
 
 /** Every change, newest first: key, value, who, when. */
 export const paramsHistory = (store: Store) =>

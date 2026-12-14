@@ -12,6 +12,7 @@ Zod schemas, and the types inferred from them, for everything that crosses a blo
 | `llm.ts` | `LlmJob`, `LlmCall`, `GuardVerdict`, and the JSON output of each of the 4 jobs | [ASM §6.4-P2](../../docs/0.%20ASSIGNMENT.md:127), [§6.4-P4](../../docs/0.%20ASSIGNMENT.md:129) |
 | `trace.ts` | `StepName` (the 10 steps in order), `StepTrace`, `RunTrace` | [ASM §6.4-P5](../../docs/0.%20ASSIGNMENT.md:130) |
 | `api.ts` | Body and response of the 13 endpoints of the [Contract](../../ref/prototype/canvas/Contract.dc.html) plus `GET /cases`, `GET /runs/{runId}/trace`, `POST /demo/reset`; `ENDPOINTS` (method, path, roles); `ApiError`, `ERROR_STATUS` | [ASM §6.4-P2](../../docs/0.%20ASSIGNMENT.md:127), [§Crit-Penalty](../../docs/0.%20ASSIGNMENT.md:193) |
+| `wording.ts` | `BANNED_PHRASES`, `findBanned(text)` (case, diacritics, punctuation and spacing folded; a digit run reads as `#`), `findCodes(text)` (SME ids, week codes `T4`, `§`, record ids `AR-`/`AP-`/`DH-`/`TX-`), `fold`. The one list for the server guard, the self-test and the web copy tests; it lets "Duyệt lời tư vấn" and "chưa phải quyết định cấp tín dụng" through | [ASM §6.4-P2](../../docs/0.%20ASSIGNMENT.md:127) |
 | `atom.ts` | `AtomInput`, `Atom`: what `pnpm atom` hands to a block | |
 
 Choices other blocks rely on:
@@ -20,6 +21,7 @@ Choices other blocks rely on:
 - Step outputs keep the key names of `evaluate` in [engine_body.js](../../ref/prototype/engine_body.js). They were written from its real output and are checked against it in [engine-shape.test.ts](../data/src/engine-shape.test.ts).
 - `Infinity` (no limit: an unsecured product needs no funding source) parses to `null`, the same value it has after a JSON round trip.
 - Defaults are not here: they live in `packages/agent/params.ts`. Merge a `ParamsPatch` onto them, then parse `Params`.
-- Besides the 5 Contract error codes there are `NOT_FOUND` 404, `FORBIDDEN_ROLE` 403 and `INVALID_INPUT` 422.
+- Besides the 5 Contract error codes there are `NOT_FOUND` 404, `FORBIDDEN_ROLE` 403, `INVALID_INPUT` 422 and `INTERNAL` 500 (a server fault, in the same error shape).
+- Optional fields added by the P12 review, so older clients keep working: `run` takes `?caseId=` (required from owner and accountant), `ReviewBody.runId` (the run the RM read; a stale one is `INVALID_STATE`), `ParamsResponse.defaults`, `RunTrace.budgetUsd` and `spentUsd` (the cap and the spend of every run), `ConsentResponse.shownAt` (the consent time on the demo clock).
 
 Test on its own: `pnpm vitest run --project @biz/contracts`.

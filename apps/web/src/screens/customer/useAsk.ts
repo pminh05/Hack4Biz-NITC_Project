@@ -13,7 +13,7 @@ export type Turn = { q: string; a: string; ids: string[]; isTemplate: boolean; i
 /** The conversation for this case and run (kept for the tab), the question in flight, and ask(). */
 export function useAsk() {
   const { caseId, role, item } = useCase();
-  const [turns, setTurns] = useStored<Turn[]>(`biz.ask.${caseId}.${role}.${item?.runId}`, []);
+  const [turns, setTurns] = useStored<Turn[]>(`biz.ask.${caseId}.${role}.${item?.status}`, []);
   const [pending, setPending] = useState<string | null>(null);
   const ask = async (q: string) => {
     const question = q.trim();

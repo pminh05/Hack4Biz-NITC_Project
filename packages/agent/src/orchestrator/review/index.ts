@@ -6,8 +6,9 @@ import { checkBanned, mask } from '../../llm/index.ts';
 import { requireConsent } from '../consent/index.ts';
 import type { Ctx } from '../context.ts';
 import { allow, fail, type Who } from '../errors.ts';
-import { setStep } from '../run/db.ts';
-import { startRun, vnTime } from '../run/index.ts';
+import { demoTime } from '../clock.ts';
+import { getRun, setStep } from '../run/db.ts';
+import { startRun } from '../run/index.ts';
 import type { Edit } from '../types.ts';
 
 export type ReviewBody = { action: 'approve' | 'return'; reason?: string; runId?: string };
@@ -26,11 +27,12 @@ export function review(ctx: Ctx, caseId: string, body: ReviewBody, who: Who): Re
   const banned = checkBanned(reason); // [ASM §6.4-P2] the SME side reads the reason while Bizziz reruns
   if (banned.length) fail('INVALID_INPUT', `Lý do trả lại có cụm từ ngụ ý đã duyệt vay: ${banned.join(', ')}`);
   const s = ctx.store, at = s.now();
-  const shown = body.action === 'return' ? mask(reason, ctx.dict(caseId)) : ''; // [ASM §6.4-P4] logs carry codes, not names
+  const shown = mask(reason, ctx.dict(caseId)); // [ASM §6.4-P4] stored and logged with codes, not names
+  const when = demoTime(at, getRun(s, runId)!.params.evalDate);
   s.tx(() => {
-    s.run('INSERT INTO reviews (case_id, run_id, action, reason, actor, at) VALUES (?, ?, ?, ?, ?, ?)', caseId, runId, body.action, reason, a.name, at);
+    s.run('INSERT INTO reviews (case_id, run_id, action, reason, actor, at) VALUES (?, ?, ?, ?, ?, ?)', caseId, runId, body.action, shown, a.name, at);
     if (body.action === 'approve') {
-      setStep(s, runId, 10, { status: 'done', output: `${a.name} duyệt lời tư vấn lúc ${vnTime(at)}` });
+      setStep(s, runId, 10, { status: 'done', output: `${a.name} duyệt lời tư vấn lúc ${when}` });
       // From here the run is frozen by trigger, with the note as approved.
       s.run(`UPDATE runs SET review = 'approved', approved_at = ?, approved_by = ?, rm_note = ? WHERE run_id = ?`, at, a.name, st.rmNote, runId);
       s.putCase(caseId, { status: 'approved' });
@@ -53,9 +55,10 @@ export function note(ctx: Ctx, caseId: string, text: string, who: Who): Edit {
   const st = requireConsent(ctx, caseId);
   if (!st.doneRunId) fail('INVALID_STATE', 'Chưa có hồ sơ tư vấn để ghi chú');
   if (st.status === 'approved') fail('INVALID_STATE', 'Lời tư vấn đã duyệt, không sửa ghi chú nữa');
-  const after = String(text ?? '').trim();
-  const banned = checkBanned(after);
+  const typed = String(text ?? '').trim();
+  const banned = checkBanned(typed);
   if (banned.length) fail('INVALID_INPUT', `Ghi chú gửi khách có cụm từ ngụ ý đã duyệt vay: ${banned.join(', ')}`);
+  const after = mask(typed, ctx.dict(caseId)); // [ASM §6.4-P4] the note is stored (case, edits, run) with codes, not names
   const s = ctx.store, at = s.now();
   s.tx(() => {
     s.run('INSERT INTO edits (case_id, run_id, field, before_text, after_text, actor, at) VALUES (?, ?, ?, ?, ?, ?, ?)',

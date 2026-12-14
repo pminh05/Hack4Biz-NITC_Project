@@ -5,7 +5,7 @@ import type { ParamsPatch } from '@biz/contracts';
 import { resolveParams } from '../../params.ts';
 import { consent } from './consent/index.ts';
 import { createContext, type Ctx, type OrchestratorOptions } from './context.ts';
-import { allow, fail, invalidParams, type Who } from './errors.ts';
+import { actorOf, allow, fail, invalidParams, type Who } from './errors.ts';
 import { flag } from './flag/index.ts';
 import { currentParams, getParams, impact, paramsHistory, resetParams, setParams } from './params/index.ts';
 import { note, review, type ReviewBody } from './review/index.ts';
@@ -25,6 +25,7 @@ export type { AskReply } from './view/ask.ts';
 export type { CaseView } from './view/index.ts';
 export type { PracticeCheck, SelfTestReport } from './selftest/index.ts';
 export { seesAdvice } from './view/index.ts';
+export { demoTime } from './clock.ts';
 export { SAMPLE_CASES } from './types.ts';
 
 /** Demo bar: one case (or every case with a state) starts over. Runs, reviews and audit stay. */
@@ -49,8 +50,8 @@ export function createOrchestrator(options: OrchestratorOptions = {}) {
     snapshot: (caseId: string, who: Who) => snapshot(ctx, caseId, who),
     flag: (caseId: string, text: string, who: Who) => flag(ctx, caseId, text, who),
     startRun: (caseId: string, body: { submitDate?: string } = {}, who: Who = 'accountant') => startRun(ctx, caseId, body, who),
-    /** Pass caseId to refuse a run of another case (NOT_FOUND); pass who to check the endpoint's roles. */
-    runView: (runId: string, caseId?: string, who?: Who) => (who && allow('run', who), runView(ctx, runId, caseId)),
+    /** Pass caseId to refuse a run of another case (NOT_FOUND); pass who to check the endpoint's roles (the SME side must pass caseId). */
+    runView: (runId: string, caseId?: string, who?: Who) => (who && allow('run', who), runView(ctx, runId, caseId, who && actorOf(who).role)),
     runTrace: (runId: string, caseId?: string, who?: Who) => (who && allow('trace', who), runTrace(ctx, runId, caseId)),
     health: (caseId: string, who: Who) => health(ctx, caseId, who),
     dossier: (caseId: string, who: Who) => dossier(ctx, caseId, who),
@@ -72,7 +73,8 @@ export function createOrchestrator(options: OrchestratorOptions = {}) {
     audit: (q: AuditQuery = {}, who?: Who) => (who && allow('audit', who), { events: ctx.store.auditEvents(q) }),
     selftest: (who?: Who, opts?: { full?: boolean }) => selftest(ctx, who, opts),
     caseView: (caseId: string, who: Who) => caseView(ctx, caseId, who),
-    queue: () => queue(ctx),
+    /** GET /cases as `who` sees it: the SME side gets no advice type, need or finished run id before approval. */
+    queue: (who: Who = 'rm') => (allow('cases', who), queue(ctx, who)),
     reset: (caseId?: string, who: Who = 'ops') => reset(ctx, caseId, who),
     /** Resolves when every background run and flag classification has settled. */
     idle: () => ctx.idle(),

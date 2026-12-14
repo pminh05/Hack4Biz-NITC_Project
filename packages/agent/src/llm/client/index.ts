@@ -1,8 +1,11 @@
 import type { LlmCall } from '@biz/contracts';
 import { loadEnv } from '@biz/data';
+import { createBudget, type Budget } from './budget.ts';
+
+export { createBudget, type Budget } from './budget.ts';
 
 // OpenRouter chat completions over fetch, no SDK. OpenRouter itself moves to the next entry of
-// `models` when one fails. Spend is summed from `usage.cost`; at the budget cap no request goes out.
+// `models` when one fails. Spend is summed from `usage.cost` in a Budget the runs share; at the cap no request goes out.
 // No key or LLM_MODE=mock: mode is "mock" and jobs use their code-written sentence, no network.
 
 export type ToolCall = { id: string; type: 'function'; function: { name: string; arguments: string } };
@@ -53,6 +56,8 @@ export interface Llm {
   readonly models: string[];
   chat(req: ChatRequest): Promise<ChatReply>;
   spentUsd(): number;
+  /** The cap and the spend, shared by every client made with the same Budget. */
+  readonly budget: Budget;
   /** Hands one LlmCall per job run to the onCall hook (P05 stores it). */
   emit(call: LlmCall): void;
 }
@@ -62,6 +67,7 @@ export type LlmOptions = {
   fetch?: typeof fetch;
   onCall?: (call: LlmCall) => void;
   spentUsd?: number; // spend already recorded, so a restart keeps counting toward the cap
+  budget?: Budget; // shared by every run of the process (default: one for this client)
 };
 
 const base = (model: string) => model.split(':')[0]!;
@@ -71,16 +77,18 @@ export function createLlm(opts: LlmOptions = {}): Llm {
   const config = opts.config ?? llmConfig();
   const doFetch = opts.fetch ?? fetch;
   const mode = config.mode === 'mock' || !config.apiKey ? 'mock' : 'live';
-  let spent = opts.spentUsd ?? 0;
+  const budget = opts.budget ?? createBudget(config.budgetUsd, opts.spentUsd ?? 0);
 
   async function chat(req: ChatRequest): Promise<ChatReply> {
     const t0 = Date.now();
     const zero = { tokensIn: 0, tokensOut: 0, costUsd: 0 };
     const fail = (error: string, usage = zero): ChatReply => ({ ok: false, error, ...usage, ms: Date.now() - t0 });
     if (mode === 'mock') return fail('MOCK_MODE');
-    if (spent >= config.budgetUsd) return fail(`BUDGET_EXCEEDED: spent ${spent.toFixed(4)} of ${config.budgetUsd} USD`);
     const models = req.model ? [req.model, ...config.models.filter((m) => m !== req.model)] : config.models;
     if (!models.length) return fail('NO_MODEL: set LLM_MODEL');
+    const settle = budget.reserve();
+    if (!settle) return fail(`BUDGET_EXCEEDED: spent ${budget.spentUsd().toFixed(4)} of ${budget.capUsd} USD`);
+    let cost = 0;
     const body = {
       model: models[0],
       models,
@@ -105,7 +113,7 @@ export function createLlm(opts: LlmOptions = {}): Llm {
         tokensOut: Number(json.usage?.completion_tokens) || 0,
         costUsd: Number(json.usage?.cost) || 0,
       };
-      spent += usage.costUsd;
+      cost = usage.costUsd;
       const choice = json.choices?.[0];
       if (!choice?.message || choice.error || choice.finish_reason === 'error')
         return fail(`PROVIDER: ${String(choice?.error?.message ?? 'no choice returned').slice(0, 200)}`, usage);
@@ -116,8 +124,10 @@ export function createLlm(opts: LlmOptions = {}): Llm {
       const name = e instanceof Error ? e.name : '';
       if (name === 'TimeoutError' || name === 'AbortError') return fail(`TIMEOUT after ${config.timeoutMs} ms`);
       return fail(`NETWORK: ${e instanceof Error ? e.message.slice(0, 200) : String(e)}`);
+    } finally {
+      settle(cost);
     }
   }
 
-  return { mode, models: config.models, chat, spentUsd: () => spent, emit: (call) => opts.onCall?.(call) };
+  return { mode, models: config.models, chat, spentUsd: () => budget.spentUsd(), budget, emit: (call) => opts.onCall?.(call) };
 }

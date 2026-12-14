@@ -20,16 +20,17 @@ import { History } from './History.tsx';
 // Step 10, the RM's decision [ASM §6.4-P1]: approve the advice (never a loan [ASM §6.4-P2]) or return it to
 // Bizziz with a reason (required: the client refuses an empty one, the server answers REASON_REQUIRED).
 // The note to the customer is the only thing the RM writes; every edit is logged. No number can be edited.
+// Both decisions name the run on screen: if Bizziz has run again since, the server refuses (INVALID_STATE).
 
 const T = vi.console.review.decision;
-type Props = { status: CaseStatus; rmNote: string; suggestion?: string; hasFlag: boolean };
+type Props = { runId: string; status: CaseStatus; rmNote: string; suggestion?: string; hasFlag: boolean };
 type Busy = 'approve' | 'return' | 'note' | null;
 
 /** A refusal the RM can fix in the field (banned phrase, missing reason), or null for a toast. */
 const fieldError = (e: unknown) =>
   e instanceof ApiFailure && e.code === 'REASON_REQUIRED' ? T.reasonRequired : e instanceof ApiFailure && e.code === 'INVALID_INPUT' ? T.banned : null;
 
-export function DecisionCard({ status, rmNote, suggestion, hasFlag }: Props) {
+export function DecisionCard({ runId, status, rmNote, suggestion, hasFlag }: Props) {
   const { act, caseId } = useCase();
   const notify = useNotify();
   const [busy, setBusy] = useState<Busy>(null);
@@ -56,7 +57,7 @@ export function DecisionCard({ status, rmNote, suggestion, hasFlag }: Props) {
   }
 
   const approve = () => run('approve', async () => {
-    await act('review', { params: { id: caseId }, body: { action: 'approve' } });
+    await act('review', { params: { id: caseId }, body: { action: 'approve', runId } });
     notify.info(T.approvedToast(caseId));
   }, (m) => notify.info(m));
 
@@ -64,7 +65,7 @@ export function DecisionCard({ status, rmNote, suggestion, hasFlag }: Props) {
     const text = reason.trim();
     if (!text) return setReasonError(T.reasonRequired);
     void run('return', async () => {
-      await act('review', { params: { id: caseId }, body: { action: 'return', reason: text } });
+      await act('review', { params: { id: caseId }, body: { action: 'return', reason: text, runId } });
       setReturning(false);
       setReason('');
       notify.info(T.returnedToast(caseId));

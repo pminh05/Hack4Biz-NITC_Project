@@ -2,7 +2,7 @@
 // Plain Vietnamese, already masked, no internal codes (no SME…, no T4, no §), so a screen may show them.
 import type { CaseData, CaseRow, Eligibility, Gate, LlmCall, RecoType } from '@biz/contracts';
 import type { CaseContext, CaseMetrics, CashFlow, Cause, Decision, Ranked, Reco, TracedEval, VpbOption } from '../../steps/index.ts';
-import { dm, dmy, pct, short } from '../../steps/index.ts';
+import { dm, dmy, outOfScope, pct, short } from '../../steps/index.ts';
 
 export type Line = { input: string; output: string };
 
@@ -16,8 +16,8 @@ const weekOf = (cf: CashFlow, k: number | null) => {
   return w ? `tuần ${dm(w.start)}–${dm(w.end)}` : 'không có';
 };
 const scopeOf = (c: CaseRow) => (c.pham_vi_tu_van === 'chi_vpbank' ? 'chỉ VPBank' : 'thị trường');
-// [ASM §AppA-1] [ASM §5.1] products outside the advisory scope are not counted.
-export const inScope = (fails: { code: string; text: string }[]) => !fails.some((f) => f.code === '§AppA-1' && f.text.includes('phạm vi'));
+// [ASM §AppA-1] [ASM §5.1] products outside the advisory scope are not counted (the engine's one test).
+export const inScope = (fails: Eligibility[number]['fails']) => !outOfScope({ fails });
 
 /** Who wrote the sentence: the model, or the code-written template (mock mode, error, guard). */
 export const writer = (call: LlmCall | null) =>

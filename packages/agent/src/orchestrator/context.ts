@@ -1,7 +1,7 @@
 // What every block gets: the store, the one-case data reader, an LLM client per run, masking, timing.
 import type { CaseData, LlmCall, Params } from '@biz/contracts';
 import { listCases, loadCase as loadOneCase, loadEnv } from '@biz/data';
-import { createLlm, llmConfig, maskDict, type Llm, type LlmConfig, type MaskDict } from '../llm/index.ts';
+import { createBudget, createLlm, llmConfig, maskDict, type Budget, type Llm, type LlmConfig, type MaskDict } from '../llm/index.ts';
 import { addLlmCall, spentUsd } from './run/db.ts';
 import { openStore, type Store } from './store/index.ts';
 
@@ -26,6 +26,8 @@ export type Ctx = {
   /** The case is in the dataset (case list facts only). */
   exists: (caseId: string) => boolean;
   llmFor: (runId: string | null) => Llm;
+  /** LLM_BUDGET_USD for every run of the process, seeded with the spend in the store [ASM §Crit-SD]. */
+  budget: Budget;
   dict: (caseId: string) => MaskDict;
   stepDelayMs: number;
   autoRerun: boolean;
@@ -45,6 +47,7 @@ export function createContext(o: OrchestratorOptions, params: (store: Store) => 
   const dicts = new Map<string, MaskDict>();
   const pending = new Set<Promise<unknown>>();
   const delay = o.stepDelayMs ?? Number(process.env.RUN_STEP_DELAY_MS ?? 0);
+  const budget = createBudget(config.budgetUsd, spentUsd(store));
   let known: Set<string> | undefined;
   return {
     store,
@@ -54,9 +57,10 @@ export function createContext(o: OrchestratorOptions, params: (store: Store) => 
       createLlm({
         config,
         ...(o.llm?.fetch ? { fetch: o.llm.fetch } : {}),
-        spentUsd: spentUsd(store),
+        budget,
         onCall: (call: LlmCall) => addLlmCall(store, runId, call),
       }),
+    budget,
     dict: (caseId) => dicts.get(caseId) ?? dicts.set(caseId, (o.maskDict ?? maskDict)(caseId)).get(caseId)!,
     stepDelayMs: Number.isFinite(delay) && delay > 0 ? delay : 0,
     autoRerun: o.autoRerun ?? true,

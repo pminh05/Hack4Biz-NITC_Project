@@ -6,6 +6,7 @@ import { requireConsent } from '../consent/index.ts';
 import type { Ctx } from '../context.ts';
 import { allow, fail, type Who } from '../errors.ts';
 import { outputs } from '../run/db.ts';
+import { forCustomer, isSme } from './customer.ts';
 import { seesAdvice } from './index.ts';
 
 export type AskReply = { answer: string; numberIds: string[]; fallback: boolean; awaitingRm: boolean };
@@ -20,5 +21,6 @@ export async function askBizziz(ctx: Ctx, caseId: string, question: string, who:
   // The job shows the advice only for status "approved"; the RM reviewing a draft may read it too.
   const status = seesAdvice(a.role, st.status) ? 'approved' : st.status === 'approved' ? 'pending' : st.status;
   const r = await askJob({ ev: o.result, status, question: q }, { llm: ctx.llmFor(null), caseId, dict: ctx.dict(caseId) });
-  return { answer: r.output.answer, numberIds: r.output.numberIds, fallback: r.call.usedTemplate, awaitingRm: r.awaitingRm };
+  const answer = isSme(a.role) ? forCustomer(r.output.answer, o.result.cf.weeks) : r.output.answer; // [ASM §6.4-P2]
+  return { answer, numberIds: r.output.numberIds, fallback: r.call.usedTemplate, awaitingRm: r.awaitingRm };
 }

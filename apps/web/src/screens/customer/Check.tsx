@@ -69,7 +69,8 @@ function Flag({ run }: { run: ReactNode }) {
 
 /** The accountant's check: each figure with its source, an optional submit date, then run. */
 function AccountantCheck() {
-  const { act, caseId, item } = useCase();
+  const { act, caseId } = useCase();
+  const status = useStatus();
   const { h, H } = usePersona();
   const notify = useNotify();
   const snap = useApiData('snapshot', { params: { id: caseId } });
@@ -114,7 +115,15 @@ function AccountantCheck() {
           hasClear
         />
       </Card>
-      <Flag run={<Button variant="primary" size="lg" width="100%" label={item?.runId ? copy.rerun : copy.run} clickAction={run} />} />
+      <Flag
+        run={
+          status === 'consented' || status === 'returned' ? (
+            <Button variant="primary" size="lg" width="100%" label={status === 'returned' ? copy.rerun : copy.run} clickAction={run} />
+          ) : (
+            <Text type="supporting" color="secondary">{copy.runLocked}</Text>
+          )
+        }
+      />
     </>
   );
 }

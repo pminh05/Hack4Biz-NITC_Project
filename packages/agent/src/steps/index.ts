@@ -4,7 +4,7 @@ export { dm, dmy, pct, short, vnd } from './format.ts';
 export { traced, type From as TraceSource } from './traced.ts';
 export { analyze, analyzeCase, caseContext, causes, metrics, type CaseAnalysis, type CaseContext, type CaseMetrics, type Cause, type MetricsTraced } from './analyze/index.ts';
 export { forecast, forecastCase, type CashFlow, type CashTraced } from './forecast/index.ts';
-export { appA, eligibility } from './eligibility/index.ts';
+export { appA, eligibility, outOfScope, SCOPE_FAILS } from './eligibility/index.ts';
 export { evalProduct, feasibility, feasibilityCase, type EvalTraced, type TracedEval } from './feasibility/index.ts';
 export { byRank, rank, rankCase, sortByRank, type Ranked } from './rank/index.ts';
 export { decide, gate, gateCase, type Decision } from './gate/index.ts';

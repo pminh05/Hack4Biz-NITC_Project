@@ -18,7 +18,7 @@ import { useNotify } from '../../../parts/Toast.tsx';
 import { useApiData, useCase } from '../../../useCase.tsx';
 import { CustomValue } from './CustomValue.tsx';
 import { ImpactTable } from './ImpactTable.tsx';
-import { DEFAULTS, OPTIONS, picked, same, shown, type Key } from './options.ts';
+import { OPTIONS, picked, same, shown, type Key } from './options.ts';
 
 // Ops › Tham số: the ĐỀ XUẤT parameters of the method [ASM §5.3]. Each change is a PUT /params, logged, and
 // the 7 sample cases are evaluated again at once. The impact is read with an empty PUT, which changes nothing.
@@ -26,10 +26,10 @@ import { DEFAULTS, OPTIONS, picked, same, shown, type Key } from './options.ts';
 const T = vi.console.params;
 const KEYS = Object.keys(OPTIONS) as Key[];
 
-function Control({ k, value, isBusy, set }: { k: Key; value: unknown; isBusy: boolean; set: (k: Key, i: number) => void }) {
+function Control({ k, value, base, isBusy, set }: { k: Key; value: unknown; base: unknown; isBusy: boolean; set: (k: Key, i: number) => void }) {
   const isPhone = useMediaQuery(PHONE_QUERY);
   const i = picked(k, value);
-  const mark = (j: number) => OPTIONS[k][j]!.label + (same(OPTIONS[k][j]!.value, DEFAULTS[k]) ? ` · ${T.isDefault}` : '');
+  const mark = (j: number) => OPTIONS[k][j]!.label + (base !== undefined && same(OPTIONS[k][j]!.value, base) ? ` · ${T.isDefault}` : '');
   if (isPhone) {
     return (
       <Selector label={T.rows[k][0]} isLabelHidden value={String(i)} isDisabled={isBusy} width="100%"
@@ -51,6 +51,7 @@ export function ParamsScreen() {
   const current = useApiData('getParams', {});
   const probe = useApiData('putParams', { body: {} });
   const P = current.data?.params;
+  const D = current.data?.defaults; // the server's defaults [ASM §5.3]
 
   async function put(body: ParamsPatch, done: string) {
     setBusy(true);
@@ -66,7 +67,7 @@ export function ParamsScreen() {
 
   if (current.error) return <Banner status="error" title={current.error.message} collapsible={false} />;
   if (!P) return <Spinner />;
-  const changedKeys = (Object.keys(DEFAULTS) as (keyof Params)[]).filter((k) => !same(P[k], DEFAULTS[k])).length;
+  const changedKeys = D ? (Object.keys(D) as (keyof Params)[]).filter((k) => !same(P[k], D[k])).length : 0;
   const impact = probe.data?.impact ?? [];
 
   return (
@@ -75,7 +76,7 @@ export function ParamsScreen() {
         <VStack gap={4}>
           <HStack justify="between" vAlign="center" wrap="wrap" gap={3}>
             <Heading level={3}>{T.title}</Heading>
-            <Button label={T.reset} isDisabled={busy || changedKeys === 0} onClick={() => put({ ...DEFAULTS }, T.resetDone).catch(notify.error)} />
+            <Button label={T.reset} isDisabled={busy || !D || changedKeys === 0} onClick={() => D && put({ ...D }, T.resetDone).catch(notify.error)} />
           </HStack>
           <Text color="secondary">{T.intro}</Text>
           <Banner status="info" title={T.tip} collapsible={false} />
@@ -89,7 +90,7 @@ export function ParamsScreen() {
                     <Text type="code" color="secondary">{T.rows[k][1]}</Text>
                     {picked(k, P[k]) < 0 && <Text type="supporting" color="accent">{T.customNow(shown(k, P[k]))}</Text>}
                   </VStack>
-                  <Control k={k} value={P[k]} isBusy={busy} set={pick} />
+                  <Control k={k} value={P[k]} base={D?.[k]} isBusy={busy} set={pick} />
                 </HStack>
               </Fragment>
             ))}

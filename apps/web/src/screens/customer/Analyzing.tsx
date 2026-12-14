@@ -32,7 +32,7 @@ type Run = z.infer<typeof RunView>;
 
 /** Poll GET /runs/{runId} until the run is done or failed. */
 function useRun(runId: string | null): { run: Run | null; failed: boolean } {
-  const { role } = useCase();
+  const { role, caseId } = useCase();
   const [run, setRun] = useState<Run | null>(null);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
@@ -40,7 +40,7 @@ function useRun(runId: string | null): { run: Run | null; failed: boolean } {
     let live = true;
     let timer: ReturnType<typeof setTimeout>;
     const tick = () =>
-      call('run', { role, params: { runId } }).then(
+      call('run', { role, params: { runId }, query: { caseId } }).then(
         (r) => {
           if (!live) return;
           setRun(r);
@@ -53,7 +53,7 @@ function useRun(runId: string | null): { run: Run | null; failed: boolean } {
       live = false;
       clearTimeout(timer);
     };
-  }, [runId, role]);
+  }, [runId, role, caseId]);
   return { run, failed: failed || run?.status === 'failed' };
 }
 

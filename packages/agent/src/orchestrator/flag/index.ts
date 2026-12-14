@@ -1,6 +1,6 @@
-// Block `flag`: the accountant flags a figure to check. The text is kept verbatim, classified by
-// classifyFlag in the background, shown to the RM with the case, and never blocks the flow [ASM §6.4-P1].
-// The audit line carries the masked text [ASM §6.4-P4].
+// Block `flag`: the accountant flags a figure to check. The text is stored masked (names, tax ids as codes)
+// [ASM §6.4-P4], classified by classifyFlag in the background, shown to the RM with the case, and never blocks
+// the flow [ASM §6.4-P1].
 import { randomUUID } from 'node:crypto';
 import type { Atom, FlagClass } from '@biz/contracts';
 import { classifyFlag, mask } from '../../llm/index.ts';
@@ -19,11 +19,12 @@ export function flag(ctx: Ctx, caseId: string, text: string, who: Who): { flagId
   if (!t) fail('INVALID_INPUT', 'Ghi chú trống');
   if (t.length > 2000) fail('INVALID_INPUT', 'Ghi chú dài quá 2000 ký tự');
   const s = ctx.store, flagId = `f-${randomUUID()}`, dict = ctx.dict(caseId);
+  const masked = mask(t, dict);
   s.tx(() => {
-    s.run('INSERT INTO flags (flag_id, case_id, run_id, text, actor, at) VALUES (?, ?, ?, ?, ?, ?)', flagId, caseId, st.doneRunId, t, a.name, s.now());
-    s.audit({ actor: a.name, role: a.role, caseId, action: `Báo số liệu cần kiểm: ${mask(t, dict)}` });
+    s.run('INSERT INTO flags (flag_id, case_id, run_id, text, actor, at) VALUES (?, ?, ?, ?, ?, ?)', flagId, caseId, st.doneRunId, masked, a.name, s.now());
+    s.audit({ actor: a.name, role: a.role, caseId, action: `Báo số liệu cần kiểm: ${masked}` });
   });
-  const classify = classifyFlag(t, { llm: ctx.llmFor(null), caseId, dict }).then(({ output }) => {
+  const classify = classifyFlag(masked, { llm: ctx.llmFor(null), caseId, dict }).then(({ output }) => {
     s.run('UPDATE flags SET category = ?, summary = ? WHERE flag_id = ? AND case_id = ?', output.category, output.summary, flagId, caseId);
     s.audit({ actor: AGENT.name, role: AGENT.role, caseId, action: `Phân loại ghi chú của kế toán: ${CATEGORY[output.category]}` });
   });

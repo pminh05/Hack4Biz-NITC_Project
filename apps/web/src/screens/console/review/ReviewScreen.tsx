@@ -84,7 +84,7 @@ export function ReviewScreen() {
     const sections: Record<Part, ReactNode> = { health: <HealthSection h={h} />, reco: <RecoSection d={d} h={h} />, docs: <DocsSection d={d} h={h} /> };
     const side = (
       <VStack gap={4}>
-        <DecisionCard key={d.runId} status={item.status} rmNote={d.rmNote} suggestion={d.draft?.rmNote} hasFlag={item.hasFlag} />
+        <DecisionCard key={d.runId} runId={d.runId} status={item.status} rmNote={d.rmNote} suggestion={d.draft?.rmNote} hasFlag={item.hasFlag} />
         <Preview d={d} weeks={h.forecast.weeks} />
       </VStack>
     );

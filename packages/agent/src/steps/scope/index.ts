@@ -2,6 +2,7 @@
 // would make it better, or the condition that blocks it. VPBank is ranked on the same criteria. [ASM §5.1] [ASM §6.3]
 import type { Atom, CaseData, CaseRow, Fail, Params } from '@biz/contracts';
 import { resolveParams } from '../../../params.ts';
+import { outOfScope } from '../eligibility/index.ts';
 import type { TracedEval } from '../feasibility/index.ts';
 import { pct, vnd } from '../format.ts';
 import { gateCase } from '../gate/index.ts';
@@ -17,10 +18,12 @@ export function scope(c: CaseRow, evals: readonly TracedEval[], ranked: Ranked, 
   if (c.pham_vi_tu_van !== 'thi_truong') return null;
   const lead = top || ranked.feasible[0] || ranked.eligible[0] || null;
   if (!lead || lead.isVPB) return null;
-  const v = evals.filter((e) => e.isVPB && !e.fails.some((f) => f.text.includes('phạm vi')));
+  const v = evals.filter((e) => e.isVPB && !outOfScope(e));
   const best = sortByRank(v.filter((e) => e.eligible))[0];
   if (best) return { status: 'eligible', e: best, lead, better: whatMakesBetter(best, lead) };
-  const first = v[0];
+  // Blocked: the VPBank product nearest to passing (fewest failed conditions; catalogue order on a tie). On the
+  // 1350 cases this is always the prototype's first product, so the port still equals it (evaluate.test.ts).
+  const first = v.slice().sort((a, b) => a.fails.length - b.fails.length)[0];
   return first ? { status: 'blocked', e: first, lead, blockers: first.fails } : null;
 }
 

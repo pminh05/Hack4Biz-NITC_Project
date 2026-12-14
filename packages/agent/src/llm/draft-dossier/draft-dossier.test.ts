@@ -23,6 +23,19 @@ describe('draftDossier [ASM §6.2-Recommend]', () => {
     expect(no.rmNote).toContain('Phương án VPBank gần nhất'); // market case: VPBank option shown [ASM §6.3]
   });
 
+  // P12 finding 8: the deadline and the day cash arrives are two ideas, each with its own start day.
+  it('says the submission deadline and the arrival day as two sentences', async () => {
+    const { llm } = mockLlm();
+    const r = (await draftDossier(evalCase('SME0009'), { llm, caseId: 'SME0009' })).output.rationale;
+    expect(r).toContain('Nộp trước 15/12/2026 thì tiền về kịp khoản chi 25/12/2026.');
+    expect(r).toContain('Nếu nộp ngay ngày đánh giá 03/12/2026, tiền về khoảng 13/12/2026.');
+    expect(r).not.toContain('nếu nộp hồ sơ trước');
+    const later = { ...evalCase('SME0009'), P: { ...evalCase('SME0009').P, submitDate: '2026-12-10' } };
+    const r2 = await draftDossier(later, { llm, caseId: 'SME0009' });
+    expect(r2.output.rationale).toContain('Nếu nộp ngày 10/12/2026, tiền về khoảng');
+    expect(r2.call.guard.pass).toBe(true);
+  });
+
   it('live: clean draft is used and gets the disclaimer from code', async () => {
     const out = {
       rationale: 'Đề xuất Tài trợ đơn hàng VPBank, khoảng 3,89 tỷ, chi phí ước tính 129 tr.',

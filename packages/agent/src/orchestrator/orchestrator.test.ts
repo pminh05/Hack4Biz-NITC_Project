@@ -99,13 +99,12 @@ describe('orchestrator [ASM §6.4-P1] [ASM §6.4-P3] [ASM §Crit-Penalty]', () =
     expect(() => o.store.run('UPDATE step_traces SET ms = 9 WHERE run_id = ?', runId)).toThrow(/frozen/);
     expect(() => o.store.run('DELETE FROM runs WHERE run_id = ?', runId)).toThrow(/frozen/);
 
-    // A new run takes the new params; the approved one stays as it was.
-    const next = o.startRun(id, {}, 'accountant').runId;
-    await o.idle();
-    expect(o.runView(next).status).toBe('done');
+    // P12 finding 3: no run over an approved advice (the demo starts over with reset). A new case takes the new params.
+    expect(await codeOf(() => o.startRun(id, {}, 'accountant'))).toBe('INVALID_STATE');
+    const next = await toPending(o, 'SME0009');
     expect(outputs(o.store, next)!.result.P.bufferDays).toBe(30);
     expect(outputs(o.store, runId)!.result.P.bufferDays).toBe(14);
-    expect(await codeOf(() => o.dossier(id, 'owner'))).toBe('AWAITING_RM'); // new advice waits for the RM again
+    expect(o.dossier(id, 'owner')).toEqual(before);
   });
 
   it('no data is read before consent', async () => {

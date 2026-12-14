@@ -46,7 +46,9 @@ describe('SME0009 end to end over /api/v1', () => {
     }
     const draft = await t.api('GET', `/cases/${id}/dossier`, 'rm');
     expect(DossierResponse.parse(draft.body)).toMatchObject({ status: 'pending', runId });
-    expect(RunTrace.parse((await t.api('GET', `/runs/${runId}/trace`, 'ops')).body).llmCalls.map((c) => c.mode)).toEqual(['mock', 'mock']);
+    const trace = RunTrace.parse((await t.api('GET', `/runs/${runId}/trace`, 'ops')).body);
+    expect(trace.llmCalls.map((c) => c.mode)).toEqual(['mock', 'mock']);
+    expect(trace).toMatchObject({ budgetUsd: expect.any(Number), spentUsd: 0 }); // P12 finding 9: the cap and every run's spend
 
     const note = await t.api('PATCH', `/cases/${id}/note`, 'rm', { note: 'Anh/chị chuẩn bị bản sao hợp đồng đầu ra.' });
     expect(Edit.parse(note.body)).toMatchObject({ field: 'rmNote', after: 'Anh/chị chuẩn bị bản sao hợp đồng đầu ra.' });
@@ -92,7 +94,9 @@ describe('SME0009 end to end over /api/v1', () => {
     const put = await t.api('PUT', '/params', 'ops', { bufferDays: before.bufferDays + 5 });
     const upd = ParamsUpdateResponse.parse(put.body);
     expect([upd.params.bufferDays, upd.impact.length]).toEqual([before.bufferDays + 5, 7]);
-    expect(ParamsResponse.parse((await t.api('GET', '/params', 'ops')).body).params.bufferDays).toBe(before.bufferDays + 5);
+    const after = ParamsResponse.parse((await t.api('GET', '/params', 'ops')).body);
+    expect(after.params.bufferDays).toBe(before.bufferDays + 5);
+    expect(after.defaults).toMatchObject({ bufferDays: before.bufferDays, evalDate: '2026-12-03' }); // P12 finding 9: no copy in the console
     const audit = AuditResponse.parse((await t.api('GET', '/audit', 'rm')).body).events;
     expect(audit.map((e) => [e.role, e.action])).toEqual([['ops', `Đổi tham số bufferDays thành ${before.bufferDays + 5}`]]);
     const st = SelfTestResponse.parse((await t.api('GET', '/selftest', 'ops')).body);

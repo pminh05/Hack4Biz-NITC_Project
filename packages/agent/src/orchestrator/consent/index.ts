@@ -1,6 +1,7 @@
 // Block `consent`, step 1: the owner agrees to the CIC lookup and the use of account and invoice data.
 // Without it no data of the case is read [ASM §6.4-P3]. A second consent is INVALID_STATE (409).
 import type { Atom } from '@biz/contracts';
+import { demoTime } from '../clock.ts';
 import type { Ctx } from '../context.ts';
 import { allow, fail, type Who } from '../errors.ts';
 import type { CaseState } from '../store/index.ts';
@@ -26,7 +27,7 @@ export function consent(ctx: Ctx, caseId: string, scopes: ConsentScopes, who: Wh
     ctx.store.putCase(caseId, { status: 'consented', consentAt: at, scopes: clean });
     ctx.store.audit({ actor: a.name, role: a.role, caseId, action: 'Đồng ý tra CIC và dùng dữ liệu (CIC, tài khoản, hóa đơn)' });
   });
-  return { consentAt: at, scopes: clean };
+  return { consentAt: at, scopes: clean, shownAt: demoTime(at, ctx.params().evalDate) };
 }
 
 /** Every data read starts here: no consent, no data [ASM §6.4-P3]. */

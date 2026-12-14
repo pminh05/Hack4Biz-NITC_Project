@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { loadCase } from '@biz/data';
 import { resolveParams } from '../../../params.ts';
-import { atom, scopeCase } from './index.ts';
+import type { CaseRow, Fail } from '@biz/contracts';
+import type { TracedEval } from '../feasibility/index.ts';
+import type { Ranked } from '../rank/index.ts';
+import { atom, scope, scopeCase } from './index.ts';
 
 const run = (id: string) => scopeCase(loadCase(id), resolveParams()).vpb;
 
@@ -19,6 +22,18 @@ describe('scope', () => {
     const v = run('SME0004');
     expect(v?.status).toBe('blocked');
     if (v?.status === 'blocked') expect(v.blockers.length).toBeGreaterThan(0);
+  });
+
+  // P12 finding 12: when no VPBank product passes, show the one nearest to passing, not the first in the catalogue.
+  it('blocked: the VPBank product with the fewest failed conditions', () => {
+    const fail = (n: number): Fail[] => Array.from({ length: n }, () => ({ code: '§AppA-3', text: 'Doanh thu dưới mức tối thiểu' }));
+    const ev = (id: string, isVPB: boolean, fails: Fail[]) => ({ id, isVPB, eligible: !fails.length, fails }) as unknown as TracedEval;
+    const lead = ev('P-MB-WC', false, []);
+    const far = ev('P-VPB-A', true, fail(4)), near = ev('P-VPB-B', true, fail(1));
+    const outside = ev('P-VPB-C', true, [{ code: '§AppA-1', text: 'Ngoài phạm vi tư vấn thị trường' }]);
+    const ranked = { eligible: [lead], excluded: [far, near], feasible: [lead], notFeasible: [] } as Ranked;
+    const v = scope({ pham_vi_tu_van: 'thi_truong' } as CaseRow, [outside, far, near, lead], ranked, lead);
+    expect([v?.status, v?.e.id]).toEqual(['blocked', 'P-VPB-B']);
   });
 
   it('VPBank case SME1091: no separate VPBank alternative', () => {

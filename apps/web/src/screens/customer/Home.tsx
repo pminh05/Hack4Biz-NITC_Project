@@ -39,7 +39,7 @@ export function Home() {
   useLanding('home');
   const isPhone = usePhoneApp();
   const { who } = usePersona();
-  const { status, lock, error, view } = useForecast();
+  const { status, lock, error, view, runId } = useForecast();
   const dossier = useApprovedDossier(status);
   if (lock) return <Locked />;
   if (error) return <LoadError error={error} />;
@@ -53,7 +53,7 @@ export function Home() {
   );
   const right = (
     <VStack gap={4}>
-      <Tracker status={status} dossier={dossier} />
+      <Tracker status={status} dossier={dossier} runId={runId} />
       <AskCard />
     </VStack>
   );

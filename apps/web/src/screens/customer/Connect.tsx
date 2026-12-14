@@ -59,7 +59,7 @@ export function Connect() {
   const give = async () => {
     try {
       const res = await act('consent', { params: { id: caseId }, body: { scopes: { cic: scopes.cic, acct: scopes.acct, inv: scopes.inv } } });
-      setAt(clock(res.consentAt));
+      setAt(res.shownAt ?? clock(res.consentAt));
     } catch (e) {
       notify.error(e);
     }

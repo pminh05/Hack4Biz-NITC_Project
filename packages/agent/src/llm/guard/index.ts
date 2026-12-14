@@ -1,20 +1,17 @@
-import type { GuardVerdict } from '@biz/contracts';
+import { findBanned, findCodes, fold, type GuardVerdict } from '@biz/contracts';
 import { checkNumbers, type NumberLike } from './numbers.ts';
 
 // The guard stands between the LLM and people. A failed check means the code-written sentence is used.
 export { checkNumbers, type NumberLike } from './numbers.ts';
 export { maskDict } from './dict.ts';
+// [ASM §6.4-P2] The banned phrases and internal codes are one list, in @biz/contracts (the web uses it too).
+export { findBanned as checkBanned, findCodes as checkCodes, fold } from '@biz/contracts';
 
 /** [ASM §6.4-P2] Shown with every piece of advice. */
 export const DISCLAIMER = 'Đây là tư vấn, chưa phải quyết định cấp tín dụng.';
 
 /** Real value -> code (company -> SME0009, customer -> KH-01, supplier -> NCC-01, tax id -> [MST]). */
 export type MaskDict = Record<string, string>;
-
-const foldChar = (ch: string) => ch.normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
-
-/** Lowercase, no diacritics, đ -> d. Same length as the NFC input, so indexes map back. */
-export const fold = (s: string) => [...s.normalize('NFC')].map((ch) => (foldChar(ch).length === ch.length ? foldChar(ch) : ch)).join('');
 
 const isWordChar = (ch: string | undefined) => !!ch && /[\p{L}\p{N}]/u.test(ch);
 
@@ -48,24 +45,6 @@ export const leaks = (text: string, dict: MaskDict) => [
   ...(text.match(TAX_ID) ?? []),
 ];
 
-// [ASM §6.4-P2] Words that imply a loan is approved, granted, disbursed or signed. Folded form.
-const BANNED = [
-  'phe duyet', 'da duyet', 'duoc duyet', 'duyet vay', 'duyet khoan vay', 'da duyet khoan vay',
-  'duoc vay', 'chac chan duoc vay', 'dam bao duoc vay', 'giai ngan', 'ky hop dong',
-  'chap thuan cho vay', 'chap thuan khoan vay', 'cam ket cho vay',
-  'approved', 'approval', 'disburse', 'disbursed', 'disbursement',
-];
-
-/** Banned phrases in a text, ignoring case, diacritics and punctuation between words. */
-export function checkBanned(text: string): string[] {
-  const t = ` ${fold(text).replace(/[^\p{L}\p{N}]+/gu, ' ')} `;
-  return BANNED.filter((w) => t.includes(` ${w} `));
-}
-
-// Customer text carries no internal codes: no SME…, no T4, no §, no invoice or order ids.
-const CODES = /\bSME\d{3,4}\b|\bT\d{1,2}\b|§|\b(?:AR|AP|DH|TX)-[\w-]+/g;
-export const checkCodes = (text: string) => text.match(CODES) ?? [];
-
 export type GuardOptions = {
   allowed: NumberLike[]; // figures the code computed for this call
   dict: MaskDict;
@@ -79,8 +58,8 @@ export function guardText(text: string, o: GuardOptions, extra: Failure[] = []):
   const failures: Failure[] = [
     ...leaks(text, o.dict).map(() => ({ check: 'mask' as const, detail: 'a real name or tax id is in the output' })),
     ...checkNumbers(text, o.allowed).map((n) => ({ check: 'numbers' as const, detail: `number not computed by code: "${n}"` })),
-    ...(o.customer ? checkBanned(text).map((w) => ({ check: 'banned' as const, detail: `banned phrase: "${w}"` })) : []),
-    ...(o.customer ? checkCodes(text).map((c) => ({ check: 'banned' as const, detail: `internal code: "${c}"` })) : []),
+    ...(o.customer ? findBanned(text).map((w) => ({ check: 'banned' as const, detail: `banned phrase: "${w}"` })) : []),
+    ...(o.customer ? findCodes(text).map((c) => ({ check: 'banned' as const, detail: `internal code: "${c}"` })) : []),
     ...extra,
   ];
   return { pass: failures.length === 0, failures };

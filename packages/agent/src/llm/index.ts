@@ -1,6 +1,6 @@
 // LLM layer of Bizziz (P04): OpenRouter client, guard, and the four jobs the LLM may do.
 // The LLM explains figures the code computed; it never computes one [ASM §Crit-SD].
-export { createLlm, llmConfig, type ChatReply, type ChatRequest, type Llm, type LlmConfig, type LlmOptions, type Message } from './client/index.ts';
+export { createBudget, createLlm, llmConfig, type Budget, type ChatReply, type ChatRequest, type Llm, type LlmConfig, type LlmOptions, type Message } from './client/index.ts';
 export {
   checkBanned, checkCodes, checkNumbers, DISCLAIMER, fold, guardText, leaks, mask, maskDict, withDisclaimer,
   type GuardOptions, type MaskDict, type NumberLike,

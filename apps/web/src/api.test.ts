@@ -44,6 +44,17 @@ test('no server: fetch failure or a proxy 502 without an API body reads "Không 
   expect([e?.code, e?.message]).toEqual(['NETWORK', 'Không kết nối được máy chủ.']);
 });
 
+// P12 finding 13: a server fault (500 INTERNAL, in the API error shape) is not "no server".
+test('a 500 INTERNAL from the API reads as a server fault with its trace id', async () => {
+  stub(json(500, { error: { code: 'INTERNAL', message: 'bug', trace_id: 't-9' } }));
+  const e = await failure(call('cases', { role: 'rm' }));
+  expect([e?.code, e?.status, e?.traceId, e?.message]).toEqual(['INTERNAL', 500, 't-9', 'Máy chủ gặp lỗi. Thử lại sau ít phút.']);
+});
+
+test('the run read sends the case it belongs to', () => {
+  expect(urlFor('run', { params: { runId: 'r-1' }, query: { caseId: 'SME0009' } })).toBe('/api/v1/runs/r-1?caseId=SME0009');
+});
+
 test('a response that breaks the contract is refused', async () => {
   stub(json(200, { cases: 'nope' }));
   expect((await failure(call('cases', { role: 'rm' })))?.code).toBe('BAD_RESPONSE');

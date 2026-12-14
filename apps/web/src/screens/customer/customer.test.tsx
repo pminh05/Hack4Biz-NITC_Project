@@ -27,7 +27,7 @@ const json = (status: number, body: unknown) => new Response(JSON.stringify(body
 /** A fetch stub answering by path; anything else is a 404 with an API error. */
 function api(route: Route) {
   const fetch = vi.fn(async (url: string) => {
-    const r = route(url.replace('/api/v1', ''));
+    const r = route(url.replace('/api/v1', '').split('?')[0]!);
     return r ? json(r.status ?? 200, r.body) : json(404, { error: { code: 'NOT_FOUND', message: '', trace_id: 't' } });
   });
   vi.stubGlobal('fetch', fetch);

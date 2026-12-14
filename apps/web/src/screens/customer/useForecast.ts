@@ -60,5 +60,5 @@ export function useForecast() {
   const canLoad = !!status && !lockOf(status) && status !== 'running';
   const health = useApiData('health', canLoad ? { params: { id: caseId } } : null);
   const view = useMemo(() => (health.data ? viewOf(health.data, h) : null), [health.data, h]);
-  return { status, lock: lockOf(status), error: health.error, loading: health.loading, view };
+  return { status, lock: lockOf(status), error: health.error, loading: health.loading, view, runId: health.data?.runId ?? null };
 }

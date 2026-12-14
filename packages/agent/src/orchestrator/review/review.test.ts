@@ -1,6 +1,7 @@
 import { Edit } from '@biz/contracts';
 import { loadCase } from '@biz/data';
 import { afterEach, describe, expect, it } from 'vitest';
+import { maskDict } from '../../llm/index.ts';
 import { codeOf, testOrch, toPending, type TestOrch } from '../test-support.ts';
 import { atom } from './index.ts';
 
@@ -50,6 +51,19 @@ describe('review, step 10 [ASM §6.4-P1] [ASM §AppC-S6]', () => {
     o.review('SME0009', { action: 'approve' }, 'rm');
     expect(o.dossier('SME0009', 'owner').rmNote).toBe(e2.after);
     expect(await codeOf(() => o.note('SME0009', 'Sửa sau khi duyệt', 'rm'))).toBe('INVALID_STATE');
+  });
+
+  // P12 finding 14: a note or a return reason with a real name is stored with its code [ASM §6.4-P4].
+  it('the note and the return reason are stored masked', async () => {
+    o = testOrch({ autoRerun: false });
+    const id = 'SME1136';
+    const [name, code] = Object.entries(maskDict(id)).find(([, v]) => v.startsWith('KH-'))!;
+    await toPending(o, id);
+    expect(o.note(id, `Đã gọi ${name}, công nợ khớp`, 'rm').after).toBe(`Đã gọi ${code}, công nợ khớp`);
+    o.review(id, { action: 'return', reason: `Xác nhận lại công nợ của ${name}` }, 'rm');
+    const stored = JSON.stringify([o.store.all('SELECT * FROM edits'), o.store.all('SELECT * FROM reviews'), o.store.all('SELECT * FROM step_traces'), o.caseView(id, 'rm')]);
+    expect(stored).not.toContain(name);
+    expect(stored).toContain(`Xác nhận lại công nợ của ${code}`);
   });
 
   it('the RM edits no number: there is no API for it, and the dossier figures equal the run', async () => {

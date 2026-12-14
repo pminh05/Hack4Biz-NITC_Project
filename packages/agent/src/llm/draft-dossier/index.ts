@@ -43,11 +43,13 @@ export function dossierTemplate(ev: DossierInput, facts: Fact[]): DossierDraft {
   const vpb = d('vpbOption') ? ` Phương án VPBank gần nhất: ${d('vpbOption')}` : '';
   if (top) {
     const second = ev.feasible.find((e) => e.id !== top.id);
-    const when = d('critical') ? `, kịp khoản chi lớn ngày ${d('critical')}` : '';
+    // Two ideas, each from its own day: the deadline that keeps the big payment, and the arrival from the start day.
+    const from = ev.P.submitDate ? `Nếu nộp ngày ${d('from')}` : `Nếu nộp ngay ngày đánh giá ${d('from')}`;
     return {
       rationale: [
         `Đề xuất ${d('product')}, khoảng ${d('amount')}, phủ ${d('cover')} số tiền cần ${d('need')}, chi phí ước tính ${d('cost')}.`,
-        `Tiền về khoảng ${d('disb')}${when}${d('latestSubmit') ? ` nếu nộp hồ sơ trước ${d('latestSubmit')}` : ''}.`,
+        ...(d('latestSubmit') && d('critical') ? [`Nộp trước ${d('latestSubmit')} thì tiền về kịp khoản chi ${d('critical')}.`] : []),
+        `${from}, tiền về khoảng ${d('disb')}.`,
         ...(type === 'partial' ? [`Khoản này chỉ phủ một phần; còn thiếu khoảng ${d('remaining')}, cần xử lý bằng cách không vay.`] : []),
         ...(second && d('costGap') ? [`Rẻ hơn khoảng ${d('costGap')} so với ${productName(second)}.`] : []),
       ].join(' '),

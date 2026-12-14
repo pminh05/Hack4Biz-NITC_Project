@@ -18,6 +18,13 @@ function hasSource(c: CaseRow, src: string): boolean {
   return true;
 }
 
+/** The two fails that put a product outside the case's advisory scope [ASM §AppA-1] [ASM §5.1]. */
+export const SCOPE_FAILS = ['Ngoài phạm vi tư vấn thị trường', 'Ngoài phạm vi chỉ VPBank'] as const;
+
+/** One scope test for rank, scope and the trace: a product outside the advisory scope is not shown at all. */
+export const outOfScope = (e: { fails: readonly Fail[] }) =>
+  e.fails.some((f) => f.code === '§AppA-1' && (SCOPE_FAILS as readonly string[]).includes(f.text));
+
 // [ASM §AppA] ten binding conditions, applied verbatim. Lists every failing condition.
 export function appA(c: CaseRow, p: ProductRow): Fail[] {
   const fails: Fail[] = [];
@@ -25,8 +32,8 @@ export function appA(c: CaseRow, p: ProductRow): Fail[] {
   const scope = c.pham_vi_tu_van;
   const isHKD = c.loai_hinh === HKD;
   // [ASM §AppA-1] advisory scope [ASM §5.1] and segment
-  if (scope === 'thi_truong' && p.pham_vi === 'tu_van_vpbank') add('§AppA-1', 'Ngoài phạm vi tư vấn thị trường');
-  if (scope === 'chi_vpbank' && p.nha_cung_cap !== 'VPBank') add('§AppA-1', 'Ngoài phạm vi chỉ VPBank');
+  if (scope === 'thi_truong' && p.pham_vi === 'tu_van_vpbank') add('§AppA-1', SCOPE_FAILS[0]);
+  if (scope === 'chi_vpbank' && p.nha_cung_cap !== 'VPBank') add('§AppA-1', SCOPE_FAILS[1]);
   if (p.doi_tuong === 'doanh_nghiep' && isHKD) add('§AppA-1', 'Sản phẩm chỉ dành cho doanh nghiệp');
   if (p.doi_tuong === 'ho_kinh_doanh' && !isHKD) add('§AppA-1', 'Sản phẩm chỉ dành cho hộ kinh doanh');
   // [ASM §AppA-2] CIC group and overdue debt

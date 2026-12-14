@@ -12,7 +12,8 @@ afterEach(async () => {
 });
 
 describe('flag [ASM §6.4-P1] [ASM §6.4-P4]', () => {
-  it('kept verbatim, classified in the background, sent with the case to the RM; audit masked', async () => {
+  // P12 finding 14: the text is stored masked, so neither the RM view nor the log holds the real name.
+  it('stored masked, classified in the background, sent with the case to the RM', async () => {
     o = testOrch();
     const id = 'SME1136';
     o.consent(id, ALL_SCOPES, 'owner');
@@ -23,8 +24,9 @@ describe('flag [ASM §6.4-P1] [ASM §6.4-P4]', () => {
     expect(o.startRun(id, {}, 'accountant').status).toBe('running');
     await o.idle();
     const [f] = o.caseView(id, 'rm').flags;
-    expect(f).toMatchObject({ flagId, text, category: 'so_lieu_sai', by: 'Kế toán' });
+    expect(f).toMatchObject({ flagId, text: text.replace(name, code), category: 'so_lieu_sai', by: 'Kế toán' });
     expect(f!.summary).toContain(code);
+    expect(JSON.stringify(o.store.all('SELECT * FROM flags'))).not.toContain(name);
     expect(o.caseView(id, 'accountant').flags).toHaveLength(1);
     expect(o.caseView(id, 'ops').flags).toEqual([]);
     const log = JSON.stringify(o.audit({ caseId: id }).events);

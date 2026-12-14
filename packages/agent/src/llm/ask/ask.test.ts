@@ -79,6 +79,28 @@ describe('ask live, with a fake model calling tools', () => {
     }
   });
 
+  // P12 finding 5: the model reads only getHealth (the need is visible) and recommends anyway.
+  it('before approval, an answer that recommends without saying it waits for the specialist falls back to the template', async () => {
+    const health = (answer: string) =>
+      liveLlm((s, n) => (n === 1 ? completion(null, { toolCalls: [toolCall('getHealth')] }) : completion({ answer, numberIds: ['need'] })));
+    const leaking = [
+      'Anh nên vay khoảng 5,31 tỷ để kịp ngày 25/12/2026.', 'Dạ, chưa nên vay lúc này.', 'Dạ, phương án P-MB-WC phù hợp nhất.',
+      `Dạ, ${ev.top!.name} hợp với anh.`, 'Dạ, lãi suất sẽ thấp.', 'Dạ, khoản vay 5,31 tỷ là đủ.',
+    ];
+    for (const answer of leaking) {
+      const r = await ask({ ev, status: 'pending', question: 'Tôi có nên vay 5,31 tỷ không?' }, { llm: health(answer).llm, caseId: 'SME0009' });
+      expect([answer, r.call.usedTemplate]).toEqual([answer, true]);
+      expect(r.output.answer).toContain('đang chờ chuyên viên VPBank xem lại');
+    }
+    const fine = ['Dạ, việc nên vay hay không đang chờ chuyên viên VPBank xem lại.', 'Dạ có, anh/chị cần chuẩn bị khoảng 5,31 tỷ.'];
+    for (const answer of fine) {
+      const r = await ask({ ev, status: 'pending', question: 'Công ty có thiếu tiền không?' }, { llm: health(answer).llm, caseId: 'SME0009' });
+      expect([answer, r.call.usedTemplate]).toEqual([answer, false]);
+    }
+    const after = await ask({ ev, status: 'approved', question: 'Có nên vay không?' }, { llm: health(leaking[0]!).llm, caseId: 'SME0009' });
+    expect(after.call.usedTemplate).toBe(false); // once approved the advice may be said
+  });
+
   it('a case question answered without any tool call is a guess: template', async () => {
     const { llm } = liveLlm(() => completion({ answer: 'Dạ, em sẽ kiểm tra và báo anh/chị sau.', numberIds: [] }));
     const r = await ask({ ev, status: 'approved', question: 'Công ty có thiếu tiền không?' }, { llm, caseId: 'SME0009' });

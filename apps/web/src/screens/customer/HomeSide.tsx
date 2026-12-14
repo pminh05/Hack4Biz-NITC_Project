@@ -21,10 +21,10 @@ type StepState = 'success' | 'warning' | 'error' | 'accent' | undefined;
 const PLAN_TYPES = ['no_borrow', 'none', 'none_thin'];
 
 /** Five steps from consent to preparing the plan; the RM step waits in saffron [ASM §6.4-P1]. */
-export function Tracker({ status, dossier }: { status: CaseStatus; dossier: Dossier | null }) {
-  const { item } = useCase();
+export function Tracker({ status, dossier, runId }: { status: CaseStatus; dossier: Dossier | null; runId: string | null }) {
+  const { item, caseId } = useCase();
   const { H } = usePersona();
-  const run = useApiData('run', item?.runId ? { params: { runId: item.runId } } : null);
+  const run = useApiData('run', runId ? { params: { runId }, query: { caseId } } : null);
   const approved = status === 'approved';
   const review: StepState = approved ? 'success' : status === 'returned' ? 'error' : status === 'pending' ? 'warning' : undefined;
   const have = dossier?.docs.filter((d) => d.have).length ?? 0;

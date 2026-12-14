@@ -24,7 +24,7 @@ beforeEach(() => {
   }));
 });
 
-const card = () => renderApp(<DecisionCard status="pending" rmNote="" hasFlag={false} />, '/console/case?role=rm&case=SME1091');
+const card = () => renderApp(<DecisionCard runId="r-1" status="pending" rmNote="" hasFlag={false} />, '/console/case?role=rm&case=SME1091');
 const reviews = () => calls.filter((c) => c.url.endsWith('/cases/SME1091/review'));
 
 test('the approve button says "Duyệt lời tư vấn"', () => {
@@ -46,7 +46,15 @@ test('return without a reason is blocked before any call; with one it is sent', 
   fireEvent.change(screen.getByRole('textbox', { name: /Lý do trả lại/ }), { target: { value: 'Xin xác nhận lại nguồn trả nợ' } });
   fireEvent.click(confirm);
   await waitFor(() => expect(reviews()).toHaveLength(1));
-  expect(reviews()[0]).toMatchObject({ method: 'POST', body: { action: 'return', reason: 'Xin xác nhận lại nguồn trả nợ' } });
+  expect(reviews()[0]).toMatchObject({ method: 'POST', body: { action: 'return', reason: 'Xin xác nhận lại nguồn trả nợ', runId: 'r-1' } });
+});
+
+// P12 finding 3: the RM approves the run on screen; the server refuses it if Bizziz has run again since.
+test('approve names the run the RM is reading', async () => {
+  card();
+  fireEvent.click(screen.getByRole('button', { name: D.approve }));
+  await waitFor(() => expect(reviews()).toHaveLength(1));
+  expect(reviews()[0]!.body).toEqual({ action: 'approve', runId: 'r-1' });
 });
 
 test('no wording implies a loan approval: console copy, decision card, customer preview', () => {
@@ -61,12 +69,12 @@ test('no wording implies a loan approval: console copy, decision card, customer 
     draft: { rationale: 'Đề xuất khoảng 3.890.000.000 ₫, dương lại ở T21 (§AppA-7).', risks: [], benefits: [], rmNote: '' },
   } as unknown as Res<'dossier'>;
   card();
-  renderApp(<Preview d={dossier} weeks={[{ k: 21, start: '2027-04-22' }]} />, '/console/case?role=rm&case=SME1091');
+  const preview = renderApp(<Preview d={dossier} weeks={[{ k: 21, start: '2027-04-22' }]} />, '/console/case?role=rm&case=SME1091').container;
   const text = document.body.textContent ?? '';
   expect(text).not.toMatch(LOAN_APPROVAL);
   expect(text).toContain('khoảng 3,89 tỷ');
   expect(text).toContain('từ tuần 22/04');
-  expect(customerSafe(text.replace(/SME\d{4}/g, ''))).toBe(true);
+  expect(customerSafe(preview.textContent ?? '')).toBe(true); // what the customer will read, by the shared list
 });
 
 test('a parameter out of range shows an error; the server refusal shows on the field', async () => {

@@ -6,4 +6,6 @@ In a market case whose lead option is not VPBank, the closest VPBank option comp
 | --- | --- |
 | `scope(c, evals, ranked, top)` | `VpbOption` = contract `Scope`: `{ status: 'eligible', e, lead, better }`, `{ status: 'blocked', e, lead, blockers }` or `null` |
 
+When no VPBank product passes, the blocked option is the one with the fewest failed conditions (catalogue order on a tie). The prototype takes the first in the catalogue; on all 1350 cases, under the parity param sets, the two are the same product, so `evaluate.test.ts` still matches the prototype.
+
 Run: `pnpm atom scope --case SME0009` (eligible), `--case SME0004` (blocked).

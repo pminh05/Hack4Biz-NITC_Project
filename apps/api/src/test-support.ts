@@ -43,10 +43,11 @@ export function testApp({ wrap = (o) => o, llm = MOCK_LLM, logs }: Options = {})
     });
     return { status: res.statusCode, body: res.body ? JSON.parse(res.body) : undefined, headers: res.headers };
   }
-  /** Poll GET /runs/{runId} until it leaves "running". */
-  async function settle(runId: string, role: Role = 'accountant') {
+  /** Poll GET /runs/{runId} until it leaves "running" (as the RM: the SME side must name the case). */
+  async function settle(runId: string, role: Role = 'rm') {
     for (let i = 0; i < 400; i++) {
       const r = await api('GET', `/runs/${runId}`, role);
+      if (r.status !== 200) throw new Error(`GET /runs/${runId} as ${role}: ${r.status} ${JSON.stringify(r.body)}`);
       if (r.body?.status !== 'running') return r;
       await new Promise((ok) => setTimeout(ok, 10));
     }

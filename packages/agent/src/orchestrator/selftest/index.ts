@@ -1,12 +1,13 @@
 // Block `selftest`: the 13 checks of the prototype's Ops › Tests screen (ref/prototype/main_logic.js), on the
 // engine with the current params, plus the practice-set tiles 50/50, 684/684 and 1350/1350.
 // [ASM §Crit-MVP] [ASM §6.4] [ASM §7]
-import { CaseStatus, type Atom, type CaseData, type RecoType } from '@biz/contracts';
+import { BANNED_PHRASES, CaseStatus, findBanned, type Atom, type CaseData, type RecoType } from '@biz/contracts';
 import { createLlm, draftDossier, explainHealth, llmConfig } from '../../llm/index.ts';
 import { evaluate, short, type Evaluated } from '../../steps/index.ts';
 import type { Ctx } from '../context.ts';
 import { allow, type Who } from '../errors.ts';
 import { SAMPLE_CASES, type SelfTest } from '../types.ts';
+import { plainText } from '../view/customer.ts';
 import { seesAdvice } from '../view/index.ts';
 import { liveChecks } from './live.ts';
 import { practiceChecks, type PracticeCheck } from './practice.ts';
@@ -18,13 +19,12 @@ const TYPE: Record<RecoType, string> = {
   borrow: 'Vay', partial: 'Vay một phần', no_borrow: 'Không nên vay', not_eligible: 'Chưa đủ điều kiện vay',
   none: 'Không thiếu tiền', none_thin: 'Không thiếu tiền, có vùng mỏng',
 };
-// [ASM §6.4-P2] phrases that would imply a loan is granted (the prototype's FORBID list).
-const FORBID = ['đã được duyệt vay', 'khoản vay đã duyệt', 'chắc chắn được vay', 'phê duyệt khoản vay', 'giải ngân ngay'];
 const t = (id: string, label: string, pass: boolean, detail: string): SelfTest => ({ id, label, pass, detail });
 const dmy = (s: string) => (s ? `${s.slice(8, 10)}/${s.slice(5, 7)}/${s.slice(0, 4)}` : '—');
 
-/** Customer-facing text of one result: type, gate, causes, non-loan plan (as the prototype scans it). */
-const textOf = (x: Evaluated) => [x.type, x.gate.map((g) => g.ev).join(' '), x.causes.map((y) => y.ev).join(' '), x.nonLoan.map((y) => y.detail).join(' ')].join(' ').toLowerCase();
+/** Customer-facing text of one result as the owner reads it: type, gate, causes, non-loan plan, product names. */
+const textOf = (x: Evaluated) =>
+  plainText([x.type, ...x.gate.map((g) => g.ev), ...x.causes.map((y) => y.ev), ...x.nonLoan.map((y) => y.detail), ...x.eligible.map((e) => e.name)].join(' · '), x.cf.weeks);
 
 /** The two LLM jobs in mock mode on every sample case: the code-written text passes the guard (banned words, codes, numbers). */
 async function guardedDrafts(ctx: Ctx, R: Record<string, Evaluated>): Promise<boolean> {
@@ -77,8 +77,8 @@ export async function selftest(ctx: Ctx, who?: Who, opts: { full?: boolean } = {
       `Kiểm ${SAMPLE_CASES.filter((id) => D[id]!.case.pham_vi_tu_van === 'chi_vpbank').length} hồ sơ chi_vpbank`),
     t('§6.4-P1', 'Khách không thấy khuyến nghị khi RM chưa duyệt', lockedStates && live.lock.pass,
       `Khóa ở ${CaseStatus.options.length - 1} trạng thái chưa duyệt; ${live.lock.detail}; đang khóa ${lockedNow}/${SAMPLE_CASES.length} hồ sơ`),
-    t('§6.4-P2', 'Không câu nào ngụ ý khoản vay đã được duyệt', SAMPLE_CASES.every((id) => FORBID.every((w) => !textOf(R[id]!).includes(w))) && drafts,
-      `Quét ${FORBID.length} cụm từ cấm trên đầu ra ${SAMPLE_CASES.length} hồ sơ; lời giải thích và bản nháp qua guard; không có nút vay, giải ngân hay ký`),
+    t('§6.4-P2', 'Không câu nào ngụ ý khoản vay đã được duyệt', SAMPLE_CASES.every((id) => !findBanned(textOf(R[id]!)).length) && drafts,
+      `Quét ${BANNED_PHRASES.length} cụm từ cấm trên đầu ra ${SAMPLE_CASES.length} hồ sơ; lời giải thích và bản nháp qua guard; không có nút vay, giải ngân hay ký`),
     t('§6.4-P4', 'Dữ liệu cá nhân đã che', noNames && live.masked.pass,
       `Không có tên doanh nghiệp, khách hàng, nhà cung cấp, mã số thuế trong dữ liệu nạp; ${live.masked.detail}`),
     t('§6.4-P5', 'B(k) tự tính khớp cột so_du_cuoi_vnd', SAMPLE_CASES.every((id) => R[id]!.cf.fileMatch), `${SAMPLE_CASES.length}/${SAMPLE_CASES.length} hồ sơ, ${weeks} tuần`),

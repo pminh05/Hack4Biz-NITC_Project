@@ -42,5 +42,8 @@ export const RunTrace = z.object({
   finishedAt: z.iso.datetime().nullable(),
   steps: z.array(StepTrace),
   llmCalls: z.array(LlmCall),
+  // LLM_BUDGET_USD and the spend of every run so far (the cap is shared, not per run).
+  budgetUsd: z.number().min(0).optional(),
+  spentUsd: z.number().min(0).optional(),
 });
 export type RunTrace = z.infer<typeof RunTrace>;
