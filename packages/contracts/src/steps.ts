@@ -1,6 +1,10 @@
 import { z } from 'zod';
 import { ApRow, ArRow, CaseRow, Collateral, OrderRow } from './case.ts';
 import { Params, Weights } from './params.ts';
+import { TracedNumber } from './number.ts';
+
+// Figures the customer sees, each with its source and formula. [ASM §6.4-P5]
+const Traced = z.record(z.string(), TracedNumber).optional();
 
 // Outputs of agent steps 2–9. Shapes and key names are those of `evaluate` in
 // ref/prototype/engine_body.js, checked against its real output on the sample cases.
@@ -26,6 +30,7 @@ export const Week = z.object({
   k: int, start: date, end: date, thu: z.number(), chi: z.number(), b: z.number(), fileB: z.number(),
 });
 export const Forecast = z.object({
+  traced: Traced,
   b0: z.number(),
   weeks: z.array(Week),
   minB: z.number(),
@@ -54,6 +59,7 @@ export const CaseContext = z.object({
   conf: ArRow.nullable(), order: OrderRow.nullable(), exp: ArRow.nullable(),
 });
 export const Metrics = z.object({
+  traced: Traced,
   gm: z.number(), opexR: z.number(), structural: z.boolean(), rev12: z.number(), cogs12: z.number(),
   arOpen: z.number(), arOver: z.number(), apOpen: z.number(), apOver: z.number(),
   dso: z.number().nullable(), dpo: z.number().nullable(), cic: int, overdue: z.boolean(), debt: z.number(),
@@ -74,6 +80,7 @@ export type Eligibility = z.infer<typeof Eligibility>;
 // [ASM §6.2-Recommend] repay names the receivable, order or harvest and its date.
 export const Repay = z.object({ date, name: z.string(), src: z.string() });
 export const ProductEval = z.object({
+  traced: Traced,
   id: z.string(), name: z.string(), provider: z.string(), group: z.string(), isVPB: z.boolean(),
   eligible: z.boolean(), fails: z.array(Fail), feasible: z.boolean(), why: z.array(z.string()),
   src: z.object({ value: limit, vSrc: z.string(), repay: Repay.nullable() }),
