@@ -78,10 +78,10 @@ Mỗi lượt chạy một đợt. Hai plan trong đợt chạy song song, trừ
 
 | Plan | Trạng thái | Commit |
 | --- | --- | --- |
-| P01 | chưa chạy | |
-| P02 | chưa chạy | |
-| P03 | chưa chạy | |
-| P04 | chưa chạy | |
+| P01 | xong · 71 test đạt | 7e2150f |
+| P02 | xong · hình ví đạt kiểm strict | a8ae42a |
+| P03 | đang chạy (đợt 2) | |
+| P04 | đang chạy (đợt 2) | |
 | P05 | chưa chạy | |
 | P06 | chưa chạy | |
 | P07 | chưa chạy | |
@@ -90,3 +90,9 @@ Mỗi lượt chạy một đợt. Hai plan trong đợt chạy song song, trừ
 | P10 | chưa chạy | |
 | P11 | chưa chạy | |
 | P12 | chưa chạy | |
+
+## Ghi chú giữa các đợt
+
+- Sau đợt 1: P06 phải định nghĩa biến CSS `--vona-primary` và `--vona-on-primary` cho cả hai theme, nếu không mắt Bizziz không hiện. Ruy băng của trạng thái `working`, `done` đang dùng màu mặc định của thư viện.
+- Sau đợt 1: dữ liệu từ `@biz/data` đã che sẵn (KH-01, NCC-01), không có tên công ty và mã số thuế. Bảng lỗi có thêm `NOT_FOUND`, `FORBIDDEN_ROLE`, `INVALID_INPUT`.
+- Khung `packages/agent` (package.json, tsconfig, `src/index.ts`) do Claude tạo trước đợt 2 để P03 và P04 không giẫm nhau.

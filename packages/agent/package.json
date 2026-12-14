@@ -1,0 +1,17 @@
+{
+  "name": "@biz/agent",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./params": "./params.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@biz/contracts": "workspace:*",
+    "@biz/data": "workspace:*"
+  }
+}
