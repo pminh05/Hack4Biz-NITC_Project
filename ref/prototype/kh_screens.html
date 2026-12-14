@@ -1,0 +1,585 @@
+      <sc-if value="{{app.s.welcome}}" hint-placeholder-val="{{true}}">
+      <div style="max-width: {{ui.kh.onbMax}}; margin: 0 auto; min-height: {{ui.kh.onbMinH}}; display: flex; flex-direction: column; gap: 16px; background: {{ui.kh.onbCard}}; border: {{ui.kh.onbBd}}; border-radius: 20px; padding: {{ui.kh.onbPad}}; box-shadow: {{ui.kh.onbSh}}">
+        <div style="display: flex; align-items: center; justify-content: space-between">
+          <span style="font-family: Newsreader, Georgia, serif; font-size: 26px; line-height: 30px">B<span style="position: relative; display: inline-block">ı<span aria-hidden="true" style="position: absolute; left: 50%; top: 5px; width: 6px; height: 6px; margin-left: -3px; border-radius: 999px; background: #F4BF4F"></span></span>ziness</span>
+          <span class="muted" style="font-size: 13px">Vốn kịp, không lỡ nhịp.</span>
+        </div>
+        <div aria-hidden="true" style="position: relative; border-radius: 22px; background: #ECE9FB; padding: 18px 18px 14px; overflow: hidden">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px">
+            <div style="display: flex; flex-direction: column; gap: 2px">
+              <span style="font-size: 12px; color: #625E57">Số dư dự kiến · 26 tuần</span>
+              <span style="font: 600 13px/18px Inter, sans-serif; color: #A63F32; background: #FFFFFF; border-radius: 999px; padding: 3px 10px; align-self: flex-start; margin-top: 6px">Báo trước tuần có thể thiếu tiền</span>
+            </div>
+            <img src="{{mascot}}" alt="" width="56" height="56" style="border-radius: 16px; flex: none">
+          </div>
+          <svg viewBox="0 0 320 96" preserveAspectRatio="none" style="width: 100%; height: 72px; display: block; margin-top: 4px">
+            <line x1="0" y1="58" x2="320" y2="58" stroke="#837F78" stroke-dasharray="3 4"></line>
+            <path d="M0 30 C40 26 60 40 80 52 S120 92 150 84 S200 50 230 34 S290 22 320 18 L320 58 L0 58 Z" fill="#FFFFFF" opacity=".55"></path>
+            <path d="M0 30 C40 26 60 40 80 52 S120 92 150 84 S200 50 230 34 S290 22 320 18" fill="none" stroke="#26241F" stroke-width="2.5" vector-effect="non-scaling-stroke"></path>
+            <circle cx="150" cy="84" r="5" fill="#FFFFFF" stroke="#A63F32" stroke-width="2.5"></circle>
+            <path d="M100 58 C120 30 170 30 190 58" fill="none" stroke="#F4BF4F" stroke-width="3" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
+          </svg>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 10px">
+          <h1 style="margin: 0; font-family: Newsreader, Georgia, serif; font-weight: 400; font-size: {{ui.kh.h1}}; line-height: {{ui.kh.h1lh}}">Biết trước tuần nào thiếu tiền. Chọn đúng cách xoay vốn.</h1>
+          <p class="muted" style="margin: 0; font-size: 16px; line-height: 24px">Bizziz đọc dòng tiền của doanh nghiệp, dự báo 26 tuần tới và so sánh các cách xoay vốn, kể cả cách không cần vay.</p>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 12px">
+          <div style="display: flex; gap: 14px; align-items: flex-start"><span class="ico" style="background: #FFFFFF; border: 1px solid #DEDAD2">@i:chart:22@</span><span style="display: flex; flex-direction: column"><span class="h3" style="font-size: 16px">Dự báo dòng tiền 26 tuần</span><span class="muted" style="font-size: 14px; line-height: 20px">Từ tài khoản, hóa đơn và đơn hàng của {{app.H}}.</span></span></div>
+          <div style="display: flex; gap: 14px; align-items: flex-start"><span class="ico" style="background: #FFFFFF; border: 1px solid #DEDAD2">@i:stack:22@</span><span style="display: flex; flex-direction: column"><span class="h3" style="font-size: 16px">So sánh cách xoay vốn</span><span class="muted" style="font-size: 14px; line-height: 20px">Vay ở đâu, bao nhiêu, chi phí bao nhiêu. Hay không cần vay.</span></span></div>
+          <div style="display: flex; gap: 14px; align-items: flex-start"><span class="ico" style="background: #FFFFFF; border: 1px solid #DEDAD2">@i:shield:22@</span><span style="display: flex; flex-direction: column"><span class="h3" style="font-size: 16px">Chuyên viên VPBank xem lại</span><span class="muted" style="font-size: 14px; line-height: 20px">Lời tư vấn về vay luôn được người thật đọc lại trước khi gửi {{app.H}}.</span></span></div>
+        </div>
+        <div style="flex: 1 1 auto"></div>
+        <div style="display: flex; flex-direction: column; gap: 10px; align-items: center">
+          <button class="btn btn-p btn-l" onClick="{{app.go.connect}}">Bắt đầu</button>
+          <span class="muted" style="font-size: 13px; line-height: 18px; text-align: center">Khoảng 3 phút. Bizziz chỉ đọc dữ liệu khi {{app.H}} đồng ý.</span>
+        </div>
+      </div>
+      </sc-if>
+
+      <sc-if value="{{app.s.connect}}" hint-placeholder-val="{{false}}">
+      <div style="max-width: {{ui.kh.onbMax}}; margin: 0 auto; min-height: {{ui.kh.onbMinH}}; display: flex; flex-direction: column; gap: 18px; background: {{ui.kh.onbCard}}; border: {{ui.kh.onbBd}}; border-radius: 20px; padding: {{ui.kh.onbPad}}; box-shadow: {{ui.kh.onbSh}}">
+        <div style="display: flex; align-items: center; gap: 12px">
+          <button class="btn" onClick="{{app.go.welcome}}" aria-label="Quay lại" style="width: 40px; min-height: 40px; padding: 0; border-radius: 999px; box-shadow: none">@i:left:18@</button>
+          <div aria-hidden="true" style="flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px"><span style="height: 4px; border-radius: 999px; background: {{app.onb.w1}}"></span><span style="height: 4px; border-radius: 999px; background: {{app.onb.w2}}"></span><span style="height: 4px; border-radius: 999px; background: {{app.onb.w3}}"></span></div>
+          <span class="muted" style="font-size: 13px">{{app.onb.label}}</span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <h1 style="margin: 0; font-family: Newsreader, Georgia, serif; font-weight: 400; font-size: {{ui.kh.h1}}; line-height: {{ui.kh.h1lh}}">Cho Bizziz xem dòng tiền của doanh nghiệp</h1>
+          <p class="muted" style="margin: 0; font-size: 16px; line-height: 24px">Bizziz chỉ đọc. Không chuyển tiền, không tự nộp hồ sơ vay.</p>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 6px">
+          <span class="pill" style="background: #E6F0E7; color: #2B6E44">@i:shield:14@ Chỉ đọc</span>
+          <span class="pill" style="background: #FFFFFF; color: #46433E; border: 1px solid #DEDAD2">Rút lại bất cứ lúc nào</span>
+          <span class="pill" style="background: #FFFFFF; color: #46433E; border: 1px solid #DEDAD2">Ghi vào nhật ký</span>
+        </div>
+        <div class="card" style="padding: 4px 16px">
+          <sc-for list="{{app.connect.sources}}" as="s" hint-placeholder-count="3">
+            <label class="row" for="{{s.id}}" style="cursor: pointer; align-items: flex-start">
+              <span class="ico" style="background: #F2F0EB"><sc-if value="{{s.bank}}" hint-placeholder-val="{{true}}">@i:bank:20@</sc-if><sc-if value="{{s.inv}}" hint-placeholder-val="{{false}}">@i:file:20@</sc-if><sc-if value="{{s.cic}}" hint-placeholder-val="{{false}}">@i:search:20@</sc-if></span>
+              <span style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-weight: 600">{{s.title}}</span><span class="muted" style="font-size: 14px; line-height: 20px">{{s.text}}</span></span>
+              <input id="{{s.id}}" class="sw" type="checkbox" role="switch" checked="{{s.on}}" disabled="{{app.connect.locked}}" onChange="{{s.tog}}" style="margin-top: 6px">
+            </label>
+          </sc-for>
+        </div>
+        <sc-if value="{{app.connect.blocked}}" hint-placeholder-val="{{false}}">
+          <div role="note" style="display: flex; gap: 10px; align-items: flex-start; font-size: 14px; line-height: 20px; color: #8A5A00; background: #FBF0D6; border-radius: 12px; padding: 10px 14px">@i:warn:18@ Cần bật đủ 3 nguồn thì Bizziz mới phân tích được.</div>
+        </sc-if>
+        <div>
+          <button class="lnk" onClick="{{app.connect.toggleUse}}">@i:info:16@ Bizziz dùng dữ liệu thế nào?</button>
+          <sc-if value="{{app.connect.showUse}}" hint-placeholder-val="{{false}}">
+            <ul class="l" style="font-size: 14px; line-height: 20px; color: #46433E; margin-top: 6px">
+              <li>Chỉ dùng để soạn lời tư vấn vốn lưu động này.</li>
+              <li>Tên khách hàng, nhà cung cấp được che thành mã như KH-01, NCC-01.</li>
+              <li>Lời tư vấn về vay được chuyên viên VPBank đọc lại trước khi gửi {{app.H}}.</li>
+              <li>Mỗi lần đồng ý hay rút lại đều ghi vào nhật ký, kèm thời điểm.</li>
+            </ul>
+          </sc-if>
+        </div>
+        <div style="flex: 1 1 auto"></div>
+        <sc-if value="{{app.connect.done}}" hint-placeholder-val="{{false}}">
+          <div style="display: flex; flex-direction: column; gap: 10px">
+            <div style="display: flex; gap: 8px; align-items: center; color: #2B6E44; font-size: 14px">@i:check:16@ Đã đồng ý lúc {{app.connect.at}}</div>
+            <button class="btn btn-p btn-l" onClick="{{app.go.check}}">Tiếp tục</button>
+          </div>
+        </sc-if>
+        <sc-if value="{{app.connect.canGive}}" hint-placeholder-val="{{true}}">
+          <button class="btn btn-p btn-l" onClick="{{app.connect.give}}">Đồng ý và kết nối</button>
+        </sc-if>
+        <sc-if value="{{app.connect.blocked}}" hint-placeholder-val="{{false}}">
+          <button class="btn btn-p btn-l" disabled="{{true}}">Đồng ý và kết nối</button>
+        </sc-if>
+      </div>
+      </sc-if>
+
+      <sc-if value="{{app.s.check}}" hint-placeholder-val="{{false}}">
+      <div style="max-width: {{ui.kh.onbMax}}; margin: 0 auto; min-height: {{ui.kh.onbMinH}}; display: flex; flex-direction: column; gap: 18px; background: {{ui.kh.onbCard}}; border: {{ui.kh.onbBd}}; border-radius: 20px; padding: {{ui.kh.onbPad}}; box-shadow: {{ui.kh.onbSh}}">
+        <div style="display: flex; align-items: center; gap: 12px">
+          <button class="btn" onClick="{{app.go.connect}}" aria-label="Quay lại" style="width: 40px; min-height: 40px; padding: 0; border-radius: 999px; box-shadow: none">@i:left:18@</button>
+          <div aria-hidden="true" style="flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px"><span style="height: 4px; border-radius: 999px; background: {{app.onb.w1}}"></span><span style="height: 4px; border-radius: 999px; background: {{app.onb.w2}}"></span><span style="height: 4px; border-radius: 999px; background: {{app.onb.w3}}"></span></div>
+          <span class="muted" style="font-size: 13px">{{app.onb.label}}</span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <h1 style="margin: 0; font-family: Newsreader, Georgia, serif; font-weight: 400; font-size: {{ui.kh.h1}}; line-height: {{ui.kh.h1lh}}">Số liệu đã về. Kiểm nhanh trước khi phân tích</h1>
+          <p class="muted" style="margin: 0; font-size: 15px; line-height: 22px">Kế toán có thể kiểm thay {{app.H}}. Bizziz không tự sửa số; sai ở đâu thì báo để chuyên viên VPBank xem.</p>
+        </div>
+        <div class="card" style="padding: 4px 16px">
+          <sc-for list="{{app.check.rows}}" as="r" hint-placeholder-count="7">
+            <div class="row" style="justify-content: space-between">
+              <span style="display: flex; flex-direction: column; min-width: 0"><span style="font-weight: 500">{{r.k}}</span><span class="muted" style="font-size: 13px; line-height: 18px">{{r.sub}}</span></span>
+              <button class="fig num" onClick="{{r.v.open}}" style="flex: none; font-weight: 600; font-size: 16px">{{r.v.text}}</button>
+            </div>
+          </sc-for>
+        </div>
+        <div class="card" style="display: flex; flex-direction: column; gap: 8px; padding: 16px">
+          <label for="submit-date" style="font-weight: 600">Khi nào {{app.H}} có thể nộp hồ sơ, nếu cần vay?</label>
+          <input id="submit-date" class="in" type="date" value="{{app.check.submitDate}}" onChange="{{app.check.setSubmit}}">
+          <span class="muted" style="font-size: 13px; line-height: 18px">{{app.check.submitNote}}</span>
+        </div>
+        <sc-if value="{{app.check.hasFlag}}" hint-placeholder-val="{{false}}">
+          <div style="font-size: 14px; line-height: 20px; background: #FBF0D6; color: #8A5A00; border-radius: 12px; padding: 10px 14px">Đã báo chuyên viên: {{app.check.flag}}</div>
+        </sc-if>
+        <sc-if value="{{app.check.showFlag}}" hint-placeholder-val="{{false}}">
+          <div class="card" style="display: flex; flex-direction: column; gap: 8px; padding: 16px">
+            <label for="flag-text" style="font-weight: 600">Số nào sai, sai thế nào?</label>
+            <textarea id="flag-text" class="in" rows="2" value="{{app.check.flagDraft}}" onChange="{{app.check.setFlag}}"></textarea>
+            <button class="btn" onClick="{{app.check.sendFlag}}">Gửi cho chuyên viên</button>
+          </div>
+        </sc-if>
+        <div style="flex: 1 1 auto"></div>
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <button class="btn btn-p btn-l" onClick="{{app.check.start}}" disabled="{{app.check.cannotRun}}">{{app.check.runLabel}}</button>
+          <button class="btn btn-l" onClick="{{app.check.toggleFlag}}" style="box-shadow: none">Có số sai? Báo chuyên viên</button>
+        </div>
+      </div>
+      </sc-if>
+
+      <sc-if value="{{app.s.analyzing}}" hint-placeholder-val="{{false}}">
+      <div style="max-width: {{ui.kh.onbMax}}; margin: 0 auto; min-height: {{ui.kh.onbMinH}}; display: flex; flex-direction: column; gap: 20px; background: {{ui.kh.onbCard}}; border: {{ui.kh.onbBd}}; border-radius: 20px; padding: {{ui.kh.onbPad}}; box-shadow: {{ui.kh.onbSh}}">
+        <div style="display: flex; align-items: center; gap: 12px">
+          <div aria-hidden="true" style="flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px"><span style="height: 4px; border-radius: 999px; background: {{app.onb.w1}}"></span><span style="height: 4px; border-radius: 999px; background: {{app.onb.w2}}"></span><span style="height: 4px; border-radius: 999px; background: {{app.onb.w3}}"></span></div>
+          <span class="muted" style="font-size: 13px">{{app.onb.label}}</span>
+        </div>
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; padding-top: 18px">
+          <span style="position: relative; width: 112px; height: 112px; display: inline-flex; align-items: center; justify-content: center">
+            <span aria-hidden="true" class="spin" style="position: absolute; inset: 0; border-radius: 999px; border: 3px solid #ECE9FB; border-top-color: #6043D4"></span>
+            <img src="{{mascot}}" alt="Bizziz" width="80" height="80" style="border-radius: 22px">
+          </span>
+          <h1 style="margin: 0; font-family: Newsreader, Georgia, serif; font-weight: 400; font-size: {{ui.kh.h1}}; line-height: {{ui.kh.h1lh}}">Bizziz đang đọc dòng tiền 26 tuần tới</h1>
+          <p class="muted" style="margin: 0; font-size: 15px">Mỗi con số đều tính bằng code từ dữ liệu của {{app.H}}.</p>
+        </div>
+        <div role="progressbar" aria-label="Tiến độ phân tích" style="height: 8px; border-radius: 999px; background: #ECE9E3; overflow: hidden"><span style="display: block; height: 100%; width: {{app.analyzing.pct}}; background: #6043D4; border-radius: 999px; transition: width .3s"></span></div>
+        <div class="card" style="padding: 4px 16px">
+          <sc-for list="{{app.analyzing.groups}}" as="g" hint-placeholder-count="5">
+            <div class="row">
+              <span aria-hidden="true" style="flex: none; width: 26px; height: 26px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center">
+                <sc-if value="{{g.done}}" hint-placeholder-val="{{true}}"><span style="width: 26px; height: 26px; border-radius: 999px; background: #2F7A4B; color: #FFFFFF; display: inline-flex; align-items: center; justify-content: center">@i:check:14@</span></sc-if>
+                <sc-if value="{{g.now}}" hint-placeholder-val="{{false}}"><span class="spin" style="width: 22px; height: 22px; border-radius: 999px; border: 3px solid #ECE9FB; border-top-color: #6043D4"></span></sc-if>
+                <sc-if value="{{g.wait}}" hint-placeholder-val="{{false}}"><span style="width: 22px; height: 22px; border-radius: 999px; border: 2px solid #DEDAD2"></span></sc-if>
+              </span>
+              <span style="flex: 1; font-weight: 500; color: {{g.fg}}">{{g.label}}</span>
+              <span class="muted" style="font-size: 13px">{{g.sub}}</span>
+            </div>
+          </sc-for>
+        </div>
+        <div style="display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-radius: 14px; background: #E5EBF3; color: #365A88; font-size: 14px; line-height: 20px">@i:info:18@ <span>Xong phần này, lời tư vấn được gửi chuyên viên VPBank xem lại. {{app.Hc}} vẫn xem được dòng tiền ngay.</span></div>
+      </div>
+      </sc-if>
+
+      <sc-if value="{{app.s.home}}" hint-placeholder-val="{{false}}">
+      <div style="display: flex; flex-direction: column; gap: 18px">
+        <sc-if value="{{ui.phoneApp}}" hint-placeholder-val="{{true}}">
+          <div style="display: flex; align-items: center; gap: 12px; padding-top: 4px">
+            <span aria-hidden="true" style="flex: none; width: 40px; height: 40px; border-radius: 999px; background: #ECE9FB; color: #6043D4; display: inline-flex; align-items: center; justify-content: center; font-family: Newsreader, Georgia, serif; font-size: 20px">{{app.initial}}</span>
+            <span style="flex: 1; display: flex; flex-direction: column; min-width: 0; line-height: 18px"><span style="font-weight: 600; font-size: 14px">{{app.bizName}}</span><span class="muted" style="font-size: 12px">{{app.bizSub}}</span></span>
+            <span aria-label="Thông báo" role="img" style="position: relative; width: 40px; height: 40px; border-radius: 999px; background: #FFFFFF; border: 1px solid #DEDAD2; display: inline-flex; align-items: center; justify-content: center">@i:bell:20@<span aria-hidden="true" style="position: absolute; top: 8px; right: 9px; width: 8px; height: 8px; border-radius: 999px; background: #A63F32"></span></span>
+          </div>
+        </sc-if>
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <h1 style="margin: 0; font-family: Newsreader, Georgia, serif; font-weight: 400; font-size: {{ui.kh.h1}}; line-height: {{ui.kh.h1lh}}">{{app.home.hello}}</h1>
+          <span class="muted" style="font-size: 14px">{{app.home.date}}</span>
+        </div>
+        <div style="display: grid; grid-template-columns: {{ui.kh.cols}}; gap: 18px; align-items: start">
+          <div style="display: flex; flex-direction: column; gap: 14px; min-width: 0">
+            <div style="background: #26241F; color: #F7F5F0; border-radius: 22px; padding: 20px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 10px 24px rgba(35,34,31,.18)">
+              <span style="font-size: 13px; color: #CFCAC0">Tiền trong tài khoản hôm nay</span>
+              <button class="fig num" onClick="{{app.home.b0F.open}}" style="font-family: Newsreader, Georgia, serif; font-size: 40px; line-height: 46px; color: #F7F5F0; text-decoration-color: #837F78; align-self: flex-start">{{app.home.b0}}</button>
+              <svg viewBox="0 0 300 64" preserveAspectRatio="none" aria-hidden="true" style="width: 100%; height: 64px; display: block; margin: 4px 0">
+                <line x1="0" y1="{{app.home.spark.zeroY}}" x2="300" y2="{{app.home.spark.zeroY}}" stroke="#837F78" stroke-dasharray="3 4" vector-effect="non-scaling-stroke"></line>
+                <path d="{{app.home.spark.line}}" fill="none" stroke="#F7F5F0" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"></path>
+              </svg>
+              <div style="display: flex; justify-content: space-between; gap: 12px; font-size: 13px; line-height: 18px; color: #CFCAC0">
+                <span>{{app.home.lowLabel}} <strong class="num" style="font-weight: 600; color: {{app.home.lowFg}}">{{app.home.low}}</strong></span>
+                <span>{{app.home.lowWhen}}</span>
+              </div>
+              <button class="lnk" onClick="{{app.go.cash}}" style="color: #F7F5F0; text-decoration-color: #625E57; align-self: flex-start">Xem dòng tiền 26 tuần @i:arrow:14@</button>
+            </div>
+            <div style="display: flex; gap: 12px; align-items: flex-start; padding: 16px; border-radius: 18px; background: {{app.home.alert.bg}}; color: {{app.home.alert.fg}}">
+              <sc-if value="{{app.home.alert.danger}}" hint-placeholder-val="{{true}}">@i:warn:22@</sc-if><sc-if value="{{app.home.alert.calm}}" hint-placeholder-val="{{false}}">@i:info:22@</sc-if>
+              <div style="display: flex; flex-direction: column; gap: 4px; min-width: 0">
+                <span style="font-weight: 600; font-size: 16px; line-height: 22px">{{app.home.alert.title}}</span>
+                <span style="font-size: 14px; line-height: 20px; color: #23221F">{{app.home.alert.text}}</span>
+                <button class="lnk" onClick="{{app.go.cash}}" style="align-self: flex-start">Vì sao? @i:arrow:14@</button>
+              </div>
+            </div>
+            <sc-if value="{{app.home.approved}}" hint-placeholder-val="{{false}}">
+              <div class="card" style="display: flex; flex-direction: column; gap: 10px; border-color: #F4BF4F">
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px"><span class="ov">Phương án đã sẵn sàng</span><span class="pill" style="background: {{app.home.reco.tBg}}; color: {{app.home.reco.tFg}}">{{app.home.reco.type}}</span></div>
+                <span style="font-size: 15px; line-height: 22px">{{app.home.reco.line}}</span>
+                <button class="btn btn-p" onClick="{{app.go.plan}}">Xem phương án</button>
+              </div>
+            </sc-if>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 14px; min-width: 0">
+            <div class="card" style="display: flex; flex-direction: column; gap: 6px">
+              <span class="h3">Tiến độ tư vấn</span>
+              <ol style="list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column">
+                <sc-for list="{{app.home.tracker}}" as="t" hint-placeholder-count="5">
+                  <li style="display: flex; gap: 12px; align-items: stretch">
+                    <span style="flex: none; display: flex; flex-direction: column; align-items: center; width: 24px">
+                      <span aria-hidden="true" style="flex: none; width: 24px; height: 24px; border-radius: 999px; background: {{t.bg}}; color: {{t.fg}}; display: inline-flex; align-items: center; justify-content: center; font: 600 12px/1 Inter, sans-serif"><sc-if value="{{t.isDone}}" hint-placeholder-val="{{true}}">@i:check:13@</sc-if><sc-if value="{{t.notDone}}" hint-placeholder-val="{{false}}">{{t.n}}</sc-if></span>
+                      <sc-if value="{{t.line}}" hint-placeholder-val="{{true}}"><span aria-hidden="true" style="flex: 1; width: 2px; min-height: 14px; background: {{t.lineC}}"></span></sc-if>
+                    </span>
+                    <span style="display: flex; flex-direction: column; padding-bottom: 14px; min-width: 0">
+                      <span style="font-weight: 500; color: {{t.tfg}}">{{t.label}}</span>
+                      <sc-if value="{{t.hasSub}}" hint-placeholder-val="{{true}}"><span class="muted" style="font-size: 13px; line-height: 18px">{{t.sub}}</span></sc-if>
+                    </span>
+                  </li>
+                </sc-for>
+              </ol>
+            </div>
+            <div class="card" style="display: flex; flex-direction: column; gap: 12px">
+              <div style="display: flex; gap: 12px; align-items: center">
+                <img src="{{mascot}}" alt="" width="40" height="40" style="border-radius: 12px">
+                <span style="display: flex; flex-direction: column"><span class="h3" style="font-size: 16px">Hỏi Bizziz</span><span class="muted" style="font-size: 13px">Trả lời từ chính số liệu của {{app.H}}</span></span>
+              </div>
+              <div style="display: flex; flex-wrap: wrap; gap: 8px">
+                <sc-for list="{{app.ask.homeChips}}" as="q" hint-placeholder-count="3">
+                  <button class="chip" onClick="{{q.pick}}" style="background: #FFFFFF">{{q.label}}</button>
+                </sc-for>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="muted" style="margin: 0; font-size: 12px; line-height: 18px">Đây là tư vấn, chưa phải quyết định cấp tín dụng.</p>
+      </div>
+      </sc-if>
+
+      <sc-if value="{{app.s.cash}}" hint-placeholder-val="{{false}}">
+      <div style="display: flex; flex-direction: column; gap: 16px">
+        <div style="display: flex; flex-direction: column; gap: 2px; padding-top: 4px">
+          <h1 style="margin: 0; font-family: Newsreader, Georgia, serif; font-weight: 400; font-size: {{ui.kh.h1}}; line-height: {{ui.kh.h1lh}}">Dòng tiền</h1>
+          <span class="muted" style="font-size: 14px">26 tuần tới · {{app.cash.range}}</span>
+        </div>
+        <div style="display: grid; grid-template-columns: {{ui.kh.tiles}}; gap: 10px">
+          <sc-for list="{{app.cash.tiles}}" as="k" hint-placeholder-count="4">
+            <div class="card" style="padding: 14px; display: flex; flex-direction: column; gap: 2px">
+              <span class="muted" style="font-size: 13px">{{k.k}}</span>
+              <button class="fig num" onClick="{{k.f.open}}" style="font-size: 22px; line-height: 30px; font-weight: 600; color: {{k.fg}}; align-self: flex-start">{{k.f.text}}</button>
+              <span class="muted" style="font-size: 12px; line-height: 16px">{{k.sub}}</span>
+            </div>
+          </sc-for>
+        </div>
+        <div class="card" style="display: flex; flex-direction: column; gap: 10px; padding: 16px">
+          <div style="display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; line-height: 16px; color: #46433E">
+            <span style="display: inline-flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 16px; height: 2px; background: #26241F"></span>Số dư cuối tuần</span>
+            <span style="display: inline-flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 16px; border-top: 2px dashed #365A88"></span>Mức nên giữ</span>
+            <span style="display: inline-flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 12px; height: 12px; border-radius: 3px; background: #F2C4BA"></span>Thiếu tiền</span>
+          </div>
+          <svg viewBox="{{app.cash.chart.vb}}" role="img" aria-label="{{app.cash.chart.aria}}" style="width: 100%; height: auto; display: block">
+            <path d="{{app.cash.chart.pos}}" fill="#ECE9E3"></path>
+            <path d="{{app.cash.chart.neg}}" fill="#F2C4BA"></path>
+            <line x1="{{app.cash.chart.x0}}" y1="{{app.cash.chart.bufY}}" x2="{{app.cash.chart.x1}}" y2="{{app.cash.chart.bufY}}" stroke="#365A88" stroke-width="1.5" stroke-dasharray="5 4"></line>
+            <line x1="{{app.cash.chart.x0}}" y1="{{app.cash.chart.zeroY}}" x2="{{app.cash.chart.x1}}" y2="{{app.cash.chart.zeroY}}" stroke="#837F78" stroke-width="1"></line>
+            <text x="{{app.cash.chart.xr}}" y="{{app.cash.chart.zeroBY}}" text-anchor="end" font-family="Inter, sans-serif" font-size="11" fill="#625E57">0</text>
+            <line x1="{{app.cash.chart.critX}}" y1="12" x2="{{app.cash.chart.critX}}" y2="{{app.cash.chart.bot}}" stroke="#8A5A00" stroke-width="1" stroke-dasharray="2 3" opacity="{{app.cash.chart.critOp}}"></line>
+            <text x="{{app.cash.chart.critTX}}" y="12" font-family="Inter, sans-serif" font-size="11" fill="#8A5A00" opacity="{{app.cash.chart.critOp}}">{{app.cash.chart.critLabel}}</text>
+            <path d="{{app.cash.chart.line}}" fill="none" stroke="#26241F" stroke-width="2.25" stroke-linejoin="round"></path>
+            <circle cx="{{app.cash.chart.minX}}" cy="{{app.cash.chart.minY}}" r="5" fill="#FFFFFF" stroke="#A63F32" stroke-width="2.25"></circle>
+            <text x="{{app.cash.chart.minTX}}" y="{{app.cash.chart.minTY}}" text-anchor="{{app.cash.chart.minA}}" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#A63F32">{{app.cash.chart.minLabel}}</text>
+            <sc-for list="{{app.cash.chart.lab}}" as="l" hint-placeholder-count="4">
+              <text x="{{l.x}}" y="{{app.cash.chart.labY}}" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#625E57">{{l.t}}</text>
+            </sc-for>
+          </svg>
+        </div>
+        <sc-if value="{{app.cash.hasInsight}}" hint-placeholder-val="{{true}}">
+          <div style="display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-radius: 16px; background: {{app.cash.insight.bg}}; color: {{app.cash.insight.fg}}">
+            <img src="{{mascot}}" alt="Bizziz" width="32" height="32" style="border-radius: 10px; flex: none">
+            <span style="font-size: 15px; line-height: 22px; color: #23221F">{{app.cash.insight.text}}</span>
+          </div>
+        </sc-if>
+        <div style="display: grid; grid-template-columns: {{ui.kh.cols}}; gap: 16px; align-items: start">
+          <div class="card" style="display: flex; flex-direction: column; gap: 4px">
+            <span class="h3">Vì sao thiếu tiền</span>
+            <sc-if value="{{app.cash.noCauses}}" hint-placeholder-val="{{false}}"><span class="muted" style="font-size: 14px">Không thấy nguyên nhân thiếu tiền.</span></sc-if>
+            <sc-for list="{{app.cash.causes}}" as="x" hint-placeholder-count="3">
+              <div class="row" style="flex-direction: column; align-items: flex-start; gap: 2px">
+                <span style="font-weight: 500">{{x.k}}</span>
+                <span class="muted" style="font-size: 14px; line-height: 20px">{{x.ev}}</span>
+              </div>
+            </sc-for>
+          </div>
+          <div class="card" style="display: flex; flex-direction: column; gap: 4px">
+            <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 10px"><span class="h3">{{app.cash.weeksTitle}}</span></div>
+            <sc-for list="{{app.cash.weeks}}" as="w" hint-placeholder-count="6">
+              <button class="row" onClick="{{w.open}}" style="cursor: pointer; justify-content: space-between">
+                <span style="display: flex; flex-direction: column; min-width: 0"><span style="font-weight: 500">Tuần {{w.range}}<sc-if value="{{w.hasTag}}" hint-placeholder-val="{{false}}"> <span class="pill" style="background: #F6E6E1; color: #A63F32; padding: 0 8px; font-size: 11px">{{w.tag}}</span></sc-if></span><span class="muted num" style="font-size: 12px">Thu {{w.inflow}} · Chi {{w.outflow}}</span></span>
+                <span class="num" style="flex: none; font-weight: 600; color: {{w.fg}}">{{w.bal}}</span>
+              </button>
+            </sc-for>
+            <sc-if value="{{app.cash.hasMore}}" hint-placeholder-val="{{false}}"><span class="muted" style="font-size: 13px; padding-top: 8px">{{app.cash.weeksMore}}</span></sc-if>
+            <button class="lnk" onClick="{{app.cash.toggleWeeks}}" style="align-self: flex-start; margin-top: 4px">{{app.cash.weeksBtn}}</button>
+          </div>
+        </div>
+        <div class="card" style="display: flex; gap: 12px; align-items: flex-start; padding: 16px">
+          <span style="color: #365A88; display: inline-flex">@i:info:20@</span>
+          <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600">Mức nên giữ là gì?</span><span class="muted" style="font-size: 14px; line-height: 20px">{{app.cash.bufferText}}</span></span>
+        </div>
+        <p class="muted" style="margin: 0; font-size: 12px; line-height: 18px">Đây là tư vấn, chưa phải quyết định cấp tín dụng. Bấm số có gạch chấm để xem cách tính.</p>
+      </div>
+      </sc-if>
+
+      <sc-if value="{{app.s.plan}}" hint-placeholder-val="{{false}}">
+      <div style="display: flex; flex-direction: column; gap: 16px">
+        <div style="display: flex; flex-direction: column; gap: 2px; padding-top: 4px">
+          <h1 style="margin: 0; font-family: Newsreader, Georgia, serif; font-weight: 400; font-size: {{ui.kh.h1}}; line-height: {{ui.kh.h1lh}}">Phương án</h1>
+          <span class="muted" style="font-size: 14px">Nên vay hay không, vay ở đâu, chi phí bao nhiêu</span>
+        </div>
+
+        <sc-if value="{{app.plan.wait}}" hint-placeholder-val="{{false}}">
+          <div style="display: grid; grid-template-columns: {{ui.kh.cols}}; gap: 16px; align-items: start">
+            <div class="card" style="display: flex; flex-direction: column; gap: 16px; padding: 22px">
+              <img src="{{mascot}}" alt="" width="56" height="56" style="border-radius: 16px">
+              <h2 class="h2">{{app.plan.waitTitle}}</h2>
+              <p style="margin: 0; font-size: 15px; line-height: 22px; color: #46433E">{{app.plan.waitText}}</p>
+              <ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column">
+                <sc-for list="{{app.plan.timeline}}" as="t" hint-placeholder-count="3">
+                  <li style="display: flex; gap: 12px; align-items: stretch">
+                    <span style="flex: none; display: flex; flex-direction: column; align-items: center; width: 24px">
+                      <span aria-hidden="true" style="flex: none; width: 24px; height: 24px; border-radius: 999px; background: {{t.bg}}; color: {{t.fg}}; display: inline-flex; align-items: center; justify-content: center; font: 600 12px/1 Inter, sans-serif"><sc-if value="{{t.isDone}}" hint-placeholder-val="{{true}}">@i:check:13@</sc-if><sc-if value="{{t.notDone}}" hint-placeholder-val="{{false}}">{{t.n}}</sc-if></span>
+                      <sc-if value="{{t.line}}" hint-placeholder-val="{{true}}"><span aria-hidden="true" style="flex: 1; width: 2px; min-height: 14px; background: {{t.lineC}}"></span></sc-if>
+                    </span>
+                    <span style="display: flex; flex-direction: column; padding-bottom: 14px; min-width: 0"><span style="font-weight: 500; color: {{t.tfg}}">{{t.label}}</span><span class="muted" style="font-size: 13px; line-height: 18px">{{t.sub}}</span></span>
+                  </li>
+                </sc-for>
+              </ol>
+              <sc-if value="{{app.plan.returned}}" hint-placeholder-val="{{false}}">
+                <button class="btn btn-p" onClick="{{app.plan.rerun}}" disabled="{{app.plan.running}}">Chạy lại phân tích</button>
+              </sc-if>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 14px">
+              <div class="card" style="display: flex; flex-direction: column; gap: 8px">
+                <span class="h3">Trong lúc chờ</span>
+                <button class="row" onClick="{{app.go.cash}}" style="cursor: pointer"><span class="ico" style="background: #F2F0EB">@i:chart:20@</span><span style="flex: 1; display: flex; flex-direction: column"><span style="font-weight: 500">Xem dòng tiền 26 tuần</span><span class="muted" style="font-size: 13px">Tuần nào thiếu, thiếu bao nhiêu</span></span>@i:right:16@</button>
+                <button class="row" onClick="{{app.go.ask}}" style="cursor: pointer"><span class="ico" style="background: #F2F0EB">@i:chat:20@</span><span style="flex: 1; display: flex; flex-direction: column"><span style="font-weight: 500">Hỏi Bizziz vì sao thiếu tiền</span><span class="muted" style="font-size: 13px">Trả lời từ số liệu của {{app.H}}</span></span>@i:right:16@</button>
+              </div>
+              <div style="display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-radius: 16px; background: #E5EBF3; color: #365A88; font-size: 14px; line-height: 20px">@i:shield:20@<span><strong style="font-weight: 600">Vì sao phải chờ?</strong> Lời tư vấn về vay ảnh hưởng tới tiền của doanh nghiệp, nên luôn có một chuyên viên VPBank đọc lại. Đây là tư vấn, chưa phải quyết định cấp tín dụng.</span></div>
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{app.plan.ready}}" hint-placeholder-val="{{true}}">
+          <div style="display: flex; gap: 8px; align-items: center; font-size: 13px; color: #2B6E44">@i:shield:16@ {{app.plan.reviewed}}</div>
+
+          <sc-if value="{{app.plan.isLoan}}" hint-placeholder-val="{{true}}">
+            <div style="display: grid; grid-template-columns: {{ui.kh.cols}}; gap: 16px; align-items: start">
+              <div style="display: flex; flex-direction: column; gap: 14px; min-width: 0">
+                <div style="background: #FFFFFF; border: 1px solid #DEDAD2; border-top: 4px solid #F4BF4F; border-radius: 22px; padding: 20px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 6px 18px rgba(35,34,31,.08)">
+                  <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px"><span class="ov">Bizziz đề xuất</span><span class="pill" style="background: {{app.plan.tBg}}; color: {{app.plan.tFg}}">{{app.plan.type}}</span></div>
+                  <div style="display: flex; flex-direction: column; gap: 2px"><span class="h3" style="font-size: 18px">{{app.plan.offer.name}}</span><span class="muted" style="font-size: 14px">{{app.plan.offer.provider}}</span></div>
+                  <div style="border-radius: 16px; background: #F2F0EB; padding: 14px 16px; display: flex; flex-direction: column; gap: 2px">
+                    <span class="muted" style="font-size: 13px">Số tiền đề xuất</span>
+                    <button class="fig num" onClick="{{app.plan.offer.amountF.open}}" style="font-family: Newsreader, Georgia, serif; font-size: 38px; line-height: 44px; align-self: flex-start">{{app.plan.offer.amount}}</button>
+                    <span class="muted" style="font-size: 13px">{{app.plan.offer.cover}}</span>
+                  </div>
+                  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px">
+                    <sc-for list="{{app.plan.offer.tiles}}" as="x" hint-placeholder-count="4">
+                      <div style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span class="muted" style="font-size: 12px">{{x.k}}</span><span class="num" style="font-weight: 600">{{x.v}}</span></div>
+                    </sc-for>
+                  </div>
+                  <div style="display: flex; flex-direction: column; gap: 2px; padding-top: 10px; border-top: 1px solid #ECE9E3"><span class="muted" style="font-size: 12px">Trả bằng</span><span style="font-size: 14px; line-height: 20px">{{app.plan.offer.repay}}</span></div>
+                  <div style="display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 12px; background: #FBF0D6; color: #8A5A00; font-size: 14px; line-height: 20px">@i:clock:18@<span>{{app.plan.offer.deadline}}</span></div>
+                  <button class="btn btn-p btn-l" onClick="{{app.go.docs}}">{{app.plan.docsBtn}}</button>
+                  <button class="lnk" onClick="{{app.plan.askWhy}}" style="align-self: center">Vì sao chọn phương án này?</button>
+                </div>
+                <sc-if value="{{app.plan.offer.partial}}" hint-placeholder-val="{{false}}">
+                  <div style="padding: 12px 14px; border-radius: 14px; background: #FBF0D6; color: #8A5A00; font-size: 14px; line-height: 20px">{{app.plan.offer.partialText}}</div>
+                </sc-if>
+                <sc-if value="{{app.plan.hasNote}}" hint-placeholder-val="{{false}}">
+                  <div class="card" style="display: flex; flex-direction: column; gap: 4px"><span class="ov">Lời nhắn của chuyên viên</span><span style="font-size: 15px; line-height: 22px">{{app.plan.rmNote}}</span></div>
+                </sc-if>
+                <div class="card" style="display: flex; flex-direction: column; gap: 8px">
+                  <span class="h3">Vì sao Bizziz chọn</span>
+                  <ul class="l" style="font-size: 14px; line-height: 20px"><sc-for list="{{app.plan.offer.why}}" as="x" hint-placeholder-count="3"><li>{{x}}</li></sc-for></ul>
+                  <span class="h3" style="margin-top: 8px">Cần lưu ý</span>
+                  <ul class="l" style="font-size: 14px; line-height: 20px"><sc-for list="{{app.plan.offer.risks}}" as="x" hint-placeholder-count="2"><li>{{x}}</li></sc-for></ul>
+                </div>
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 14px; min-width: 0">
+                <sc-if value="{{app.plan.hasOthers}}" hint-placeholder-val="{{true}}">
+                  <div class="card" style="display: flex; flex-direction: column; gap: 4px">
+                    <span class="h3">Các lựa chọn khác</span>
+                    <sc-for list="{{app.plan.others}}" as="o" hint-placeholder-count="3">
+                      <div class="row" style="flex-direction: column; align-items: stretch; gap: 6px">
+                        <div style="display: flex; justify-content: space-between; gap: 10px; align-items: flex-start"><span style="display: flex; flex-direction: column; min-width: 0"><span style="font-weight: 500">{{o.name}}</span><span class="muted" style="font-size: 13px">{{o.provider}}</span></span><span class="pill" style="flex: none; background: {{o.vBg}}; color: {{o.vFg}}">{{o.verdict}}</span></div>
+                        <div class="num" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; font-size: 13px"><span><span class="muted">Số tiền</span><br>{{o.amount}}</span><span><span class="muted">Chi phí</span><br>{{o.cost}}</span><span><span class="muted">Tiền về sau</span><br>{{o.speed}}</span></div>
+                        <span class="muted" style="font-size: 13px; line-height: 18px">{{o.note}}</span>
+                      </div>
+                    </sc-for>
+                  </div>
+                </sc-if>
+                <sc-if value="{{app.plan.hasActs}}" hint-placeholder-val="{{true}}">
+                  <div class="card" style="display: flex; flex-direction: column; gap: 4px">
+                    <span class="h3">Nếu không muốn vay</span>
+                    <span class="muted" style="font-size: 13px">Gộp lại được khoảng {{app.plan.nlSum}}, nếu đối tác đồng ý.</span>
+                    <sc-for list="{{app.plan.actsTop}}" as="a" hint-placeholder-count="3">
+                      <div class="row" style="justify-content: space-between"><span style="font-size: 14px; line-height: 20px">{{a.k}}</span><span class="num muted" style="flex: none; font-size: 13px">{{a.amount}}</span></div>
+                    </sc-for>
+                  </div>
+                </sc-if>
+                <sc-if value="{{app.plan.vpb}}" hint-placeholder-val="{{false}}">
+                  <div class="card" style="display: flex; flex-direction: column; gap: 6px"><span class="h3">So với gói của VPBank</span><ul class="l" style="font-size: 14px; line-height: 20px"><sc-for list="{{app.plan.vpbLines}}" as="x" hint-placeholder-count="2"><li>{{x}}</li></sc-for></ul></div>
+                </sc-if>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{app.plan.isNo}}" hint-placeholder-val="{{false}}">
+            <div style="display: grid; grid-template-columns: {{ui.kh.cols}}; gap: 16px; align-items: start">
+              <div style="background: #FFFFFF; border: 1px solid #DEDAD2; border-top: 4px solid #A63F32; border-radius: 22px; padding: 20px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 6px 18px rgba(35,34,31,.08)">
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px"><span class="ov">Bizziz khuyên</span><span class="pill" style="background: {{app.plan.tBg}}; color: {{app.plan.tFg}}">{{app.plan.type}}</span></div>
+                <h2 class="h2" style="font-size: 28px; line-height: 34px">{{app.plan.title}}</h2>
+                <p style="margin: 0; font-size: 15px; line-height: 22px; color: #46433E">{{app.plan.sub}}</p>
+                <sc-for list="{{app.plan.gates}}" as="g" hint-placeholder-count="2">
+                  <div style="display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 14px; background: #F6E6E1"><span style="color: #A63F32; display: inline-flex">@i:warn:18@</span><span style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600; color: #A63F32">{{g.k}}</span><span style="font-size: 14px; line-height: 20px">{{g.ev}}</span></span></div>
+                </sc-for>
+                <sc-if value="{{app.plan.hasConds}}" hint-placeholder-val="{{false}}">
+                  <div style="display: flex; flex-direction: column; gap: 6px"><span style="font-weight: 600">Điều kiện để đủ</span><ul class="l" style="font-size: 14px; line-height: 20px"><sc-for list="{{app.plan.conds}}" as="x" hint-placeholder-count="2"><li>{{x}}</li></sc-for></ul></div>
+                </sc-if>
+                <button class="btn btn-p btn-l" onClick="{{app.go.docs}}">{{app.plan.planBtn}}</button>
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 14px; min-width: 0">
+                <sc-if value="{{app.plan.hasNote}}" hint-placeholder-val="{{false}}">
+                  <div class="card" style="display: flex; flex-direction: column; gap: 4px"><span class="ov">Lời nhắn của chuyên viên</span><span style="font-size: 15px; line-height: 22px">{{app.plan.rmNote}}</span></div>
+                </sc-if>
+                <div class="card" style="display: flex; flex-direction: column; gap: 4px">
+                  <span class="h3">Xoay tiền không cần vay</span>
+                  <span class="muted" style="font-size: 13px">Gộp lại được khoảng {{app.plan.nlSum}}, nếu đối tác đồng ý.</span>
+                  <sc-for list="{{app.plan.acts}}" as="a" hint-placeholder-count="4">
+                    <div class="row" style="justify-content: space-between"><span style="font-size: 14px; line-height: 20px">{{a.k}}</span><span class="num muted" style="flex: none; font-size: 13px">{{a.amount}}</span></div>
+                  </sc-for>
+                </div>
+                <sc-if value="{{app.plan.hasStill}}" hint-placeholder-val="{{true}}">
+                  <p class="muted" style="margin: 0; font-size: 14px; line-height: 20px">{{app.plan.stillEligible}}</p>
+                </sc-if>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{app.plan.isNone}}" hint-placeholder-val="{{false}}">
+            <div style="background: #FFFFFF; border: 1px solid #DEDAD2; border-top: 4px solid #2F7A4B; border-radius: 22px; padding: 20px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 6px 18px rgba(35,34,31,.08)">
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px"><span class="ov">Bizziz khuyên</span><span class="pill" style="background: {{app.plan.tBg}}; color: {{app.plan.tFg}}">{{app.plan.type}}</span></div>
+              <h2 class="h2" style="font-size: 28px; line-height: 34px">{{app.plan.title}}</h2>
+              <p style="margin: 0; font-size: 15px; line-height: 22px; color: #46433E">{{app.plan.sub}}</p>
+              <sc-if value="{{app.plan.hasActs}}" hint-placeholder-val="{{true}}">
+                <button class="btn btn-p btn-l" onClick="{{app.go.docs}}">{{app.plan.planBtn}}</button>
+              </sc-if>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{app.plan.hasExcluded}}" hint-placeholder-val="{{true}}">
+            <div class="card" style="display: flex; flex-direction: column; gap: 4px; padding: 12px 16px">
+              <button class="lnk" onClick="{{app.plan.toggleExcluded}}" aria-expanded="{{app.plan.showExcluded}}" style="align-self: flex-start">{{app.plan.excludedBtn}}</button>
+              <sc-if value="{{app.plan.showExcluded}}" hint-placeholder-val="{{false}}">
+                <sc-for list="{{app.plan.excluded}}" as="x" hint-placeholder-count="4">
+                  <div class="row" style="flex-direction: column; align-items: flex-start; gap: 2px"><span style="font-weight: 500">{{x.name}} · <span class="muted">{{x.provider}}</span></span><span class="muted" style="font-size: 13px; line-height: 18px">{{x.why}}</span></div>
+                </sc-for>
+              </sc-if>
+            </div>
+          </sc-if>
+          <p class="muted" style="margin: 0; font-size: 12px; line-height: 18px">Đây là tư vấn, chưa phải quyết định cấp tín dụng. Lãi suất và chi phí là ước tính; ngân hàng sẽ xác nhận khi {{app.H}} nộp hồ sơ.</p>
+        </sc-if>
+      </div>
+      </sc-if>
+
+      <sc-if value="{{app.s.docs}}" hint-placeholder-val="{{false}}">
+      <div style="display: flex; flex-direction: column; gap: 16px">
+        <button class="lnk" onClick="{{app.go.plan}}" style="align-self: flex-start; text-decoration: none">@i:left:16@ Phương án</button>
+        <sc-if value="{{app.docs.isLoan}}" hint-placeholder-val="{{true}}">
+          <div style="display: flex; flex-direction: column; gap: 2px">
+            <h1 style="margin: 0; font-family: Newsreader, Georgia, serif; font-weight: 400; font-size: {{ui.kh.h1}}; line-height: {{ui.kh.h1lh}}">Giấy tờ cần chuẩn bị</h1>
+            <span class="muted" style="font-size: 14px">{{app.docs.product}}</span>
+          </div>
+          <sc-if value="{{app.docs.hasLate}}" hint-placeholder-val="{{true}}">
+            <div style="display: flex; gap: 12px; align-items: center; padding: 14px 16px; border-radius: 16px; background: #FBF0D6; color: #8A5A00">
+              @i:clock:22@
+              <span style="display: flex; flex-direction: column"><span style="font-weight: 600; font-size: 16px">Nộp trước <button class="fig num" onClick="{{app.docs.lateF.open}}">{{app.docs.late}}</button></span><span style="font-size: 14px; color: #46433E">để tiền về trước khoản chi lớn {{app.docs.critical}}.</span></span>
+            </div>
+          </sc-if>
+          <div style="display: grid; grid-template-columns: {{ui.kh.cols}}; gap: 16px; align-items: start">
+            <div class="card" style="display: flex; flex-direction: column; gap: 10px">
+              <div style="display: flex; justify-content: space-between; align-items: baseline"><span class="h3">Đã có {{app.docs.readyN}}/{{app.docs.total}}</span></div>
+              <div aria-hidden="true" style="height: 8px; border-radius: 999px; background: #ECE9E3; overflow: hidden"><span style="display: block; height: 100%; width: {{app.docs.pctW}}; background: #2F7A4B; border-radius: 999px"></span></div>
+              <div>
+                <sc-for list="{{app.docs.docs}}" as="d" hint-placeholder-count="8">
+                  <div class="row" style="align-items: flex-start">
+                    <span aria-hidden="true" style="flex: none; width: 24px; height: 24px; margin-top: 1px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; background: {{d.bg}}; color: {{d.fg}}"><sc-if value="{{d.ok}}" hint-placeholder-val="{{true}}">@i:check:13@</sc-if><sc-if value="{{d.todo}}" hint-placeholder-val="{{false}}">@i:file:13@</sc-if></span>
+                    <span style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-weight: 500">{{d.name}}</span><span class="muted" style="font-size: 13px; line-height: 18px">{{d.who}}</span></span>
+                    <sc-if value="{{d.canTog}}" hint-placeholder-val="{{true}}"><button class="btn" onClick="{{d.tog}}" style="flex: none; min-height: 36px; padding: 0 12px; font-size: 13px; box-shadow: none">{{d.btn}}</button></sc-if>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 14px; min-width: 0">
+              <sc-if value="{{app.docs.hasUse}}" hint-placeholder-val="{{true}}">
+                <div class="card" style="display: flex; flex-direction: column; gap: 8px">
+                  <div style="display: flex; gap: 10px; align-items: center"><img src="{{mascot}}" alt="" width="32" height="32" style="border-radius: 10px"><span class="h3">Phương án dùng vốn, Bizziz soạn sẵn</span></div>
+                  <ul class="l" style="font-size: 14px; line-height: 20px"><sc-for list="{{app.docs.usePlan}}" as="x" hint-placeholder-count="4"><li>{{x}}</li></sc-for></ul>
+                  <span class="muted" style="font-size: 13px">{{app.Hc}} sửa lại cho đúng trước khi nộp.</span>
+                </div>
+              </sc-if>
+              <button class="btn btn-l" onClick="{{app.docs.share}}">@i:send:18@ Gửi danh sách cho kế toán</button>
+            </div>
+          </div>
+        </sc-if>
+        <sc-if value="{{app.docs.isPlan}}" hint-placeholder-val="{{false}}">
+          <div style="display: flex; flex-direction: column; gap: 2px">
+            <h1 style="margin: 0; font-family: Newsreader, Georgia, serif; font-weight: 400; font-size: {{ui.kh.h1}}; line-height: {{ui.kh.h1lh}}">{{app.docs.planTitle}}</h1>
+            <span class="muted" style="font-size: 14px; line-height: 20px">{{app.docs.planSub}}</span>
+          </div>
+          <sc-if value="{{app.docs.hasActs}}" hint-placeholder-val="{{true}}">
+            <div class="card" style="display: flex; flex-direction: column; gap: 10px">
+              <span class="h3">Đã làm {{app.docs.actsN}}/{{app.docs.actsTotal}}</span>
+              <div aria-hidden="true" style="height: 8px; border-radius: 999px; background: #ECE9E3; overflow: hidden"><span style="display: block; height: 100%; width: {{app.docs.actsW}}; background: #2F7A4B; border-radius: 999px"></span></div>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 12px">
+              <sc-for list="{{app.docs.acts}}" as="a" hint-placeholder-count="4">
+                <div class="card" style="display: flex; flex-direction: column; gap: 8px">
+                  <div style="display: flex; justify-content: space-between; gap: 10px; align-items: flex-start"><span style="font-weight: 600">{{a.k}}</span><sc-if value="{{a.done}}" hint-placeholder-val="{{false}}"><span class="pill" style="background: #E6F0E7; color: #2B6E44; flex: none">Đã làm</span></sc-if></div>
+                  <span class="num" style="font-family: Newsreader, Georgia, serif; font-size: 22px; line-height: 28px">{{a.amount}}</span>
+                  <span class="muted" style="font-size: 14px; line-height: 20px">{{a.detail}}</span>
+                  <button class="btn" onClick="{{a.tog}}" style="align-self: flex-start; min-height: 38px; font-size: 13px; box-shadow: none">{{a.btn}}</button>
+                </div>
+              </sc-for>
+            </div>
+          </sc-if>
+          <sc-if value="{{app.docs.noActs}}" hint-placeholder-val="{{false}}">
+            <div class="card">Không cần làm gì thêm. Số dư luôn trên mức nên giữ.</div>
+          </sc-if>
+          <div style="display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-radius: 16px; background: #E5EBF3; color: #365A88; font-size: 14px; line-height: 20px">@i:info:18@<span>Mỗi việc cần {{app.H}} tự trao đổi với khách hàng hoặc nhà cung cấp. Bizziz không liên hệ ai thay {{app.H}}.</span></div>
+        </sc-if>
+      </div>
+      </sc-if>
+
+      <sc-if value="{{app.s.ask}}" hint-placeholder-val="{{false}}">
+      <div style="display: flex; flex-direction: column; gap: 14px; max-width: 720px; margin: 0 auto">
+        <div style="display: flex; gap: 12px; align-items: center; padding-top: 4px">
+          <img src="{{mascot}}" alt="" width="44" height="44" style="border-radius: 14px">
+          <span style="flex: 1; display: flex; flex-direction: column"><span style="font-family: Newsreader, Georgia, serif; font-size: 26px; line-height: 30px">Hỏi Bizziz</span><span class="muted" style="font-size: 13px">Trả lời từ số liệu đã tính, không tự đặt ra số mới</span></span>
+          <span class="pill" style="background: #ECE9FB; color: #6043D4">@i:sparkle:12@ AI</span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 10px">
+          <div class="bub" style="align-self: flex-start; background: #FFFFFF; border: 1px solid #DEDAD2; border-bottom-left-radius: 6px">{{app.ask.hello}}</div>
+          <sc-for list="{{app.ask.chat}}" as="m" hint-placeholder-count="2">
+            <div class="bub" style="align-self: flex-end; background: #26241F; color: #F7F5F0; border-bottom-right-radius: 6px">{{m.q}}</div>
+            <div class="bub" style="align-self: flex-start; background: #FFFFFF; border: 1px solid #DEDAD2; border-bottom-left-radius: 6px">{{m.a}}</div>
+          </sc-for>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <span class="muted" style="font-size: 13px">Gợi ý câu hỏi</span>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px">
+            <sc-for list="{{app.ask.chips}}" as="q" hint-placeholder-count="6">
+              <button class="chip" onClick="{{q.pick}}" style="background: {{q.bg}}; color: {{q.fg}}">{{q.label}}<sc-if value="{{q.locked}}" hint-placeholder-val="{{false}}"><span aria-label="Mở sau khi chuyên viên xem lại" style="display: inline-flex">@i:lock:14@</span></sc-if></button>
+            </sc-for>
+          </div>
+          <sc-if value="{{app.ask.locked}}" hint-placeholder-val="{{false}}">
+            <span class="muted" style="font-size: 13px; line-height: 18px">Câu có ổ khóa mở sau khi chuyên viên VPBank xem lại lời tư vấn.</span>
+          </sc-if>
+        </div>
+        <div aria-hidden="true" style="display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 16px; border-radius: 999px; background: #FFFFFF; border: 1px solid #DEDAD2; color: #837F78; font-size: 15px">
+          <span style="flex: 1">Bản demo: chọn câu hỏi gợi ý</span>
+          <span style="width: 36px; height: 36px; border-radius: 999px; background: #ECE9E3; display: inline-flex; align-items: center; justify-content: center">@i:send:16@</span>
+        </div>
+        <p class="muted" style="margin: 0; font-size: 12px; line-height: 18px; text-align: center">Bizziz có thể diễn đạt chưa khéo, nhưng không tự tạo số. Đây là tư vấn, chưa phải quyết định cấp tín dụng.</p>
+      </div>
+      </sc-if>

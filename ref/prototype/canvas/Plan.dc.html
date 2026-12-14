@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Kế hoạch build</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=Inter:wght@400;500;600&amp;family=Newsreader:ital,opsz,wght@0,6..72,300..500;1,6..72,300..500&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#365A88}a:hover{color:#23221F}
+.ov{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px;line-height:16px;letter-spacing:.8px;text-transform:uppercase;color:#625E57}
+.t{border-collapse:separate;border-spacing:0;overflow:clip;background:#FFFFFF;border:1px solid #DEDAD2;border-radius:10px;font-size:13px;line-height:18px}
+.t th,.t td{padding:9px 10px;border-bottom:1px solid #ECE9E3;vertical-align:top;text-align:left}
+.t thead th{font:500 11px/16px 'IBM Plex Mono',monospace;letter-spacing:.6px;text-transform:uppercase;color:#625E57;background:#F7F5F0;border-bottom:1px solid #DEDAD2}
+.t tbody tr:last-child th,.t tbody tr:last-child td{border-bottom:0}
+</style>
+</helmet>
+<div style="width: 1440px; height: 1600px; box-sizing: border-box; padding: 56px 64px; background: #F2F0EB; font-family: Inter, system-ui, sans-serif; color: #23221F; display: flex; flex-direction: column; gap: 28px">
+<div style="display: flex; gap: 40px; align-items: flex-start">
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+<div class="ov">Kế hoạch build · chờ duyệt</div>
+<h1 style="margin: 0; font-family: Newsreader, Georgia, serif; font-weight: 400; font-size: 44px; line-height: 50px">Duyệt một lần, mình build bản chạy thật tới lúc nộp 23/12</h1>
+<p style="margin: 0; font-size: 17px; line-height: 26px; color: #46433E">Prototype trên canvas này là bản thiết kế chạy được: cùng engine, cùng luồng 3 vai, cùng 5 lớp bảo vệ. Bản thật port nguyên engine sang TypeScript rồi nối API, SQLite và Claude. Mình làm liền mạch theo 6 chặng dưới đây và chỉ dừng ở 4 việc cần anh/chị.</p>
+<p style="margin: 0; font-size: 14px; line-height: 22px; color: #625E57">Stack: TypeScript · pnpm workspaces · React + Vite với Astryx (đã có trong package.json) theo theme Vona · Fastify · better-sqlite3 · zod · vitest · Claude API.</p>
+</div>
+<div style="width: 460px; flex: none; background: #FBF0D6; border: 1px solid #E9D9AE; border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+<div style="font-weight: 600; font-size: 17px">Cần anh/chị</div>
+<ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; font-size: 14px; line-height: 21px"><li style="display: flex; gap: 10px"><span style="font-family: 'IBM Plex Mono', monospace; color: #8A5A00; flex: none">1</span><span>Duyệt kế hoạch này.</span></li><li style="display: flex; gap: 10px"><span style="font-family: 'IBM Plex Mono', monospace; color: #8A5A00; flex: none">2</span><span>Đặt khóa Claude API vào file .env (ANTHROPIC_API_KEY). Mình không nhập khóa; chưa có khóa thì phần hỏi đáp dùng câu mẫu do code soạn.</span></li><li style="display: flex; gap: 10px"><span style="font-family: 'IBM Plex Mono', monospace; color: #8A5A00; flex: none">3</span><span>Cho phép commit và push lên GitHub ở mỗi mốc. Mình chỉ commit, push khi được bảo.</span></li><li style="display: flex; gap: 10px"><span style="font-family: 'IBM Plex Mono', monospace; color: #8A5A00; flex: none">4</span><span>Quay video và bấm nộp form. Mình chuẩn bị kịch bản và lệnh chạy.</span></li></ol>
+</div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px">
+<div style="background: #FAF9F6; border: 1px solid #DEDAD2; border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 4px; min-width: 0"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 28px; line-height: 36px; font-weight: 500">9 ngày</span><span style="font-size: 14px; line-height: 20px; color: #625E57">tới hạn nộp 23:59 ngày 23/12/2026</span></div>
+<div style="background: #FAF9F6; border: 1px solid #DEDAD2; border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 4px; min-width: 0"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 28px; line-height: 36px; font-weight: 500">11</span><span style="font-size: 14px; line-height: 20px; color: #625E57">sản phẩm nộp, D1 đến D11</span></div>
+<div style="background: #FAF9F6; border: 1px solid #DEDAD2; border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 4px; min-width: 0"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 28px; line-height: 36px; font-weight: 500">50/50 · 684/684</span><span style="font-size: 14px; line-height: 20px; color: #625E57">engine khớp đáp án mẫu: dòng tiền, Phụ lục A</span></div>
+<div style="background: #FAF9F6; border: 1px solid #DEDAD2; border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 4px; min-width: 0"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 28px; line-height: 36px; font-weight: 500">13/13</span><span style="font-size: 14px; line-height: 20px; color: #625E57">bài kiểm đạt trên prototype, gồm 4 tình huống</span></div>
+</div>
+<div style="background: #FAF9F6; border: 1px solid #DEDAD2; border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 12px; min-width: 0; gap: 0">
+<div style="display: flex; align-items: center; gap: 16px; padding-bottom: 10px"><div class="ov" style="width: 380px; flex: none">6 chặng, mỗi chặng ra sản phẩm nộp</div><div style="flex: 1; min-width: 0; display: flex"><div style="flex: 1; min-width: 0; text-align: center; font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #625E57">14/12</div><div style="flex: 1; min-width: 0; text-align: center; font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #625E57">15/12</div><div style="flex: 1; min-width: 0; text-align: center; font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #625E57">16/12</div><div style="flex: 1; min-width: 0; text-align: center; font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #625E57">17/12</div><div style="flex: 1; min-width: 0; text-align: center; font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #625E57">18/12</div><div style="flex: 1; min-width: 0; text-align: center; font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #625E57">19/12</div><div style="flex: 1; min-width: 0; text-align: center; font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #625E57">20/12</div><div style="flex: 1; min-width: 0; text-align: center; font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #625E57">21/12</div><div style="flex: 1; min-width: 0; text-align: center; font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #625E57">22/12</div><div style="flex: 1; min-width: 0; text-align: center; font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #625E57">23/12</div></div></div>
+<div style="display: flex; align-items: center; gap: 16px; min-height: 40px; border-top: 1px solid #ECE9E3">
+<div style="width: 380px; flex: none; display: flex; justify-content: space-between; gap: 12px; font-size: 14px; line-height: 20px"><span>Nền và engine TypeScript, vitest so đáp án mẫu</span><span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #625E57; white-space: nowrap">D9</span></div>
+<div style="flex: 1; min-width: 0; position: relative; height: 16px"><div style="position: absolute; left: 0%; width: 20%; top: 0; height: 16px; border-radius: 999px; background: #26241F"></div></div>
+</div>
+<div style="display: flex; align-items: center; gap: 16px; min-height: 40px; border-top: 1px solid #ECE9E3">
+<div style="width: 380px; flex: none; display: flex; justify-content: space-between; gap: 12px; font-size: 14px; line-height: 20px"><span>API, SQLite, guardrail cho LLM</span><span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #625E57; white-space: nowrap">D7 · D8</span></div>
+<div style="flex: 1; min-width: 0; position: relative; height: 16px"><div style="position: absolute; left: 10%; width: 30%; top: 0; height: 16px; border-radius: 999px; background: #26241F"></div></div>
+</div>
+<div style="display: flex; align-items: center; gap: 16px; min-height: 40px; border-top: 1px solid #ECE9E3">
+<div style="width: 380px; flex: none; display: flex; justify-content: space-between; gap: 12px; font-size: 14px; line-height: 20px"><span>Web 3 vai theo đúng prototype</span><span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #625E57; white-space: nowrap">D5</span></div>
+<div style="flex: 1; min-width: 0; position: relative; height: 16px"><div style="position: absolute; left: 20%; width: 40%; top: 0; height: 16px; border-radius: 999px; background: #26241F"></div></div>
+</div>
+<div style="display: flex; align-items: center; gap: 16px; min-height: 40px; border-top: 1px solid #ECE9E3">
+<div style="width: 380px; flex: none; display: flex; justify-content: space-between; gap: 12px; font-size: 14px; line-height: 20px"><span>QA 4 tình huống, edge case, README Testing</span><span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #625E57; white-space: nowrap">D10</span></div>
+<div style="flex: 1; min-width: 0; position: relative; height: 16px"><div style="position: absolute; left: 50%; width: 20%; top: 0; height: 16px; border-radius: 999px; background: #26241F"></div></div>
+</div>
+<div style="display: flex; align-items: center; gap: 16px; min-height: 40px; border-top: 1px solid #ECE9E3">
+<div style="width: 380px; flex: none; display: flex; justify-content: space-between; gap: 12px; font-size: 14px; line-height: 20px"><span>Tài liệu: BRD, use case, flow, sequence, slide</span><span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #625E57; white-space: nowrap">D1–D4 · D6</span></div>
+<div style="flex: 1; min-width: 0; position: relative; height: 16px"><div style="position: absolute; left: 60%; width: 30%; top: 0; height: 16px; border-radius: 999px; background: #26241F"></div></div>
+</div>
+<div style="display: flex; align-items: center; gap: 16px; min-height: 40px; border-top: 1px solid #ECE9E3">
+<div style="width: 380px; flex: none; display: flex; justify-content: space-between; gap: 12px; font-size: 14px; line-height: 20px"><span>Đóng băng commit, video demo, nộp</span><span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #625E57; white-space: nowrap">D11</span></div>
+<div style="flex: 1; min-width: 0; position: relative; height: 16px"><div style="position: absolute; left: 80%; width: 20%; top: 0; height: 16px; border-radius: 999px; background: #26241F"></div></div>
+</div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; align-items: start">
+<div style="display: flex; flex-direction: column; gap: 12px; min-width: 0">
+<div class="ov">11 sản phẩm nộp</div>
+<table class="t" style="width: 100%">
+<thead><tr><th scope="col" style="width: 10%">Mã</th><th scope="col" style="width: 40%">Sản phẩm</th><th scope="col" style="width: 50%">Làm từ đâu</th></tr></thead>
+<tbody>
+<tr><th scope="row" style="font-family: 'IBM Plex Mono', monospace; font-weight: 500; text-align: left">D1</th><td>Project Overview, .pptx tối đa 10 slide</td><td style="color: #46433E">Kiến trúc, luồng, chỉ số tài chính §8.2 từ canvas này</td></tr>
+<tr><th scope="row" style="font-family: 'IBM Plex Mono', monospace; font-weight: 500; text-align: left">D2</th><td>BRD, .docx</td><td style="color: #46433E">§8.1, luồng người dùng, 5 loại khuyến nghị</td></tr>
+<tr><th scope="row" style="font-family: 'IBM Plex Mono', monospace; font-weight: 500; text-align: left">D3</th><td>Business Flow As-Is và To-Be</td><td style="color: #46433E">Artboard Luồng 10 bước</td></tr>
+<tr><th scope="row" style="font-family: 'IBM Plex Mono', monospace; font-weight: 500; text-align: left">D4</th><td>Use case và user story</td><td style="color: #46433E">4 tình huống, có ca không nên vay (S3)</td></tr>
+<tr><th scope="row" style="font-family: 'IBM Plex Mono', monospace; font-weight: 500; text-align: left">D5</th><td>Wireframe, UI mockup</td><td style="color: #46433E">Artboard prototype này</td></tr>
+<tr><th scope="row" style="font-family: 'IBM Plex Mono', monospace; font-weight: 500; text-align: left">D6</th><td>Sequence diagram</td><td style="color: #46433E">API và luồng 10 bước</td></tr>
+<tr><th scope="row" style="font-family: 'IBM Plex Mono', monospace; font-weight: 500; text-align: left">D7</th><td>API specification</td><td style="color: #46433E">Artboard API và dữ liệu</td></tr>
+<tr><th scope="row" style="font-family: 'IBM Plex Mono', monospace; font-weight: 500; text-align: left">D8</th><td>Prompt engineering</td><td style="color: #46433E">Prompt và guardrail khớp code</td></tr>
+<tr><th scope="row" style="font-family: 'IBM Plex Mono', monospace; font-weight: 500; text-align: left">D9</th><td>Source code GitHub</td><td style="color: #46433E">Monorepo, hash commit nộp</td></tr>
+<tr><th scope="row" style="font-family: 'IBM Plex Mono', monospace; font-weight: 500; text-align: left">D10</th><td>README</td><td style="color: #46433E">Cài đặt, giả định, Testing 4 tình huống</td></tr>
+<tr><th scope="row" style="font-family: 'IBM Plex Mono', monospace; font-weight: 500; text-align: left">D11</th><td>Video demo 3–5 phút</td><td style="color: #46433E">Chạy từ đúng commit, đủ 4 tình huống</td></tr>
+</tbody>
+</table>
+</div>
+<div style="display: flex; flex-direction: column; gap: 24px; min-width: 0">
+<div style="background: #FAF9F6; border: 1px solid #DEDAD2; border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 12px; min-width: 0">
+<div class="ov">Cổng chất lượng trước khi nộp</div>
+<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; font-size: 14px; line-height: 20px"><li style="display: flex; gap: 10px; align-items: flex-start"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 256 256" fill="none" stroke="#2F7A4B" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" style="flex: none; margin-top: 1px"><path d="M40 144l56 56L216 80"></path></svg><span>Engine khớp đáp án mẫu: dòng tiền 50/50, Phụ lục A 684/684</span></li><li style="display: flex; gap: 10px; align-items: flex-start"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 256 256" fill="none" stroke="#2F7A4B" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" style="flex: none; margin-top: 1px"><path d="M40 144l56 56L216 80"></path></svg><span>S1 đến S4 tự chạy trong test, ra đúng loại khuyến nghị</span></li><li style="display: flex; gap: 10px; align-items: flex-start"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 256 256" fill="none" stroke="#2F7A4B" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" style="flex: none; margin-top: 1px"><path d="M40 144l56 56L216 80"></path></svg><span>Guardrail: không câu hứa vay; số LLM nói phải khớp số code</span></li><li style="display: flex; gap: 10px; align-items: flex-start"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 256 256" fill="none" stroke="#2F7A4B" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" style="flex: none; margin-top: 1px"><path d="M40 144l56 56L216 80"></path></svg><span>Không lộ tên khách, nhà cung cấp, mã số thuế</span></li><li style="display: flex; gap: 10px; align-items: flex-start"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 256 256" fill="none" stroke="#2F7A4B" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" style="flex: none; margin-top: 1px"><path d="M40 144l56 56L216 80"></path></svg><span>Mọi con số trên màn hình có nguồn và cách tính</span></li><li style="display: flex; gap: 10px; align-items: flex-start"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 256 256" fill="none" stroke="#2F7A4B" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" style="flex: none; margin-top: 1px"><path d="M40 144l56 56L216 80"></path></svg><span>Typecheck, lint, test sạch trước mỗi commit</span></li><li style="display: flex; gap: 10px; align-items: flex-start"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 256 256" fill="none" stroke="#2F7A4B" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" style="flex: none; margin-top: 1px"><path d="M40 144l56 56L216 80"></path></svg><span>Video quay từ đúng commit ghi trong README</span></li></ul>
+</div>
+<div style="display: flex; flex-direction: column; gap: 12px">
+<div class="ov">6 câu hỏi mở trong USER_FLOW: mình chọn sẵn, đổi được</div>
+<table class="t" style="width: 100%">
+<thead><tr><th scope="col" style="width: 44%">Câu hỏi mở</th><th scope="col" style="width: 56%">Mình chọn sẵn</th></tr></thead>
+<tbody>
+<tr><th scope="row" style="font-weight: 500; text-align: left">1. Khách thấy M3 trước khi RM duyệt?</th><td>Có, giữ ĐỀ XUẤT; khuyến nghị vẫn khóa đến khi duyệt</td></tr>
+<tr><th scope="row" style="font-weight: 500; text-align: left">2. Kế toán báo số sai ở M2?</th><td>Chạy tiếp, ghi chú đi kèm hồ sơ tới RM</td></tr>
+<tr><th scope="row" style="font-weight: 500; text-align: left">3. RM mở hồ sơ thay khách?</th><td>Chưa; để roadmap §AppC-N1</td></tr>
+<tr><th scope="row" style="font-weight: 500; text-align: left">4. RM sửa số ở R2?</th><td>Không sửa số. RM sửa ghi chú, có log; cần đổi số thì Trả lại để Bizziz chạy lại</td></tr>
+<tr><th scope="row" style="font-weight: 500; text-align: left">5. Khách biết RM đã duyệt qua đâu?</th><td>Trạng thái trong app, màn M4</td></tr>
+<tr><th scope="row" style="font-weight: 500; text-align: left">6. Video có chọn hồ sơ và đổi vai?</th><td>Có, như prototype</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1600}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

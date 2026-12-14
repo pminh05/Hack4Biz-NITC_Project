@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>API và dữ liệu</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=Inter:wght@400;500;600&amp;family=Newsreader:ital,opsz,wght@0,6..72,300..500;1,6..72,300..500&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#365A88}a:hover{color:#23221F}
+.ov{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px;line-height:16px;letter-spacing:.8px;text-transform:uppercase;color:#625E57}
+.t{border-collapse:separate;border-spacing:0;overflow:clip;background:#FFFFFF;border:1px solid #DEDAD2;border-radius:10px;font-size:13px;line-height:18px}
+.t th,.t td{padding:8px 10px;border-bottom:1px solid #ECE9E3;vertical-align:top;text-align:left}
+.t thead th{font:500 11px/16px 'IBM Plex Mono',monospace;letter-spacing:.6px;text-transform:uppercase;color:#625E57;background:#F7F5F0;border-bottom:1px solid #DEDAD2}
+.t tbody tr:last-child th,.t tbody tr:last-child td{border-bottom:0}
+</style>
+</helmet>
+<div style="width: 1440px; height: 1560px; box-sizing: border-box; padding: 56px 64px; background: #F2F0EB; font-family: Inter, system-ui, sans-serif; color: #23221F; display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h1 style="margin: 0; font-family: Newsreader, Georgia, serif; font-weight: 400; font-size: 34px; line-height: 40px">API /api/v1: 13 endpoint, con số nào cũng kèm nguồn</h1>
+<p style="margin: 0; font-size: 16px; line-height: 24px; color: #625E57">Không có endpoint giải ngân, ký hợp đồng hay duyệt tín dụng (ASM §6.4-P2). Mỗi request chỉ đọc dữ liệu của hồ sơ trong đường dẫn (ASM §Crit-Penalty). Bản API đầy đủ là sản phẩm nộp D7.</p>
+</div>
+<table class="t" style="width: 100%">
+<thead><tr><th scope="col" style="width: 7%">Method</th><th scope="col" style="width: 20%">Đường dẫn</th><th scope="col" style="width: 13%">Vai</th><th scope="col" style="width: 18%">Đầu vào</th><th scope="col" style="width: 24%">Đầu ra</th><th scope="col" style="width: 18%">Lỗi</th></tr></thead>
+<tbody>
+<tr><td style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 500">POST</td><th scope="row" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 400; text-align: left">/cases/{id}/consent</th><td>Chủ SME</td><td>scopes: cic, acct, inv</td><td>consentAt, scopes</td><td style="font-family: 'IBM Plex Mono', monospace; font-size: 12px">409 đã đồng ý</td></tr>
+<tr><td style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 500">GET</td><th scope="row" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 400; text-align: left">/cases/{id}/snapshot</th><td>Kế toán</td><td>—</td><td>số liệu M2, mỗi số kèm nguồn</td><td style="font-family: 'IBM Plex Mono', monospace; font-size: 12px">403 CONSENT_REQUIRED</td></tr>
+<tr><td style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 500">POST</td><th scope="row" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 400; text-align: left">/cases/{id}/flags</th><td>Kế toán</td><td>text</td><td>flagId, gửi kèm cho RM</td><td style="font-family: 'IBM Plex Mono', monospace; font-size: 12px">422 text trống</td></tr>
+<tr><td style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 500">POST</td><th scope="row" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 400; text-align: left">/cases/{id}/runs</th><td>Kế toán</td><td>submitDate (tùy chọn)</td><td>runId, trạng thái Nháp</td><td style="font-family: 'IBM Plex Mono', monospace; font-size: 12px">403 CONSENT_REQUIRED · 409 đang chạy</td></tr>
+<tr><td style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 500">GET</td><th scope="row" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 400; text-align: left">/runs/{runId}</th><td>Mọi vai của hồ sơ</td><td>—</td><td>10 bước, bước đang chạy, trạng thái</td><td style="font-family: 'IBM Plex Mono', monospace; font-size: 12px">404</td></tr>
+<tr><td style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 500">GET</td><th scope="row" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 400; text-align: left">/cases/{id}/health</th><td>Khách, RM</td><td>—</td><td>B(k) 26 tuần, KPI, nguyên nhân, giả định</td><td style="font-family: 'IBM Plex Mono', monospace; font-size: 12px">403 · 404 chưa chạy</td></tr>
+<tr><td style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 500">GET</td><th scope="row" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 400; text-align: left">/cases/{id}/dossier</th><td>RM; khách sau duyệt</td><td>—</td><td>loại, phương án đầu, so sánh, VPBank, giấy tờ, không vay</td><td style="font-family: 'IBM Plex Mono', monospace; font-size: 12px">423 AWAITING_RM với khách</td></tr>
+<tr><td style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 500">POST</td><th scope="row" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 400; text-align: left">/cases/{id}/review</th><td>RM</td><td>action: approve hoặc return; reason</td><td>trạng thái mới</td><td style="font-family: 'IBM Plex Mono', monospace; font-size: 12px">422 REASON_REQUIRED · 409 INVALID_STATE</td></tr>
+<tr><td style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 500">PATCH</td><th scope="row" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 400; text-align: left">/cases/{id}/note</th><td>RM</td><td>note</td><td>bản ghi sửa: trước, sau, ai, lúc</td><td style="font-family: 'IBM Plex Mono', monospace; font-size: 12px">409 đã duyệt</td></tr>
+<tr><td style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 500">POST</td><th scope="row" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 400; text-align: left">/cases/{id}/ask</th><td>Khách, RM</td><td>question</td><td>answer, các số đã trích</td><td style="font-family: 'IBM Plex Mono', monospace; font-size: 12px">422 ngoài phạm vi · 502 LLM lỗi, trả lời mẫu</td></tr>
+<tr><td style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 500">GET, PUT</td><th scope="row" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 400; text-align: left">/params</th><td>Vận hành</td><td>params</td><td>params, ảnh hưởng lên các hồ sơ</td><td style="font-family: 'IBM Plex Mono', monospace; font-size: 12px">422 ngoài dải cho phép</td></tr>
+<tr><td style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 500">GET</td><th scope="row" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 400; text-align: left">/audit</th><td>Vận hành, RM</td><td>caseId, from, to</td><td>danh sách sự kiện</td><td style="font-family: 'IBM Plex Mono', monospace; font-size: 12px">—</td></tr>
+<tr><td style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 500">GET</td><th scope="row" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 400; text-align: left">/selftest</th><td>Vận hành</td><td>—</td><td>kết quả bài kiểm, so đáp án mẫu</td><td style="font-family: 'IBM Plex Mono', monospace; font-size: 12px">—</td></tr>
+</tbody>
+</table>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; align-items: start">
+<div style="display: flex; flex-direction: column; gap: 12px; min-width: 0">
+<div class="ov">Kho ứng dụng app.sqlite</div>
+<table class="t" style="width: 100%">
+<thead><tr><th scope="col" style="width: 18%">Bảng</th><th scope="col" style="width: 42%">Cột chính</th><th scope="col" style="width: 40%">Để làm gì</th></tr></thead>
+<tbody>
+<tr><th scope="row" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 500; text-align: left">case_state</th><td style="font-family: 'IBM Plex Mono', monospace; font-size: 12px">case_id, status, consent_at, scopes, submit_date</td><td>Trạng thái hồ sơ; chặn đọc dữ liệu khi chưa đồng ý</td></tr>
+<tr><th scope="row" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 500; text-align: left">runs</th><td style="font-family: 'IBM Plex Mono', monospace; font-size: 12px">run_id, case_id, params, result_json, created_at</td><td>Bản chụp kết quả; RM duyệt đúng bản này, đổi tham số không làm đổi bản đã duyệt</td></tr>
+<tr><th scope="row" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 500; text-align: left">reviews</th><td style="font-family: 'IBM Plex Mono', monospace; font-size: 12px">case_id, run_id, action, reason, by, at</td><td>Duyệt lời tư vấn hoặc Trả lại</td></tr>
+<tr><th scope="row" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 500; text-align: left">edits</th><td style="font-family: 'IBM Plex Mono', monospace; font-size: 12px">case_id, field, before, after, by, at</td><td>Mọi chỉnh sửa của RM</td></tr>
+<tr><th scope="row" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 500; text-align: left">flags</th><td style="font-family: 'IBM Plex Mono', monospace; font-size: 12px">case_id, text, by, at</td><td>Kế toán báo số cần kiểm</td></tr>
+<tr><th scope="row" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 500; text-align: left">audit</th><td style="font-family: 'IBM Plex Mono', monospace; font-size: 12px">at, actor, case_id, action</td><td>Nhật ký đầy đủ, chỉ ghi thêm</td></tr>
+<tr><th scope="row" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 500; text-align: left">params</th><td style="font-family: 'IBM Plex Mono', monospace; font-size: 12px">key, value, changed_by, at</td><td>Tham số ĐỀ XUẤT, có lịch sử</td></tr>
+</tbody>
+</table>
+<p style="margin: 0; font-size: 13px; line-height: 19px; color: #625E57">Dataset chỉ đọc (working_capital.sqlite): working_capital_cases, weekly_cashflow_forecast, accounts_receivable, accounts_payable, sales_orders, financing_products, credit_file_items, monthly_financials.</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 12px; min-width: 0">
+<div class="ov">Mỗi con số trả về có dạng</div>
+<pre style="margin: 0; padding: 14px 16px; border-radius: 10px; background: #26241F; color: #F7F5F0; font-family: 'IBM Plex Mono', monospace; font-size: 12px; line-height: 18px; white-space: pre; overflow-x: auto">{
+  "value": 5310000000,
+  "display": "5,31 tỷ",
+  "source": {
+    "table": "weekly_cashflow_forecast",
+    "column": "thu_ky_vong_vnd, chi_ky_vong_vnd",
+    "rows": "SME0009, tuần 1–26"
+  },
+  "formula": "−min B(k) + buffer, làm tròn lên triệu"
+}</pre>
+<div class="ov" style="margin-top: 8px">Lỗi chung</div>
+<pre style="margin: 0; padding: 14px 16px; border-radius: 10px; background: #26241F; color: #F7F5F0; font-family: 'IBM Plex Mono', monospace; font-size: 12px; line-height: 18px; white-space: pre; overflow-x: auto">{
+  "error": {
+    "code": "AWAITING_RM",
+    "message": "Lời tư vấn đang chờ RM duyệt",
+    "trace_id": "c7f2…"
+  }
+}</pre>
+<table class="t" style="width: 100%">
+<thead><tr><th scope="col" style="width: 40%">Mã lỗi</th><th scope="col" style="width: 12%">HTTP</th><th scope="col" style="width: 48%">Khi nào</th></tr></thead>
+<tbody>
+<tr><th scope="row" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 500; text-align: left">CONSENT_REQUIRED</th><td style="font-family: 'IBM Plex Mono', monospace; font-size: 12px">403</td><td>Chưa có đồng ý dữ liệu</td></tr>
+<tr><th scope="row" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 500; text-align: left">AWAITING_RM</th><td style="font-family: 'IBM Plex Mono', monospace; font-size: 12px">423</td><td>Khách hỏi lời tư vấn khi RM chưa duyệt</td></tr>
+<tr><th scope="row" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 500; text-align: left">INVALID_STATE</th><td style="font-family: 'IBM Plex Mono', monospace; font-size: 12px">409</td><td>Thao tác sai trạng thái</td></tr>
+<tr><th scope="row" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 500; text-align: left">REASON_REQUIRED</th><td style="font-family: 'IBM Plex Mono', monospace; font-size: 12px">422</td><td>Trả lại mà không có lý do</td></tr>
+<tr><th scope="row" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 500; text-align: left">LLM_UNAVAILABLE</th><td style="font-family: 'IBM Plex Mono', monospace; font-size: 12px">502</td><td>Trả câu mẫu do code soạn, không chặn luồng</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1560}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

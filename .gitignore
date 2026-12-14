@@ -1,1 +1,7 @@
 node_modules/
+
+# Secrets and local app data
+.env
+.env.*
+!.env.example
+data/app.sqlite*

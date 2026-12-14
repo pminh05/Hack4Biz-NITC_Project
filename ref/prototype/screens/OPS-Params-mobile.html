@@ -1,0 +1,279 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><base href="https://claude.ai/">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=Inter:wght@400;500;600&amp;family=Newsreader:ital,opsz,wght@0,6..72,300..500;1,6..72,300..500&amp;display=swap">
+<style>
+body{margin:0;background:#F2F0EB}
+*{box-sizing:border-box}
+a{color:#365A88}a:hover{color:#23221F}
+.card{background:#FAF9F6;border:1px solid #DEDAD2;border-radius:16px;box-shadow:0 1px 2px rgba(35,34,31,.05),inset 0 1px 0 rgba(255,255,255,.9);padding:20px;min-width:0}
+.ov{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px;line-height:16px;letter-spacing:.8px;text-transform:uppercase;color:#625E57}
+.h2{font-family:Newsreader,Georgia,serif;font-weight:400;font-size:24px;line-height:30px;margin:0;color:#23221F}
+.h3{font:600 17px/24px Inter,system-ui,sans-serif;margin:0;color:#23221F}
+.mono{font-family:'IBM Plex Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.num{font-variant-numeric:tabular-nums}
+.src{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:12px;line-height:18px;color:#625E57;overflow-wrap:anywhere}
+.muted{color:#625E57}
+.btn{font:500 14px/20px Inter,system-ui,sans-serif;min-height:44px;padding:0 18px;border-radius:12px;border:1px solid #DEDAD2;background:#FFFFFF;color:#23221F;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;box-shadow:inset 0 1px 0 #FFFFFF,0 1px 0 rgba(35,34,31,.08),0 3px 8px rgba(35,34,31,.07);text-align:center}
+.btn:hover{background:#F7F5F0}
+.btn-p{background:#26241F;color:#F7F5F0;border-color:#26241F;box-shadow:0 1px 0 rgba(35,34,31,.08),0 3px 8px rgba(35,34,31,.12)}
+.btn-p:hover{background:#3A3833}
+.btn-d{color:#A63F32}
+.btn-l{min-height:52px;font-size:16px;width:100%;border-radius:14px}
+.btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+.btn:focus-visible,.fig:focus-visible,.nav:focus-visible,.chip:focus-visible,.tab:focus-visible,.lnk:focus-visible,.row:focus-visible,.sw:focus-visible,.dsel:focus-visible{outline:2px solid #6043D4;outline-offset:2px}
+.fig{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:left;text-decoration:underline dotted #837F78;text-decoration-thickness:1px;text-underline-offset:4px}
+.fig:hover{color:#6043D4;text-decoration-color:#6043D4}
+.lnk{font:500 14px/20px Inter,sans-serif;color:#23221F;background:none;border:0;padding:6px 0;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:36px;text-decoration:underline;text-decoration-color:#B5B1A8;text-underline-offset:4px}
+.lnk:hover{text-decoration-color:#23221F}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:999px;font:500 12px/20px Inter,sans-serif;white-space:nowrap}
+.nav{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;padding:8px 12px;border-radius:10px;border:1px solid transparent;font:500 14px/20px Inter,sans-serif;text-align:left;cursor:pointer;background:transparent}
+.chip{font:500 14px/18px Inter,sans-serif;min-height:40px;padding:8px 14px;border-radius:999px;border:1px solid #DEDAD2;cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-align:left}
+.tab{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:52px;padding:6px 2px;border:0;background:transparent;cursor:pointer;font:500 11px/14px Inter,sans-serif;position:relative}
+.wtab{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 4px;border:0;border-bottom:2px solid transparent;background:transparent;cursor:pointer;font:500 14px/20px Inter,sans-serif}
+.row{display:flex;align-items:center;gap:12px;width:100%;padding:14px 0;border:0;border-top:1px solid #ECE9E3;background:transparent;text-align:left;font:inherit;color:inherit}
+.row:first-child{border-top:0}
+.ico{flex:none;width:40px;height:40px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center}
+.sw{appearance:none;-webkit-appearance:none;flex:none;width:48px;height:28px;margin:0;border-radius:999px;background:#CFCAC0;position:relative;cursor:pointer;transition:background .15s}
+.sw::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:999px;background:#FFFFFF;box-shadow:0 1px 3px rgba(35,34,31,.25);transition:transform .15s}
+.sw:checked{background:#2F7A4B}
+.sw:checked::after{transform:translateX(20px)}
+.sw:disabled{cursor:default;opacity:.7}
+.dsel{font:500 13px/18px Inter,sans-serif;color:#F7F5F0;background:#3A3833;border:1px solid #625E57;border-radius:10px;min-height:36px;padding:0 10px;max-width:100%}
+.dsel option{color:#23221F;background:#FFFFFF}
+.tw{overflow-x:auto;border:1px solid #DEDAD2;border-radius:12px;background:#FFFFFF}
+.tbl{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-size:13px;line-height:18px}
+.tbl th{font:500 11px/16px 'IBM Plex Mono',monospace;letter-spacing:.6px;text-transform:uppercase;color:#625E57;text-align:left;padding:10px 12px;border-bottom:1px solid #DEDAD2;background:#F7F5F0;vertical-align:bottom}
+.tbl td{padding:10px 12px;border-bottom:1px solid #ECE9E3;vertical-align:top}
+.tbl tbody tr:last-child td{border-bottom:0}
+.l{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
+.in{font:16px/22px Inter,sans-serif;color:#23221F;background:#FFFFFF;border:1px solid #837F78;border-radius:12px;padding:10px 12px;width:100%}
+.in:focus-visible{outline:2px solid #6043D4;outline-offset:1px}
+.kv{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid #ECE9E3;font-size:14px;line-height:20px}
+.kv>.fig{white-space:nowrap;flex:none}
+.ml{border:1px solid #DEDAD2;border-radius:12px;background:#FFFFFF;padding:0 14px}
+.mi{display:flex;flex-direction:column;gap:4px;padding:12px 0;border-top:1px solid #ECE9E3;font-size:14px;line-height:20px;min-width:0}
+.mi:first-child{border-top:0}
+.mr{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.mg{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;margin-top:6px}
+.mg>div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.noscb{scrollbar-width:none}.noscb::-webkit-scrollbar{display:none}
+.bub{max-width:88%;padding:12px 14px;border-radius:18px;font-size:15px;line-height:22px}
+@media (prefers-reduced-motion: no-preference){.pulse{animation:pulse 1.2s ease-in-out infinite}.spin{animation:spin 1s linear infinite}}
+@keyframes pulse{50%{opacity:.35}}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head><body>
+<div style="min-height: 100vh; background: #F2F0EB; color: #23221F; font-family: Inter, system-ui, sans-serif; font-size: 15px; line-height: 22px; display: flex; flex-direction: column">
+
+
+
+
+
+
+<div style="flex: 1 1 auto; display: flex; flex-wrap: wrap; align-items: stretch; min-width: 0">
+  
+
+  <main style="flex: 999 1 560px; min-width: 0; padding: 16px 16px 48px">
+  <div style="max-width: 1240px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px">
+    
+      <div style="display: flex; align-items: center; gap: 8px; margin: -4px 0 -6px">
+        <span style="font-family: Newsreader, Georgia, serif; font-size: 22px; line-height: 26px">Biziness</span>
+        <span class="pill" style="background: #26241F; color: #F7F5F0">Console</span>
+        
+        <span class="muted" style="margin-left: auto; font-size: 13px">Vận hành</span>
+      </div>
+      <nav aria-label="Màn hình" style="display: flex; gap: 6px; overflow-x: auto; margin: 0 -16px; padding: 0 16px 2px">
+        
+        
+          <button class="chip" style="flex: none; background: #FFFFFF; border-color: #DEDAD2">Tham số</button>
+          <button class="chip" style="flex: none; background: transparent; border-color: transparent">Kiểm thử</button>
+          <button class="chip" style="flex: none; background: transparent; border-color: transparent">Nhật ký</button>
+        
+      </nav>
+    
+
+    
+
+    <header style="display: flex; flex-direction: column; gap: 6px">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px"><span class="ov">Vận hành</span><span class="ov" style="color: #837F78">ASM §5.3 · §8.1</span></div>
+      <div style="display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center">
+        <h1 style="margin: 0; font-family: Newsreader, Georgia, serif; font-weight: 400; font-size: 26px; line-height: 32px">Tham số</h1>
+        
+      </div>
+      <p class="muted" style="margin: 0; font-size: 15px">Đổi một tham số, cả 7 hồ sơ tính lại ngay.</p>
+    </header>
+
+    
+  
+
+    
+  
+    <div style="display: flex; flex-direction: column; gap: 20px">
+      <div class="card" style="display: flex; flex-direction: column; gap: 4px">
+        <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 8px">
+          <h2 class="h2">Tham số ĐỀ XUẤT của engine</h2>
+          <button class="btn">Khôi phục mặc định</button>
+        </div>
+        <p class="muted" style="margin: 0 0 8px; font-size: 14px">Đề không cho số này; team tự chọn và ghi rõ. Đổi một nút, cả 7 hồ sơ tính lại ngay. Hệ thống thật chỉ áp dụng tham số mới cho lần chạy sau; hồ sơ đã duyệt giữ bản đã duyệt.</p>
+        <p style="margin: 0 0 8px; font-size: 14px; padding: 10px 14px; border-radius: 10px; background: #ECE9FB; color: #23221F">Thử nhanh: Ngày nộp 15/12 làm S4 thành Vay một phần; thêm ngưỡng Vay một phần 55% thì S4 thành Chưa đủ điều kiện vay.</p>
+        
+          <div style="display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; padding: 12px 0; border-top: 1px solid #ECE9E3">
+            <div style="flex: 1 1 240px; min-width: 0; display: flex; flex-direction: column"><span style="font-weight: 500">Buffer: số ngày chi phí vận hành</span><span class="src">recommendation-logic · ĐỀ XUẤT</span></div>
+            <div style="flex: 2 1 360px; min-width: 0; display: flex; flex-wrap: wrap; gap: 6px">
+              
+                <button class="chip" aria-pressed="false" style="min-height: 36px; background: #FFFFFF; color: #23221F; border-color: #DEDAD2">7 ngày</button>
+              
+                <button class="chip" aria-pressed="true" style="min-height: 36px; background: #26241F; color: #F7F5F0; border-color: #26241F">14 ngày · mặc định</button>
+              
+                <button class="chip" aria-pressed="false" style="min-height: 36px; background: #FFFFFF; color: #23221F; border-color: #DEDAD2">21 ngày</button>
+              
+                <button class="chip" aria-pressed="false" style="min-height: 36px; background: #FFFFFF; color: #23221F; border-color: #DEDAD2">30 ngày</button>
+              
+            </div>
+          </div>
+        
+          <div style="display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; padding: 12px 0; border-top: 1px solid #ECE9E3">
+            <div style="flex: 1 1 240px; min-width: 0; display: flex; flex-direction: column"><span style="font-weight: 500">Buffer tối thiểu</span><span class="src">recommendation-logic · ĐỀ XUẤT</span></div>
+            <div style="flex: 2 1 360px; min-width: 0; display: flex; flex-wrap: wrap; gap: 6px">
+              
+                <button class="chip" aria-pressed="false" style="min-height: 36px; background: #FFFFFF; color: #23221F; border-color: #DEDAD2">0</button>
+              
+                <button class="chip" aria-pressed="true" style="min-height: 36px; background: #26241F; color: #F7F5F0; border-color: #26241F">30 tr · mặc định</button>
+              
+                <button class="chip" aria-pressed="false" style="min-height: 36px; background: #FFFFFF; color: #23221F; border-color: #DEDAD2">100 tr</button>
+              
+            </div>
+          </div>
+        
+          <div style="display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; padding: 12px 0; border-top: 1px solid #ECE9E3">
+            <div style="flex: 1 1 240px; min-width: 0; display: flex; flex-direction: column"><span style="font-weight: 500">Ngày nộp hồ sơ (A-08)</span><span class="src">Đề không nói · ASSUMPTION</span></div>
+            <div style="flex: 2 1 360px; min-width: 0; display: flex; flex-wrap: wrap; gap: 6px">
+              
+                <button class="chip" aria-pressed="false" style="min-height: 36px; background: #FFFFFF; color: #23221F; border-color: #DEDAD2">03/12 (ngày đánh giá) · mặc định</button>
+              
+                <button class="chip" aria-pressed="false" style="min-height: 36px; background: #FFFFFF; color: #23221F; border-color: #DEDAD2">10/12</button>
+              
+                <button class="chip" aria-pressed="true" style="min-height: 36px; background: #26241F; color: #F7F5F0; border-color: #26241F">15/12</button>
+              
+            </div>
+          </div>
+        
+          <div style="display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; padding: 12px 0; border-top: 1px solid #ECE9E3">
+            <div style="flex: 1 1 240px; min-width: 0; display: flex; flex-direction: column"><span style="font-weight: 500">Ngưỡng &quot;Vay&quot;: phủ tối thiểu</span><span class="src">recommendation-logic · ĐỀ XUẤT</span></div>
+            <div style="flex: 2 1 360px; min-width: 0; display: flex; flex-wrap: wrap; gap: 6px">
+              
+                <button class="chip" aria-pressed="false" style="min-height: 36px; background: #FFFFFF; color: #23221F; border-color: #DEDAD2">60%</button>
+              
+                <button class="chip" aria-pressed="true" style="min-height: 36px; background: #26241F; color: #F7F5F0; border-color: #26241F">70% · mặc định</button>
+              
+                <button class="chip" aria-pressed="false" style="min-height: 36px; background: #FFFFFF; color: #23221F; border-color: #DEDAD2">80%</button>
+              
+            </div>
+          </div>
+        
+          <div style="display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; padding: 12px 0; border-top: 1px solid #ECE9E3">
+            <div style="flex: 1 1 240px; min-width: 0; display: flex; flex-direction: column"><span style="font-weight: 500">Ngưỡng &quot;Vay một phần&quot;</span><span class="src">recommendation-logic · ĐỀ XUẤT</span></div>
+            <div style="flex: 2 1 360px; min-width: 0; display: flex; flex-wrap: wrap; gap: 6px">
+              
+                <button class="chip" aria-pressed="false" style="min-height: 36px; background: #FFFFFF; color: #23221F; border-color: #DEDAD2">35%</button>
+              
+                <button class="chip" aria-pressed="true" style="min-height: 36px; background: #26241F; color: #F7F5F0; border-color: #26241F">45% · mặc định</button>
+              
+                <button class="chip" aria-pressed="false" style="min-height: 36px; background: #FFFFFF; color: #23221F; border-color: #DEDAD2">55%</button>
+              
+            </div>
+          </div>
+        
+          <div style="display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; padding: 12px 0; border-top: 1px solid #ECE9E3">
+            <div style="flex: 1 1 240px; min-width: 0; display: flex; flex-direction: column"><span style="font-weight: 500">Số tiền tối thiểu đáng xét</span><span class="src">recommendation-logic · ĐỀ XUẤT</span></div>
+            <div style="flex: 2 1 360px; min-width: 0; display: flex; flex-wrap: wrap; gap: 6px">
+              
+                <button class="chip" aria-pressed="false" style="min-height: 36px; background: #FFFFFF; color: #23221F; border-color: #DEDAD2">0</button>
+              
+                <button class="chip" aria-pressed="true" style="min-height: 36px; background: #26241F; color: #F7F5F0; border-color: #26241F">50 tr · mặc định</button>
+              
+                <button class="chip" aria-pressed="false" style="min-height: 36px; background: #FFFFFF; color: #23221F; border-color: #DEDAD2">200 tr</button>
+              
+            </div>
+          </div>
+        
+          <div style="display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; padding: 12px 0; border-top: 1px solid #ECE9E3">
+            <div style="flex: 1 1 240px; min-width: 0; display: flex; flex-direction: column"><span style="font-weight: 500">Cổng lỗ cơ cấu: chênh tối thiểu</span><span class="src">recommendation-logic · ĐỀ XUẤT</span></div>
+            <div style="flex: 2 1 360px; min-width: 0; display: flex; flex-wrap: wrap; gap: 6px">
+              
+                <button class="chip" aria-pressed="false" style="min-height: 36px; background: #FFFFFF; color: #23221F; border-color: #DEDAD2">0 điểm %</button>
+              
+                <button class="chip" aria-pressed="true" style="min-height: 36px; background: #26241F; color: #F7F5F0; border-color: #26241F">0,5 điểm % · mặc định</button>
+              
+                <button class="chip" aria-pressed="false" style="min-height: 36px; background: #FFFFFF; color: #23221F; border-color: #DEDAD2">2 điểm %</button>
+              
+            </div>
+          </div>
+        
+          <div style="display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; padding: 12px 0; border-top: 1px solid #ECE9E3">
+            <div style="flex: 1 1 240px; min-width: 0; display: flex; flex-direction: column"><span style="font-weight: 500">Lãi suất dùng tính chi phí</span><span class="src">Phương án (a) / (b) · ĐỀ XUẤT</span></div>
+            <div style="flex: 2 1 360px; min-width: 0; display: flex; flex-wrap: wrap; gap: 6px">
+              
+                <button class="chip" aria-pressed="true" style="min-height: 36px; background: #26241F; color: #F7F5F0; border-color: #26241F">Nội suy theo CIC · mặc định</button>
+              
+                <button class="chip" aria-pressed="false" style="min-height: 36px; background: #FFFFFF; color: #23221F; border-color: #DEDAD2">Trần dải (thận trọng)</button>
+              
+            </div>
+          </div>
+        
+          <div style="display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; padding: 12px 0; border-top: 1px solid #ECE9E3">
+            <div style="flex: 1 1 240px; min-width: 0; display: flex; flex-direction: column"><span style="font-weight: 500">Kỳ hạn</span><span class="src">Team / recommendation-logic · ĐỀ XUẤT</span></div>
+            <div style="flex: 2 1 360px; min-width: 0; display: flex; flex-wrap: wrap; gap: 6px">
+              
+                <button class="chip" aria-pressed="true" style="min-height: 36px; background: #26241F; color: #F7F5F0; border-color: #26241F">Không vượt kỳ hạn · mặc định</button>
+              
+                <button class="chip" aria-pressed="false" style="min-height: 36px; background: #FFFFFF; color: #23221F; border-color: #DEDAD2">Trừ điểm &gt;1,25×, loại &gt;1,5×</button>
+              
+            </div>
+          </div>
+        
+          <div style="display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; padding: 12px 0; border-top: 1px solid #ECE9E3">
+            <div style="flex: 1 1 240px; min-width: 0; display: flex; flex-direction: column"><span style="font-weight: 500">Trần P-VPB-REV khi tín chấp</span><span class="src">recommendation-logic · ĐỀ XUẤT</span></div>
+            <div style="flex: 2 1 360px; min-width: 0; display: flex; flex-wrap: wrap; gap: 6px">
+              
+                <button class="chip" aria-pressed="true" style="min-height: 36px; background: #26241F; color: #F7F5F0; border-color: #26241F">2 tỷ · mặc định</button>
+              
+                <button class="chip" aria-pressed="false" style="min-height: 36px; background: #FFFFFF; color: #23221F; border-color: #DEDAD2">8 tỷ (catalogue)</button>
+              
+            </div>
+          </div>
+        
+          <div style="display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; padding: 12px 0; border-top: 1px solid #ECE9E3">
+            <div style="flex: 1 1 240px; min-width: 0; display: flex; flex-direction: column"><span style="font-weight: 500">Trọng số điểm</span><span class="src">recommendation-logic / Tong_hop · ĐỀ XUẤT</span></div>
+            <div style="flex: 2 1 360px; min-width: 0; display: flex; flex-wrap: wrap; gap: 6px">
+              
+                <button class="chip" aria-pressed="true" style="min-height: 36px; background: #26241F; color: #F7F5F0; border-color: #26241F">Đáp ứng 34 · chi phí 36 · kịp 16 · kỳ hạn 14 · mặc định</button>
+              
+                <button class="chip" aria-pressed="false" style="min-height: 36px; background: #FFFFFF; color: #23221F; border-color: #DEDAD2">30 · 30 · 20 · 20 (chia lại)</button>
+              
+            </div>
+          </div>
+        
+      </div>
+      <div class="card" style="display: flex; flex-direction: column; gap: 12px">
+        <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; justify-content: space-between">
+          <h2 class="h2">Ảnh hưởng lên 7 hồ sơ</h2>
+          <span class="src">1 hồ sơ đổi kết quả · 1 tham số khác mặc định</span>
+        </div>
+        
+
+<div class="ml"><div class="mi"><div class="mr"><span><span class="mono" style="font-weight: 500">SME0009</span> <span class="mono muted">S1</span></span><span class="pill" style="background: transparent; color: #625E57; flex: none">Giữ nguyên</span></div><span style="font-size: 13px"><span class="muted">Nhu cầu:</span> <span class="mono">5,31 tỷ → 5,31 tỷ</span></span><span style="font-size: 13px"><span class="muted">Khuyến nghị:</span> Vay → Vay</span><span style="font-size: 13px"><span class="muted">Đứng đầu:</span> <span class="mono">P-MB-WC → P-MB-WC</span></span></div><div class="mi"><div class="mr"><span><span class="mono" style="font-weight: 500">SME1091</span> <span class="mono muted">S2</span></span><span class="pill" style="background: transparent; color: #625E57; flex: none">Giữ nguyên</span></div><span style="font-size: 13px"><span class="muted">Nhu cầu:</span> <span class="mono">4,04 tỷ → 4,04 tỷ</span></span><span style="font-size: 13px"><span class="muted">Khuyến nghị:</span> Vay → Vay</span><span style="font-size: 13px"><span class="muted">Đứng đầu:</span> <span class="mono">P-VPB-FACT → P-VPB-FACT</span></span></div><div class="mi"><div class="mr"><span><span class="mono" style="font-weight: 500">SME0007</span> <span class="mono muted">S3</span></span><span class="pill" style="background: transparent; color: #625E57; flex: none">Giữ nguyên</span></div><span style="font-size: 13px"><span class="muted">Nhu cầu:</span> <span class="mono">3,35 tỷ → 3,35 tỷ</span></span><span style="font-size: 13px"><span class="muted">Khuyến nghị:</span> Không nên vay → Không nên vay</span><span style="font-size: 13px"><span class="muted">Đứng đầu:</span> <span class="mono">— → —</span></span></div><div class="mi"><div class="mr"><span><span class="mono" style="font-weight: 500">SME1136</span> <span class="mono muted">S4</span></span><span class="pill" style="background: #FBF0D6; color: #8A5A00; flex: none">Đổi</span></div><span style="font-size: 13px"><span class="muted">Nhu cầu:</span> <span class="mono">3,89 tỷ → 3,89 tỷ</span></span><span style="font-size: 13px"><span class="muted">Khuyến nghị:</span> Vay → Vay một phần</span><span style="font-size: 13px"><span class="muted">Đứng đầu:</span> <span class="mono">P-VPB-PO → P-VPB-REV</span></span></div><div class="mi"><div class="mr"><span><span class="mono" style="font-weight: 500">SME1123</span> <span class="mono muted">E1</span></span><span class="pill" style="background: transparent; color: #625E57; flex: none">Giữ nguyên</span></div><span style="font-size: 13px"><span class="muted">Nhu cầu:</span> <span class="mono">4,41 tỷ → 4,41 tỷ</span></span><span style="font-size: 13px"><span class="muted">Khuyến nghị:</span> Không nên vay → Không nên vay</span><span style="font-size: 13px"><span class="muted">Đứng đầu:</span> <span class="mono">— → —</span></span></div><div class="mi"><div class="mr"><span><span class="mono" style="font-weight: 500">SME0119</span> <span class="mono muted">E2</span></span><span class="pill" style="background: transparent; color: #625E57; flex: none">Giữ nguyên</span></div><span style="font-size: 13px"><span class="muted">Nhu cầu:</span> <span class="mono">0 → 0</span></span><span style="font-size: 13px"><span class="muted">Khuyến nghị:</span> Không thiếu tiền, có vùng mỏng → Không thiếu tiền, có vùng mỏng</span><span style="font-size: 13px"><span class="muted">Đứng đầu:</span> <span class="mono">— → —</span></span></div><div class="mi"><div class="mr"><span><span class="mono" style="font-weight: 500">SME1301</span> <span class="mono muted">E3</span></span><span class="pill" style="background: transparent; color: #625E57; flex: none">Giữ nguyên</span></div><span style="font-size: 13px"><span class="muted">Nhu cầu:</span> <span class="mono">1,47 tỷ → 1,47 tỷ</span></span><span style="font-size: 13px"><span class="muted">Khuyến nghị:</span> Không nên vay → Không nên vay</span><span style="font-size: 13px"><span class="muted">Đứng đầu:</span> <span class="mono">— → —</span></span></div></div>
+
+      </div>
+    </div>
+  
+  
+  
+  </div>
+  </main>
+</div>
+
+
+
+
+</div>
+</body></html>

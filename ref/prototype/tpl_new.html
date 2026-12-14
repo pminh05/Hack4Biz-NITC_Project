@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Biziness prototype</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=Inter:wght@400;500;600&amp;family=Newsreader:ital,opsz,wght@0,6..72,300..500;1,6..72,300..500&amp;display=swap">
+<style>
+body{margin:0;background:#F2F0EB}
+*{box-sizing:border-box}
+a{color:#365A88}a:hover{color:#23221F}
+.card{background:#FAF9F6;border:1px solid #DEDAD2;border-radius:16px;box-shadow:0 1px 2px rgba(35,34,31,.05),inset 0 1px 0 rgba(255,255,255,.9);padding:20px;min-width:0}
+.ov{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px;line-height:16px;letter-spacing:.8px;text-transform:uppercase;color:#625E57}
+.h2{font-family:Newsreader,Georgia,serif;font-weight:400;font-size:24px;line-height:30px;margin:0;color:#23221F}
+.h3{font:600 17px/24px Inter,system-ui,sans-serif;margin:0;color:#23221F}
+.mono{font-family:'IBM Plex Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.num{font-variant-numeric:tabular-nums}
+.src{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:12px;line-height:18px;color:#625E57;overflow-wrap:anywhere}
+.muted{color:#625E57}
+.btn{font:500 14px/20px Inter,system-ui,sans-serif;min-height:44px;padding:0 18px;border-radius:12px;border:1px solid #DEDAD2;background:#FFFFFF;color:#23221F;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;box-shadow:inset 0 1px 0 #FFFFFF,0 1px 0 rgba(35,34,31,.08),0 3px 8px rgba(35,34,31,.07);text-align:center}
+.btn:hover{background:#F7F5F0}
+.btn-p{background:#26241F;color:#F7F5F0;border-color:#26241F;box-shadow:0 1px 0 rgba(35,34,31,.08),0 3px 8px rgba(35,34,31,.12)}
+.btn-p:hover{background:#3A3833}
+.btn-d{color:#A63F32}
+.btn-l{min-height:52px;font-size:16px;width:100%;border-radius:14px}
+.btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+.btn:focus-visible,.fig:focus-visible,.nav:focus-visible,.chip:focus-visible,.tab:focus-visible,.lnk:focus-visible,.row:focus-visible,.sw:focus-visible,.dsel:focus-visible{outline:2px solid #6043D4;outline-offset:2px}
+.fig{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:left;text-decoration:underline dotted #837F78;text-decoration-thickness:1px;text-underline-offset:4px}
+.fig:hover{color:#6043D4;text-decoration-color:#6043D4}
+.lnk{font:500 14px/20px Inter,sans-serif;color:#23221F;background:none;border:0;padding:6px 0;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:36px;text-decoration:underline;text-decoration-color:#B5B1A8;text-underline-offset:4px}
+.lnk:hover{text-decoration-color:#23221F}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:999px;font:500 12px/20px Inter,sans-serif;white-space:nowrap}
+.nav{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;padding:8px 12px;border-radius:10px;border:1px solid transparent;font:500 14px/20px Inter,sans-serif;text-align:left;cursor:pointer;background:transparent}
+.chip{font:500 14px/18px Inter,sans-serif;min-height:40px;padding:8px 14px;border-radius:999px;border:1px solid #DEDAD2;cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-align:left}
+.tab{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:52px;padding:6px 2px;border:0;background:transparent;cursor:pointer;font:500 11px/14px Inter,sans-serif;position:relative}
+.wtab{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 4px;border:0;border-bottom:2px solid transparent;background:transparent;cursor:pointer;font:500 14px/20px Inter,sans-serif}
+.row{display:flex;align-items:center;gap:12px;width:100%;padding:14px 0;border:0;border-top:1px solid #ECE9E3;background:transparent;text-align:left;font:inherit;color:inherit}
+.row:first-child{border-top:0}
+.ico{flex:none;width:40px;height:40px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center}
+.sw{appearance:none;-webkit-appearance:none;flex:none;width:48px;height:28px;margin:0;border-radius:999px;background:#CFCAC0;position:relative;cursor:pointer;transition:background .15s}
+.sw::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:999px;background:#FFFFFF;box-shadow:0 1px 3px rgba(35,34,31,.25);transition:transform .15s}
+.sw:checked{background:#2F7A4B}
+.sw:checked::after{transform:translateX(20px)}
+.sw:disabled{cursor:default;opacity:.7}
+.dsel{font:500 13px/18px Inter,sans-serif;color:#F7F5F0;background:#3A3833;border:1px solid #625E57;border-radius:10px;min-height:36px;padding:0 10px;max-width:100%}
+.dsel option{color:#23221F;background:#FFFFFF}
+.tw{overflow-x:auto;border:1px solid #DEDAD2;border-radius:12px;background:#FFFFFF}
+.tbl{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-size:13px;line-height:18px}
+.tbl th{font:500 11px/16px 'IBM Plex Mono',monospace;letter-spacing:.6px;text-transform:uppercase;color:#625E57;text-align:left;padding:10px 12px;border-bottom:1px solid #DEDAD2;background:#F7F5F0;vertical-align:bottom}
+.tbl td{padding:10px 12px;border-bottom:1px solid #ECE9E3;vertical-align:top}
+.tbl tbody tr:last-child td{border-bottom:0}
+.l{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
+.in{font:16px/22px Inter,sans-serif;color:#23221F;background:#FFFFFF;border:1px solid #837F78;border-radius:12px;padding:10px 12px;width:100%}
+.in:focus-visible{outline:2px solid #6043D4;outline-offset:1px}
+.kv{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid #ECE9E3;font-size:14px;line-height:20px}
+.kv>.fig{white-space:nowrap;flex:none}
+.ml{border:1px solid #DEDAD2;border-radius:12px;background:#FFFFFF;padding:0 14px}
+.mi{display:flex;flex-direction:column;gap:4px;padding:12px 0;border-top:1px solid #ECE9E3;font-size:14px;line-height:20px;min-width:0}
+.mi:first-child{border-top:0}
+.mr{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.mg{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;margin-top:6px}
+.mg>div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.noscb{scrollbar-width:none}.noscb::-webkit-scrollbar{display:none}
+.bub{max-width:88%;padding:12px 14px;border-radius:18px;font-size:15px;line-height:22px}
+@media (prefers-reduced-motion: no-preference){.pulse{animation:pulse 1.2s ease-in-out infinite}.spin{animation:spin 1s linear infinite}}
+@keyframes pulse{50%{opacity:.35}}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F2F0EB; color: #23221F; font-family: Inter, system-ui, sans-serif; font-size: 15px; line-height: 22px; display: flex; flex-direction: column">
+
+<sc-if value="{{ui.demoBar}}" hint-placeholder-val="{{true}}">
+<div style="flex: none; background: #26241F; color: #F7F5F0; padding: 10px 20px; display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; position: relative; z-index: 40">
+  <div style="display: flex; align-items: center; gap: 10px">
+    <span style="font-family: Newsreader, Georgia, serif; font-size: 22px; line-height: 26px">Biziness</span>
+    <span class="pill" style="background: #3A3833; color: #F4BF4F">Bản demo</span>
+  </div>
+  <div role="tablist" aria-label="Xem với vai" style="display: flex; gap: 2px; padding: 3px; background: #3A3833; border-radius: 12px; max-width: 100%; overflow-x: auto">
+    <sc-for list="{{demo.roles}}" as="t" hint-placeholder-count="3">
+      <button class="nav" role="tab" aria-selected="{{t.on}}" onClick="{{t.pick}}" style="width: auto; flex: none; min-height: 34px; padding: 4px 12px; font-size: 13px; background: {{t.bg}}; color: {{t.fg}}">{{t.label}}</button>
+    </sc-for>
+  </div>
+  <label style="display: flex; gap: 8px; align-items: center; font-size: 13px; color: #CFCAC0; min-width: 0; max-width: 100%">
+    <span style="flex: none">Hồ sơ mẫu</span>
+    <select class="dsel" value="{{demo.caseId}}" onChange="{{demo.pickCase}}">
+      <sc-for list="{{demo.cases}}" as="o" hint-placeholder-count="7">
+        <option value="{{o.v}}" selected="{{o.sel}}">{{o.label}}</option>
+      </sc-for>
+    </select>
+  </label>
+  <sc-if value="{{demo.frameOn}}" hint-placeholder-val="{{true}}">
+    <div role="tablist" aria-label="Khung xem" style="display: flex; gap: 2px; padding: 3px; background: #3A3833; border-radius: 12px">
+      <sc-for list="{{demo.frames}}" as="f" hint-placeholder-count="2">
+        <button class="nav" role="tab" aria-selected="{{f.on}}" onClick="{{f.pick}}" style="width: auto; min-height: 34px; padding: 4px 12px; font-size: 13px; background: {{f.bg}}; color: {{f.fg}}">{{f.label}}</button>
+      </sc-for>
+    </div>
+  </sc-if>
+  <button class="btn" onClick="{{reset}}" style="margin-left: auto; min-height: 36px; padding: 0 12px; font-size: 13px; background: transparent; color: #F7F5F0; border-color: #625E57; box-shadow: none">@i:reset:16@ Đặt lại</button>
+</div>
+</sc-if>
+
+<sc-if value="{{isKH}}" hint-placeholder-val="{{true}}">
+<div style="flex: 1 1 auto; display: flex; justify-content: {{ui.kh.justify}}; align-items: flex-start; gap: 56px; padding: {{ui.kh.wrapPad}}; min-width: 0">
+
+  <sc-if value="{{ui.framed}}" hint-placeholder-val="{{true}}">
+  <aside aria-label="Hướng dẫn nhập vai" style="flex: 0 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 14px; padding-top: 6px">
+    <div class="ov">Bạn đang nhập vai</div>
+    <div class="card" style="display: flex; gap: 14px; align-items: center; padding: 16px 18px">
+      <span aria-hidden="true" style="flex: none; width: 52px; height: 52px; border-radius: 999px; background: #ECE9FB; color: #6043D4; display: inline-flex; align-items: center; justify-content: center; font-family: Newsreader, Georgia, serif; font-size: 26px">{{guide.initial}}</span>
+      <div style="display: flex; flex-direction: column; min-width: 0">
+        <span style="font-family: Newsreader, Georgia, serif; font-size: 24px; line-height: 30px">{{guide.who}}</span>
+        <span style="font-size: 14px; line-height: 20px">{{guide.role}} · {{guide.biz}}</span>
+        <span class="muted" style="font-size: 13px; line-height: 18px">{{guide.facts}}</span>
+      </div>
+    </div>
+    <div class="card" style="display: flex; flex-direction: column; gap: 6px; padding: 16px 18px">
+      <span class="ov">Tình huống</span>
+      <p style="margin: 0; font-size: 16px; line-height: 24px">{{guide.story}}</p>
+    </div>
+    <div class="card" style="display: flex; flex-direction: column; gap: 10px; padding: 16px 18px">
+      <span class="ov">Thử theo từng bước</span>
+      <ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px">
+        <sc-for list="{{guide.steps}}" as="g" hint-placeholder-count="7">
+          <li style="display: flex; gap: 12px; align-items: flex-start; padding: 6px 0">
+            <span aria-hidden="true" style="flex: none; width: 24px; height: 24px; border-radius: 999px; background: {{g.bg}}; color: {{g.fg}}; display: inline-flex; align-items: center; justify-content: center; font: 600 12px/1 Inter, sans-serif"><sc-if value="{{g.done}}" hint-placeholder-val="{{false}}">@i:check:14@</sc-if><sc-if value="{{g.todo}}" hint-placeholder-val="{{true}}">{{g.n}}</sc-if></span>
+            <span style="display: flex; flex-direction: column; min-width: 0">
+              <span style="font-weight: 500; color: {{g.tfg}}">{{g.label}}</span>
+              <sc-if value="{{g.now}}" hint-placeholder-val="{{false}}"><span style="font-size: 14px; line-height: 20px; color: #46433E">{{g.hint}}</span></sc-if>
+            </span>
+          </li>
+        </sc-for>
+      </ol>
+      <sc-if value="{{guide.needRM}}" hint-placeholder-val="{{false}}">
+        <button class="btn btn-p" onClick="{{guide.toRM}}">Đổi sang vai Chuyên viên VPBank @i:arrow:16@</button>
+      </sc-if>
+      <sc-if value="{{guide.allDone}}" hint-placeholder-val="{{false}}">
+        <div style="padding: 10px 12px; border-radius: 10px; background: #E6F0E7; color: #2B6E44; font-size: 14px">Xong một vòng. Đổi hồ sơ mẫu ở thanh trên để thử tình huống khác.</div>
+      </sc-if>
+    </div>
+    <p class="muted" style="margin: 0; font-size: 13px; line-height: 19px">Mọi con số do code tính từ dữ liệu mẫu. Bấm số có gạch chấm để xem nguồn và cách tính.</p>
+  </aside>
+  </sc-if>
+
+  <div style="position: relative; flex: none; width: {{ui.kh.shellW}}; max-width: 100%; height: {{ui.kh.shellH}}; min-height: {{ui.kh.minH}}; border: {{ui.kh.shellBd}}; border-radius: {{ui.kh.shellR}}; box-shadow: {{ui.kh.shellSh}}; overflow: {{ui.kh.shellOv}}; background: #F2F0EB; display: flex; flex-direction: column">
+
+    <sc-if value="{{ui.statusBar}}" hint-placeholder-val="{{true}}">
+      <div aria-hidden="true" style="flex: none; height: 44px; display: flex; align-items: center; justify-content: space-between; padding: 0 26px 0 34px; font: 600 15px/1 Inter, sans-serif; color: #23221F">
+        <span>9:41</span>
+        <span style="display: inline-flex; gap: 6px; align-items: center">
+          <svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1" fill="#23221F"></rect><rect x="5" y="5.5" width="3" height="6.5" rx="1" fill="#23221F"></rect><rect x="10" y="3" width="3" height="9" rx="1" fill="#23221F"></rect><rect x="15" y="0" width="3" height="12" rx="1" fill="#23221F"></rect></svg>
+          <svg width="16" height="12" viewBox="0 0 16 12"><path d="M8 11.5 5.6 9a3.4 3.4 0 0 1 4.8 0Z M8 2.2a9.6 9.6 0 0 1 7 3l-1.6 1.6a7.4 7.4 0 0 0-10.8 0L1 5.2a9.6 9.6 0 0 1 7-3Z M8 5.6a6 6 0 0 1 4.3 1.8L10.8 9a3.9 3.9 0 0 0-5.6 0L3.7 7.4A6 6 0 0 1 8 5.6Z" fill="#23221F"></path></svg>
+          <svg width="26" height="12" viewBox="0 0 26 12"><rect x="0.5" y="0.5" width="22" height="11" rx="3" fill="none" stroke="#23221F" opacity=".4"></rect><rect x="2" y="2" width="19" height="8" rx="2" fill="#23221F"></rect><rect x="23.5" y="4" width="1.5" height="4" rx=".7" fill="#23221F" opacity=".4"></rect></svg>
+        </span>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ui.webApp}}" hint-placeholder-val="{{false}}">
+      <header style="flex: none; position: sticky; top: 0; z-index: 6; display: flex; align-items: center; gap: 28px; padding: 0 32px; min-height: 64px; border-bottom: 1px solid #DEDAD2; background: rgba(250,249,246,.97)">
+        <span style="font-family: Newsreader, Georgia, serif; font-size: 26px; line-height: 30px">B<span style="position: relative; display: inline-block">ı<span aria-hidden="true" style="position: absolute; left: 50%; top: 5px; width: 6px; height: 6px; margin-left: -3px; border-radius: 999px; background: #F4BF4F"></span></span>ziness</span>
+        <sc-if value="{{app.webNav}}" hint-placeholder-val="{{true}}">
+          <nav aria-label="Điều hướng chính" style="display: flex; gap: 24px; align-self: stretch; align-items: stretch">
+            <button class="wtab" onClick="{{app.tab.home.go}}" aria-current="{{app.tab.home.on}}" style="color: {{app.tab.home.fg}}; font-weight: {{app.tab.home.w}}; border-bottom-color: {{app.tab.home.bar}}">Tổng quan</button>
+            <button class="wtab" onClick="{{app.tab.cash.go}}" aria-current="{{app.tab.cash.on}}" style="color: {{app.tab.cash.fg}}; font-weight: {{app.tab.cash.w}}; border-bottom-color: {{app.tab.cash.bar}}">Dòng tiền</button>
+            <button class="wtab" onClick="{{app.tab.plan.go}}" aria-current="{{app.tab.plan.on}}" style="color: {{app.tab.plan.fg}}; font-weight: {{app.tab.plan.w}}; border-bottom-color: {{app.tab.plan.bar}}">Phương án<sc-if value="{{app.tab.plan.dot}}" hint-placeholder-val="{{false}}"><span aria-label="Có cập nhật" style="width: 8px; height: 8px; border-radius: 999px; background: #F4BF4F"></span></sc-if></button>
+            <button class="wtab" onClick="{{app.tab.ask.go}}" aria-current="{{app.tab.ask.on}}" style="color: {{app.tab.ask.fg}}; font-weight: {{app.tab.ask.w}}; border-bottom-color: {{app.tab.ask.bar}}">Hỏi Bizziz</button>
+          </nav>
+        </sc-if>
+        <div style="margin-left: auto; display: flex; align-items: center; gap: 14px">
+          <sc-if value="{{app.inMain}}" hint-placeholder-val="{{true}}"><span aria-label="Thông báo" role="img" style="color: #46433E; display: inline-flex">@i:bell:22@</span></sc-if>
+          <span aria-hidden="true" style="width: 36px; height: 36px; border-radius: 999px; background: #ECE9FB; color: #6043D4; display: inline-flex; align-items: center; justify-content: center; font-family: Newsreader, Georgia, serif; font-size: 18px">{{app.initial}}</span>
+          <span style="display: flex; flex-direction: column; line-height: 18px"><span style="font-weight: 500; font-size: 14px">{{app.bizName}}</span><span class="muted" style="font-size: 12px">{{app.bizSub}}</span></span>
+        </div>
+      </header>
+    </sc-if>
+
+    <div class="noscb" style="flex: 1 1 auto; min-height: 0; overflow-y: {{ui.kh.scrollY}}; overflow-x: hidden">
+    <div style="max-width: {{ui.kh.max}}; margin: 0 auto; padding: {{ui.kh.pad}}">
+
+@@KH_SCREENS@@
+
+    </div>
+    </div>
+
+    <sc-if value="{{app.showTabBar}}" hint-placeholder-val="{{false}}">
+      <nav aria-label="Điều hướng chính" style="flex: none; position: sticky; bottom: 0; z-index: 6; display: grid; grid-template-columns: repeat(4, 1fr); background: rgba(250,249,246,.97); border-top: 1px solid #DEDAD2; padding: 4px 6px {{ui.kh.tabPadB}}">
+        <button class="tab" onClick="{{app.tab.home.go}}" aria-current="{{app.tab.home.on}}" style="color: {{app.tab.home.fg}}; font-weight: {{app.tab.home.w}}">@i:home:24@<span>Tổng quan</span></button>
+        <button class="tab" onClick="{{app.tab.cash.go}}" aria-current="{{app.tab.cash.on}}" style="color: {{app.tab.cash.fg}}; font-weight: {{app.tab.cash.w}}">@i:chart:24@<span>Dòng tiền</span></button>
+        <button class="tab" onClick="{{app.tab.plan.go}}" aria-current="{{app.tab.plan.on}}" style="color: {{app.tab.plan.fg}}; font-weight: {{app.tab.plan.w}}">@i:stack:24@<span>Phương án</span><sc-if value="{{app.tab.plan.dot}}" hint-placeholder-val="{{false}}"><span aria-label="Có cập nhật" style="position: absolute; top: 6px; left: 54%; width: 9px; height: 9px; border-radius: 999px; background: #F4BF4F; border: 2px solid #FAF9F6"></span></sc-if></button>
+        <button class="tab" onClick="{{app.tab.ask.go}}" aria-current="{{app.tab.ask.on}}" style="color: {{app.tab.ask.fg}}; font-weight: {{app.tab.ask.w}}">@i:chat:24@<span>Hỏi Bizziz</span></button>
+      </nav>
+    </sc-if>
+    <sc-if value="{{ui.framed}}" hint-placeholder-val="{{true}}">
+      <span aria-hidden="true" style="position: absolute; left: 50%; bottom: 8px; width: 134px; height: 5px; margin-left: -67px; border-radius: 999px; background: #23221F; z-index: 8"></span>
+    </sc-if>
+
+    <sc-if value="{{toast.show}}" hint-placeholder-val="{{false}}">
+      <div role="status" style="position: {{ui.kh.pos}}; left: 16px; right: 16px; bottom: 100px; z-index: 30; max-width: 520px; margin: 0 auto; display: flex; gap: 12px; align-items: center; padding: 12px 12px 12px 16px; border-radius: 14px; background: #26241F; color: #F7F5F0; font-size: 14px; line-height: 20px; box-shadow: 0 10px 30px rgba(35,34,31,.25)">
+        <span style="flex: 1">{{toast.text}}</span>
+        <button class="btn" onClick="{{toast.close}}" aria-label="Đóng thông báo" style="min-height: 32px; padding: 0 10px; background: transparent; color: #F7F5F0; border-color: #625E57; box-shadow: none">Đóng</button>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{appTrace}}" hint-placeholder-val="{{false}}">
+      <div style="position: {{ui.kh.pos}}; inset: 0; z-index: 35; background: rgba(35,34,31,.38); display: flex; align-items: flex-end; justify-content: center">
+        <div role="dialog" aria-label="{{app.sheetLabel}}" style="width: 100%; max-width: 560px; background: #FFFFFF; border-radius: 22px 22px 0 0; padding: 10px 20px 30px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 -8px 30px rgba(35,34,31,.18)">
+          <span aria-hidden="true" style="align-self: center; width: 40px; height: 5px; border-radius: 999px; background: #DEDAD2; margin-bottom: 6px"></span>
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+            <span class="h3">{{app.sheetLabel}}</span>
+            <button class="btn" onClick="{{trace.close}}" aria-label="Đóng" style="min-height: 36px; width: 36px; padding: 0; border-radius: 999px; box-shadow: none">@i:x:16@</button>
+          </div>
+          <span class="muted" style="font-size: 14px">{{trace.label}}</span>
+          <span style="font-family: Newsreader, Georgia, serif; font-size: 30px; line-height: 36px" class="num">{{trace.text}}</span>
+          <div style="display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border-radius: 12px; background: #F2F0EB">
+            <span class="ov">Cách tính</span>
+            <span style="font-size: 14px; line-height: 20px">{{trace.calc}}</span>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 4px">
+            <span class="ov">Lấy từ</span>
+            <span class="src">{{trace.src}}</span>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+  </div>
+</div>
+</sc-if>
+
+<sc-if value="{{isConsole}}" hint-placeholder-val="{{false}}">
+<div style="flex: 1 1 auto; display: flex; flex-wrap: wrap; align-items: stretch; min-width: 0">
+  <sc-if value="{{ui.desktop}}" hint-placeholder-val="{{true}}">
+  <aside aria-label="Điều hướng console" style="flex: 0 0 256px; background: #E8E5DE; border-right: 1px solid #DEDAD2; padding: 22px 14px; display: flex; flex-direction: column; gap: 18px">
+    <div style="display: flex; align-items: center; gap: 8px; padding: 0 8px">
+      <span style="font-family: Newsreader, Georgia, serif; font-size: 26px; line-height: 30px">Biziness</span>
+      <span class="pill" style="background: #26241F; color: #F7F5F0">Console</span>
+    </div>
+    <div style="display: flex; gap: 10px; align-items: center; padding: 10px; border-radius: 12px; background: #F2F0EB; border: 1px solid #DEDAD2">
+      <span aria-hidden="true" style="flex: none; width: 34px; height: 34px; border-radius: 999px; background: #26241F; color: #F7F5F0; display: inline-flex; align-items: center; justify-content: center; font: 600 13px/1 Inter, sans-serif">@i:user:18@</span>
+      <sc-if value="{{isRM}}" hint-placeholder-val="{{true}}"><span style="display: flex; flex-direction: column; line-height: 18px"><span style="font-weight: 600; font-size: 14px">RM Tuấn</span><span class="muted" style="font-size: 12px">Chuyên viên KHDN · RM-07</span></span></sc-if>
+      <sc-if value="{{isOps}}" hint-placeholder-val="{{false}}"><span style="display: flex; flex-direction: column; line-height: 18px"><span style="font-weight: 600; font-size: 14px">Vận hành</span><span class="muted" style="font-size: 12px">Tham số, kiểm thử, nhật ký</span></span></sc-if>
+    </div>
+    <sc-if value="{{isRM}}" hint-placeholder-val="{{true}}">
+      <nav style="display: flex; flex-direction: column; gap: 4px">
+        <button class="nav" onClick="{{rnav.r1.go}}" aria-current="{{rnav.r1.on}}" style="background: {{rnav.r1.bg}}; border-color: {{rnav.r1.bd}}; color: {{rnav.r1.fg}}">@i:tray:18@<span style="flex: 1">Hàng đợi duyệt</span><span class="pill mono" style="background: #FBF0D6; color: #8A5A00">{{rnav.pending}}</span></button>
+        <button class="nav" onClick="{{rnav.r2.go}}" aria-current="{{rnav.r2.on}}" style="background: {{rnav.r2.bg}}; border-color: {{rnav.r2.bd}}; color: {{rnav.r2.fg}}">@i:file:18@<span style="flex: 1">Hồ sơ đang mở</span><span class="mono muted" style="font-size: 12px">{{cur.id}}</span></button>
+      </nav>
+    </sc-if>
+    <sc-if value="{{isOps}}" hint-placeholder-val="{{false}}">
+      <nav style="display: flex; flex-direction: column; gap: 4px">
+        <button class="nav" onClick="{{onav.params.go}}" aria-current="{{onav.params.on}}" style="background: {{onav.params.bg}}; border-color: {{onav.params.bd}}; color: {{onav.params.fg}}">@i:gear:18@ Tham số</button>
+        <button class="nav" onClick="{{onav.tests.go}}" aria-current="{{onav.tests.on}}" style="background: {{onav.tests.bg}}; border-color: {{onav.tests.bd}}; color: {{onav.tests.fg}}">@i:shield:18@ Kiểm thử và bảo vệ</button>
+        <button class="nav" onClick="{{onav.log.go}}" aria-current="{{onav.log.on}}" style="background: {{onav.log.bg}}; border-color: {{onav.log.bd}}; color: {{onav.log.fg}}">@i:list:18@ Nhật ký</button>
+      </nav>
+    </sc-if>
+    <div style="margin-top: auto; display: flex; flex-direction: column; gap: 8px; padding: 14px 12px; border-radius: 12px; background: #F2F0EB; border: 1px solid #DEDAD2">
+      <div class="ov">5 lớp bảo vệ đang bật</div>
+      <div style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; line-height: 18px">
+        <div style="display: flex; gap: 8px"><span class="mono" style="color: #2B6E44; flex: none">P1</span><span>Chuyên viên duyệt trước khi khách thấy lời tư vấn</span></div>
+        <div style="display: flex; gap: 8px"><span class="mono" style="color: #2B6E44; flex: none">P2</span><span>Không hứa vay, không nút giải ngân hay ký</span></div>
+        <div style="display: flex; gap: 8px"><span class="mono" style="color: #2B6E44; flex: none">P3</span><span>Ghi nhận đồng ý trước khi đọc dữ liệu</span></div>
+        <div style="display: flex; gap: 8px"><span class="mono" style="color: #2B6E44; flex: none">P4</span><span>Che tên khách, nhà cung cấp, mã số thuế</span></div>
+        <div style="display: flex; gap: 8px"><span class="mono" style="color: #2B6E44; flex: none">P5</span><span>Mọi con số truy được về dòng dữ liệu</span></div>
+      </div>
+    </div>
+  </aside>
+  </sc-if>
+
+  <main style="flex: 999 1 560px; min-width: 0; padding: {{ui.cs.pad}}">
+  <div style="max-width: 1240px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px">
+    <sc-if value="{{ui.mobile}}" hint-placeholder-val="{{false}}">
+      <div style="display: flex; align-items: center; gap: 8px; margin: -4px 0 -6px">
+        <span style="font-family: Newsreader, Georgia, serif; font-size: 22px; line-height: 26px">Biziness</span>
+        <span class="pill" style="background: #26241F; color: #F7F5F0">Console</span>
+        <sc-if value="{{isRM}}" hint-placeholder-val="{{true}}"><span class="muted" style="margin-left: auto; font-size: 13px">RM Tuấn · RM-07</span></sc-if>
+        <sc-if value="{{isOps}}" hint-placeholder-val="{{false}}"><span class="muted" style="margin-left: auto; font-size: 13px">Vận hành</span></sc-if>
+      </div>
+      <nav aria-label="Màn hình" style="display: flex; gap: 6px; overflow-x: auto; margin: 0 -16px; padding: 0 16px 2px">
+        <sc-if value="{{isRM}}" hint-placeholder-val="{{true}}">
+          <button class="chip" onClick="{{rnav.r1.go}}" style="flex: none; background: {{rnav.r1.bg}}; border-color: {{rnav.r1.bd}}">Hàng đợi · {{rnav.pending}}</button>
+          <button class="chip" onClick="{{rnav.r2.go}}" style="flex: none; background: {{rnav.r2.bg}}; border-color: {{rnav.r2.bd}}">Hồ sơ {{cur.id}}</button>
+        </sc-if>
+        <sc-if value="{{isOps}}" hint-placeholder-val="{{false}}">
+          <button class="chip" onClick="{{onav.params.go}}" style="flex: none; background: {{onav.params.bg}}; border-color: {{onav.params.bd}}">Tham số</button>
+          <button class="chip" onClick="{{onav.tests.go}}" style="flex: none; background: {{onav.tests.bg}}; border-color: {{onav.tests.bd}}">Kiểm thử</button>
+          <button class="chip" onClick="{{onav.log.go}}" style="flex: none; background: {{onav.log.bg}}; border-color: {{onav.log.bd}}">Nhật ký</button>
+        </sc-if>
+      </nav>
+    </sc-if>
+
+    <sc-if value="{{toast.show}}" hint-placeholder-val="{{false}}">
+      <div role="status" style="display: flex; gap: 12px; align-items: center; padding: 10px 12px 10px 16px; border-radius: 12px; background: #26241F; color: #F7F5F0; font-size: 14px">
+        <span style="flex: 1">{{toast.text}}</span>
+        <button class="btn" onClick="{{toast.close}}" aria-label="Đóng thông báo" style="min-height: 32px; padding: 0 10px; background: transparent; color: #F7F5F0; border-color: #625E57; box-shadow: none">Đóng</button>
+      </div>
+    </sc-if>
+
+    <header style="display: flex; flex-direction: column; gap: 6px">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px"><span class="ov">{{head.crumb}}</span><span class="ov" style="color: #837F78">{{head.code}}</span></div>
+      <div style="display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center">
+        <h1 style="margin: 0; font-family: Newsreader, Georgia, serif; font-weight: 400; font-size: {{ui.cs.h1}}; line-height: {{ui.cs.h1lh}}">{{head.title}}</h1>
+        <sc-if value="{{scr.r2}}" hint-placeholder-val="{{false}}">
+          <span class="pill" style="background: {{cur.sBg}}; color: {{cur.sFg}}">{{cur.status}}</span>
+          <span class="pill" style="background: #ECE9E3; color: #46433E">{{cur.scope}}</span>
+        </sc-if>
+      </div>
+      <p class="muted" style="margin: 0; font-size: 15px">{{head.sub}}</p>
+    </header>
+
+    <sc-if value="{{scr.r1}}" hint-placeholder-val="{{true}}">
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr)); gap: 12px">
+        <sc-for list="{{rmStats}}" as="x" hint-placeholder-count="4">
+          <div class="card" style="padding: 14px 16px; display: flex; flex-direction: column; gap: 2px"><span class="ov">{{x.k}}</span><span class="num" style="font-family: Newsreader, Georgia, serif; font-size: 32px; line-height: 38px; color: {{x.fg}}">{{x.n}}</span></div>
+        </sc-for>
+      </div>
+    </sc-if>
+@@R1@@
+
+    <sc-if value="{{scr.r2}}" hint-placeholder-val="{{false}}">
+      <sc-if value="{{scr.r2wait}}" hint-placeholder-val="{{false}}">
+        <div class="card">Hồ sơ này chưa có bản phân tích. Khách cần đồng ý dữ liệu và kiểm số liệu trước.</div>
+      </sc-if>
+      <sc-if value="{{scr.r2ready}}" hint-placeholder-val="{{true}}">
+      <div style="display: grid; grid-template-columns: {{ui.cs.r2cols}}; gap: 20px; align-items: start">
+        <div style="display: flex; flex-direction: column; gap: 20px; min-width: 0">
+          <sc-if value="{{ui.mobile}}" hint-placeholder-val="{{false}}">
+            <div role="tablist" aria-label="Phần phân tích" style="display: flex; gap: 4px; padding: 4px; background: #ECE9E3; border-radius: 12px; box-shadow: inset 0 1px 2px rgba(35,34,31,.08)">
+              <sc-for list="{{r2Tabs}}" as="t" hint-placeholder-count="3">
+                <button class="nav" role="tab" aria-selected="{{t.on}}" onClick="{{t.pick}}" style="justify-content: center; padding: 8px 4px; font-size: 13px; background: {{t.bg}}; color: {{t.fg}}; box-shadow: {{t.sh}}">{{t.label}}</button>
+              </sc-for>
+            </div>
+          </sc-if>
+@@HEALTH@@
+@@RECO@@
+@@DOCS@@
+@@PLAN@@
+        </div>
+
+        <div style="order: {{ui.cs.decOrder}}; position: {{ui.cs.sticky}}; top: 20px; display: flex; flex-direction: column; gap: 14px; min-width: 0">
+          <div class="card" style="display: flex; flex-direction: column; gap: 14px; border-color: #837F78">
+            <div style="display: flex; gap: 10px; align-items: center; justify-content: space-between"><span class="ov">Quyết định của chuyên viên</span><span class="pill" style="background: {{r2.sBg}}; color: {{r2.sFg}}">{{r2.status}}</span></div>
+            <p style="margin: 0; font-size: 14px; line-height: 20px; color: #46433E">Duyệt lời tư vấn là duyệt nội dung gửi khách, không phải quyết định cấp tín dụng. Khách chỉ thấy phương án và giấy tờ sau bước này.</p>
+            <sc-if value="{{r2.canAct}}" hint-placeholder-val="{{true}}">
+              <div style="display: flex; flex-direction: column; gap: 8px">
+                <button class="btn btn-p" onClick="{{r2.approve}}" style="min-height: 48px">@i:check:18@ Duyệt lời tư vấn</button>
+                <button class="btn btn-d" onClick="{{r2.toggleReturn}}">Trả lại cho Bizziz</button>
+              </div>
+            </sc-if>
+            <sc-if value="{{r2.showReturn}}" hint-placeholder-val="{{false}}">
+              <div style="display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: 12px; background: #F6E6E1">
+                <label for="return-reason" style="font-weight: 600; color: #A63F32">Lý do trả lại (ít nhất 5 ký tự)</label>
+                <textarea id="return-reason" class="in" rows="3" value="{{r2.returnDraft}}" onChange="{{r2.setReturn}}"></textarea>
+                <button class="btn btn-d" onClick="{{r2.doReturn}}" disabled="{{r2.cannotReturn}}">Xác nhận trả lại</button>
+              </div>
+            </sc-if>
+            <sc-if value="{{r2.approved}}" hint-placeholder-val="{{false}}">
+              <div style="padding: 12px 14px; border-radius: 12px; background: #E6F0E7; color: #2B6E44; font-size: 14px; line-height: 20px">Đã duyệt. Khách đang thấy phương án và giấy tờ.</div>
+            </sc-if>
+            <sc-if value="{{r2.returned}}" hint-placeholder-val="{{false}}">
+              <div style="display: flex; flex-direction: column; gap: 10px; padding: 12px 14px; border-radius: 12px; background: #F6E6E1; color: #A63F32; font-size: 14px; line-height: 20px">
+                <span>Đã trả lại: {{r2.reason}}</span>
+                <button class="btn" onClick="{{r2.rerun}}">Cho Bizziz chạy lại</button>
+              </div>
+            </sc-if>
+            <sc-if value="{{r2.hasFlag}}" hint-placeholder-val="{{false}}">
+              <div style="font-size: 14px; background: #FBF0D6; color: #8A5A00; border-radius: 12px; padding: 10px 14px">Khách báo số liệu cần kiểm: {{r2.flag}}</div>
+            </sc-if>
+            <div style="display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid #ECE9E3">
+              <label for="rm-note" style="font-weight: 600; font-size: 14px">Lời nhắn gửi kèm cho khách</label>
+              <textarea id="rm-note" class="in" rows="2" value="{{r2.noteDraft}}" onChange="{{r2.setNote}}"></textarea>
+              <button class="btn" onClick="{{r2.saveNote}}" disabled="{{r2.cannotSave}}">Lưu lời nhắn</button>
+            </div>
+            <sc-if value="{{r2.hasEdits}}" hint-placeholder-val="{{false}}">
+              <div class="ml"><sc-for list="{{r2.edits}}" as="e" hint-placeholder-count="1"><div class="mi"><span class="mono muted" style="font-size: 12px">{{e.t}} · {{e.who}}</span><span><strong style="font-weight: 500">{{e.field}}:</strong> <span class="muted">{{e.from}}</span> → {{e.to}}</span></div></sc-for></div>
+            </sc-if>
+          </div>
+          <div class="card" style="display: flex; flex-direction: column; gap: 10px">
+            <span class="ov">Khách sẽ thấy</span>
+            <span><span class="pill" style="background: {{preview.tBg}}; color: {{preview.tFg}}">{{preview.type}}</span></span>
+            <span style="font-family: Newsreader, Georgia, serif; font-size: 20px; line-height: 26px">{{preview.headline}}</span>
+            <button class="lnk" onClick="{{preview.open}}" style="align-self: flex-start">Mở app của khách @i:arrow:14@</button>
+          </div>
+        </div>
+      </div>
+      </sc-if>
+    </sc-if>
+@@PARAMS@@
+@@TESTS@@
+@@LOG@@
+  </div>
+  </main>
+</div>
+</sc-if>
+
+<sc-if value="{{consoleTrace}}" hint-placeholder-val="{{false}}">
+  <div role="dialog" aria-label="Truy vết con số" style="position: fixed; right: 20px; bottom: 20px; width: min(400px, calc(100vw - 40px)); z-index: 50; background: #FFFFFF; border: 1px solid #837F78; border-radius: 16px; box-shadow: 0 12px 32px rgba(35,34,31,.18); padding: 18px; display: flex; flex-direction: column; gap: 10px">
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+      <span class="ov">Truy vết · ASM §6.4-P5</span>
+      <button class="btn" onClick="{{trace.close}}" aria-label="Đóng truy vết" style="min-height: 32px; padding: 0 10px; box-shadow: none">Đóng</button>
+    </div>
+    <div style="font-weight: 600">{{trace.label}}</div>
+    <div class="mono" style="font-size: 20px; line-height: 28px">{{trace.text}}</div>
+    <div class="ov">Nguồn</div>
+    <div class="src" style="color: #23221F">{{trace.src}}</div>
+    <div class="ov">Cách tính</div>
+    <div style="font-size: 14px; line-height: 20px">{{trace.calc}}</div>
+  </div>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"startRole":{"editor":"enum","options":["kh","rm","ops"],"default":"kh","section":"Mở đầu"},"startScreen":{"editor":"enum","options":["welcome","connect","check","analyzing","home","cash","plan","docs","ask","r1","r2","params","tests","log"],"default":"welcome","section":"Mở đầu"},"startCase":{"editor":"enum","options":["SME0009","SME1091","SME0007","SME1136","SME1123","SME0119","SME1301"],"default":"SME0009","section":"Mở đầu"},"startStatus":{"editor":"enum","options":["","none","consented","running","pending","approved","returned"],"default":"","section":"Mở đầu"},"layout":{"editor":"enum","options":["auto","desktop","mobile"],"default":"auto","section":"Mở đầu"},"demoBar":{"editor":"enum","options":["on","off"],"default":"on","section":"Mở đầu"},"startParams":{"editor":null,"default":""},"startSubmit":{"editor":null,"default":""},"startAsk":{"editor":null,"default":""},"$preview":{"width":1440,"height":1000}}'>
+/*__LOGIC__*/
+</script>
+</body>
+</html>

@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Luồng 10 bước</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=Inter:wght@400;500;600&amp;family=Newsreader:ital,opsz,wght@0,6..72,300..500;1,6..72,300..500&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#365A88}a:hover{color:#23221F}
+.ov{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px;line-height:16px;letter-spacing:.8px;text-transform:uppercase;color:#625E57}
+.t{border-collapse:separate;border-spacing:0;overflow:clip;background:#FFFFFF;border:1px solid #DEDAD2;border-radius:10px;font-size:13px;line-height:18px}
+.t th,.t td{padding:9px 10px;border-bottom:1px solid #ECE9E3;vertical-align:top;text-align:left}
+.t thead th{font:500 11px/16px 'IBM Plex Mono',monospace;letter-spacing:.6px;text-transform:uppercase;color:#625E57;background:#F7F5F0;border-bottom:1px solid #DEDAD2}
+.t tbody tr:last-child th,.t tbody tr:last-child td{border-bottom:0}
+</style>
+</helmet>
+<div style="width: 1440px; height: 1040px; box-sizing: border-box; padding: 56px 64px; background: #F2F0EB; font-family: Inter, system-ui, sans-serif; color: #23221F; display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h1 style="margin: 0; font-family: Newsreader, Georgia, serif; font-weight: 400; font-size: 34px; line-height: 40px">Một hồ sơ đi qua 10 bước; con người chốt ở bước 1, 2 và 10</h1>
+<p style="margin: 0; font-size: 16px; line-height: 24px; color: #625E57">Bước 3 đến 9 là code tất định, chạy lại ra cùng kết quả. LLM chỉ viết lời giải thích ở bước 9 từ số code đã tính.</p>
+</div>
+<div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px">
+<div style="background: #FFFFFF; border: 1px solid #DEDAD2; border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; min-width: 0; box-shadow: 0 1px 2px rgba(35,34,31,.05)">
+  <div style="display: flex; align-items: baseline; gap: 10px"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #625E57">01</span><span style="font-weight: 600; font-size: 15px; line-height: 20px">Ghi đồng ý</span></div>
+  <div style="display: flex; flex-wrap: wrap; gap: 6px"><span style="display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; line-height: 18px; font-weight: 500; background: #ECE9E3; color: #46433E">Khách</span></div>
+  <div style="font-size: 13px; line-height: 18px; color: #46433E">CIC, tài khoản, hóa đơn; ghi giờ vào nhật ký</div>
+  <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; line-height: 16px; color: #625E57; margin-top: auto">ASM §6.4-P3</div>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #DEDAD2; border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; min-width: 0; box-shadow: 0 1px 2px rgba(35,34,31,.05)">
+  <div style="display: flex; align-items: baseline; gap: 10px"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #625E57">02</span><span style="font-weight: 600; font-size: 15px; line-height: 20px">Xác nhận số và phân tích</span></div>
+  <div style="display: flex; flex-wrap: wrap; gap: 6px"><span style="display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; line-height: 18px; font-weight: 500; background: #ECE9E3; color: #46433E">Kế toán</span><span style="display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; line-height: 18px; font-weight: 500; background: #26241F; color: #F7F5F0">Code</span></div>
+  <div style="font-size: 13px; line-height: 18px; color: #46433E">phải thu, phải trả, nguyên nhân có bằng chứng</div>
+  <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; line-height: 16px; color: #625E57; margin-top: auto">ASM §6.2-Analyze</div>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #DEDAD2; border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; min-width: 0; box-shadow: 0 1px 2px rgba(35,34,31,.05)">
+  <div style="display: flex; align-items: baseline; gap: 10px"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #625E57">03</span><span style="font-weight: 600; font-size: 15px; line-height: 20px">Dự báo 26 tuần</span></div>
+  <div style="display: flex; flex-wrap: wrap; gap: 6px"><span style="display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; line-height: 18px; font-weight: 500; background: #26241F; color: #F7F5F0">Code</span></div>
+  <div style="font-size: 13px; line-height: 18px; color: #46433E">B(k), thâm hụt, buffer tách riêng, nhu cầu vốn</div>
+  <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; line-height: 16px; color: #625E57; margin-top: auto">ASM §6.2-Forecast</div>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #DEDAD2; border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; min-width: 0; box-shadow: 0 1px 2px rgba(35,34,31,.05)">
+  <div style="display: flex; align-items: baseline; gap: 10px"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #625E57">04</span><span style="font-weight: 600; font-size: 15px; line-height: 20px">Lọc Phụ lục A</span></div>
+  <div style="display: flex; flex-wrap: wrap; gap: 6px"><span style="display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; line-height: 18px; font-weight: 500; background: #26241F; color: #F7F5F0">Code</span></div>
+  <div style="font-size: 13px; line-height: 18px; color: #46433E">10 điều kiện, ghi đủ mọi lý do loại</div>
+  <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; line-height: 16px; color: #625E57; margin-top: auto">ASM §AppA</div>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #DEDAD2; border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; min-width: 0; box-shadow: 0 1px 2px rgba(35,34,31,.05)">
+  <div style="display: flex; align-items: baseline; gap: 10px"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #625E57">05</span><span style="font-weight: 600; font-size: 15px; line-height: 20px">Kiểm khả thi</span></div>
+  <div style="display: flex; flex-wrap: wrap; gap: 6px"><span style="display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; line-height: 18px; font-weight: 500; background: #26241F; color: #F7F5F0">Code</span></div>
+  <div style="font-size: 13px; line-height: 18px; color: #46433E">kịp ngày chi, kỳ hạn, nguồn trả nợ, số tối thiểu</div>
+  <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; line-height: 16px; color: #625E57; margin-top: auto">ASM §6.2-Evaluate</div>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #DEDAD2; border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; min-width: 0; box-shadow: 0 1px 2px rgba(35,34,31,.05)">
+  <div style="display: flex; align-items: baseline; gap: 10px"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #625E57">06</span><span style="font-weight: 600; font-size: 15px; line-height: 20px">Xếp hạng</span></div>
+  <div style="display: flex; flex-wrap: wrap; gap: 6px"><span style="display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; line-height: 18px; font-weight: 500; background: #26241F; color: #F7F5F0">Code</span></div>
+  <div style="font-size: 13px; line-height: 18px; color: #46433E">kịp ngày chi trước, rồi điểm, chi phí, tốc độ</div>
+  <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; line-height: 16px; color: #625E57; margin-top: auto">ASM §6.2-Evaluate</div>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #DEDAD2; border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; min-width: 0; box-shadow: 0 1px 2px rgba(35,34,31,.05)">
+  <div style="display: flex; align-items: baseline; gap: 10px"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #625E57">07</span><span style="font-weight: 600; font-size: 15px; line-height: 20px">Cổng có nên vay</span></div>
+  <div style="display: flex; flex-wrap: wrap; gap: 6px"><span style="display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; line-height: 18px; font-weight: 500; background: #26241F; color: #F7F5F0">Code</span></div>
+  <div style="font-size: 13px; line-height: 18px; color: #46433E">lỗ cơ cấu, không có nguồn trả, vay làm đơn lỗ</div>
+  <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; line-height: 16px; color: #625E57; margin-top: auto">ASM §2-Q4</div>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #DEDAD2; border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; min-width: 0; box-shadow: 0 1px 2px rgba(35,34,31,.05)">
+  <div style="display: flex; align-items: baseline; gap: 10px"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #625E57">08</span><span style="font-weight: 600; font-size: 15px; line-height: 20px">Phạm vi và VPBank</span></div>
+  <div style="display: flex; flex-wrap: wrap; gap: 6px"><span style="display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; line-height: 18px; font-weight: 500; background: #26241F; color: #F7F5F0">Code</span></div>
+  <div style="font-size: 13px; line-height: 18px; color: #46433E">chỉ VPBank, hoặc thị trường kèm khối VPBank</div>
+  <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; line-height: 16px; color: #625E57; margin-top: auto">ASM §6.3</div>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #DEDAD2; border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; min-width: 0; box-shadow: 0 1px 2px rgba(35,34,31,.05)">
+  <div style="display: flex; align-items: baseline; gap: 10px"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #625E57">09</span><span style="font-weight: 600; font-size: 15px; line-height: 20px">Soạn khuyến nghị</span></div>
+  <div style="display: flex; flex-wrap: wrap; gap: 6px"><span style="display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; line-height: 18px; font-weight: 500; background: #26241F; color: #F7F5F0">Code</span><span style="display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; line-height: 18px; font-weight: 500; background: #ECE9FB; color: #4A3BA0">LLM</span></div>
+  <div style="font-size: 13px; line-height: 18px; color: #46433E">5 loại, giấy tờ; LLM chỉ diễn giải số đã tính</div>
+  <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; line-height: 16px; color: #625E57; margin-top: auto">ASM §6.2-Recommend</div>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #DEDAD2; border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; min-width: 0; box-shadow: 0 1px 2px rgba(35,34,31,.05)">
+  <div style="display: flex; align-items: baseline; gap: 10px"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #625E57">10</span><span style="font-weight: 600; font-size: 15px; line-height: 20px">RM duyệt</span></div>
+  <div style="display: flex; flex-wrap: wrap; gap: 6px"><span style="display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; line-height: 18px; font-weight: 500; background: #FBF0D6; color: #8A5A00">RM</span></div>
+  <div style="font-size: 13px; line-height: 18px; color: #46433E">Duyệt lời tư vấn, hoặc Trả lại kèm lý do</div>
+  <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; line-height: 16px; color: #625E57; margin-top: auto">ASM §6.4-P1</div>
+</div>
+</div>
+<div style="display: flex; gap: 40px; align-items: flex-start">
+<div style="display: flex; flex-direction: column; gap: 12px; flex: none">
+<div class="ov">Trạng thái hồ sơ tư vấn</div>
+<div style="position: relative; width: 760px; height: 300px; flex: none"><svg role="img" aria-label="Từ Nháp tới Chờ RM duyệt, khi Bizziz soạn xong" width="99" height="8" viewBox="0 0 99 8" preserveAspectRatio="none" style="position: absolute; left: 180px; top: 68px; width: 99px; height: 8px; overflow: visible; fill: none; stroke: #837F78; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-1" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#837F78" stroke="none" style="stroke: none; fill: #837F78; fill: context-stroke"></path></marker></defs><path d="M 0 4 L 95 4" marker-end="url(#dc-arrow-head-filled-1)"></path></svg>
+<svg role="img" aria-label="Từ Chờ RM duyệt tới Đã duyệt lời tư vấn, khi RM duyệt" width="99" height="8" viewBox="0 0 99 8" preserveAspectRatio="none" style="position: absolute; left: 460px; top: 68px; width: 99px; height: 8px; overflow: visible; fill: none; stroke: #837F78; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-2" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#837F78" stroke="none" style="stroke: none; fill: #837F78; fill: context-stroke"></path></marker></defs><path d="M 0 4 L 95 4" marker-end="url(#dc-arrow-head-filled-2)"></path></svg>
+<svg role="img" aria-label="Từ Chờ RM duyệt tới Trả lại, khi RM trả lại kèm lý do" width="8" height="95" viewBox="0 0 8 95" preserveAspectRatio="none" style="position: absolute; left: 366px; top: 104px; width: 8px; height: 95px; overflow: visible; fill: none; stroke: #837F78; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-3" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#837F78" stroke="none" style="stroke: none; fill: #837F78; fill: context-stroke"></path></marker></defs><path d="M 4 0 L 4 91" marker-end="url(#dc-arrow-head-filled-3)"></path></svg>
+<svg aria-hidden="true" width="190" height="8" viewBox="0 0 190 8" preserveAspectRatio="none" style="position: absolute; left: 90px; top: 228px; width: 190px; height: 8px; overflow: visible; fill: none; stroke: #837F78; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><path d="M 0 4 L 190 4"></path></svg>
+<svg role="img" aria-label="Từ Trả lại về Nháp, khi Bizziz chạy lại" width="8" height="127" viewBox="0 0 8 127" preserveAspectRatio="none" style="position: absolute; left: 86px; top: 105px; width: 8px; height: 127px; overflow: visible; fill: none; stroke: #837F78; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-4" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#837F78" stroke="none" style="stroke: none; fill: #837F78; fill: context-stroke"></path></marker></defs><path d="M 4 127 L 4 4" marker-end="url(#dc-arrow-head-filled-4)"></path></svg>
+<div style="position: absolute; left: 0px; top: 40px; width: 180px; height: 64px; box-sizing: border-box; padding: 8px; display: flex; align-items: center; justify-content: center; text-align: center; background: #E5EBF3; border: 1px solid #9FB3CF; border-radius: 12px; font-weight: 600; font-size: 15px; color: #365A88">Nháp</div>
+<div style="position: absolute; left: 280px; top: 40px; width: 180px; height: 64px; box-sizing: border-box; padding: 8px; display: flex; align-items: center; justify-content: center; text-align: center; background: #FBF0D6; border: 1px solid #E9D9AE; border-radius: 12px; font-weight: 600; font-size: 15px; color: #8A5A00">Chờ RM duyệt</div>
+<div style="position: absolute; left: 560px; top: 40px; width: 180px; height: 64px; box-sizing: border-box; padding: 8px; display: flex; align-items: center; justify-content: center; text-align: center; background: #E6F0E7; border: 1px solid #A9CBB3; border-radius: 12px; font-weight: 600; font-size: 15px; color: #2B6E44">Đã duyệt lời tư vấn</div>
+<div style="position: absolute; left: 280px; top: 200px; width: 180px; height: 64px; box-sizing: border-box; padding: 8px; display: flex; align-items: center; justify-content: center; text-align: center; background: #F6E6E1; border: 1px solid #E3C2BA; border-radius: 12px; font-weight: 600; font-size: 15px; color: #A63F32">Trả lại</div>
+<div style="position: absolute; left: 190px; top: 44px; width: 80px; text-align: center; font-size: 13px; line-height: 16px; color: #625E57">soạn xong</div>
+<div style="position: absolute; left: 474px; top: 44px; width: 72px; text-align: center; font-size: 13px; line-height: 16px; color: #625E57">RM duyệt</div>
+<div style="position: absolute; left: 382px; top: 136px; width: 160px; font-size: 13px; line-height: 16px; color: #625E57">RM trả lại, bắt buộc ghi lý do</div>
+<div style="position: absolute; left: 125px; top: 244px; width: 120px; text-align: center; font-size: 13px; line-height: 16px; color: #625E57">Bizziz chạy lại</div>
+<div style="position: absolute; left: 560px; top: 196px; width: 200px; font-size: 13px; line-height: 18px; color: #46433E">Khách chỉ thấy khuyến nghị, so sánh và giấy tờ ở trạng thái này. Duyệt lời tư vấn không phải duyệt cấp tín dụng.</div></div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 12px; flex: 1; min-width: 0">
+<div class="ov">5 loại khuyến nghị dẫn tới màn nào</div>
+<table class="t" style="width: 100%">
+<thead><tr><th scope="col" style="width: 24%">Loại</th><th scope="col" style="width: 34%">Khi nào</th><th scope="col" style="width: 20%">Khách thấy</th><th scope="col" style="width: 22%">Hồ sơ demo</th></tr></thead>
+<tbody><tr><th scope="row" style="font-weight: 600; text-align: left">Vay</th><td>Phương án khả thi phủ từ 70% nhu cầu</td><td>M5, M6</td><td style="font-family: 'IBM Plex Mono', monospace; font-size: 12px">S1, S2, S4</td></tr><tr><th scope="row" style="font-weight: 600; text-align: left">Vay một phần</th><td>Phủ 45–70%; phần còn lại xử lý không vay</td><td>M5, M6, M7</td><td style="font-family: 'IBM Plex Mono', monospace; font-size: 12px">S4 khi nộp 15/12</td></tr><tr><th scope="row" style="font-weight: 600; text-align: left">Chưa đủ điều kiện vay</th><td>Không phương án nào phủ đủ hoặc kịp</td><td>M5, M6 kèm điều kiện để đủ</td><td style="font-family: 'IBM Plex Mono', monospace; font-size: 12px">S4 khi nộp 15/12, ngưỡng 55%</td></tr><tr><th scope="row" style="font-weight: 600; text-align: left">Không nên vay</th><td>Cổng chặn: lỗ cơ cấu, không nguồn trả, đơn lỗ</td><td>M5, M7</td><td style="font-family: 'IBM Plex Mono', monospace; font-size: 12px">S3, E1, E3</td></tr><tr><th scope="row" style="font-weight: 600; text-align: left">Không thiếu tiền</th><td>Không tuần nào âm; có thể có vùng mỏng</td><td>M5, M7</td><td style="font-family: 'IBM Plex Mono', monospace; font-size: 12px">E2</td></tr></tbody>
+</table>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1040}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

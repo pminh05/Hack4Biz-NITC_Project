@@ -1,0 +1,273 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><base href="https://claude.ai/">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=Inter:wght@400;500;600&amp;family=Newsreader:ital,opsz,wght@0,6..72,300..500;1,6..72,300..500&amp;display=swap">
+<style>
+body{margin:0;background:#F2F0EB}
+*{box-sizing:border-box}
+a{color:#365A88}a:hover{color:#23221F}
+.card{background:#FAF9F6;border:1px solid #DEDAD2;border-radius:16px;box-shadow:0 1px 2px rgba(35,34,31,.05),inset 0 1px 0 rgba(255,255,255,.9);padding:20px;min-width:0}
+.ov{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px;line-height:16px;letter-spacing:.8px;text-transform:uppercase;color:#625E57}
+.h2{font-family:Newsreader,Georgia,serif;font-weight:400;font-size:24px;line-height:30px;margin:0;color:#23221F}
+.h3{font:600 17px/24px Inter,system-ui,sans-serif;margin:0;color:#23221F}
+.mono{font-family:'IBM Plex Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.num{font-variant-numeric:tabular-nums}
+.src{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:12px;line-height:18px;color:#625E57;overflow-wrap:anywhere}
+.muted{color:#625E57}
+.btn{font:500 14px/20px Inter,system-ui,sans-serif;min-height:44px;padding:0 18px;border-radius:12px;border:1px solid #DEDAD2;background:#FFFFFF;color:#23221F;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;box-shadow:inset 0 1px 0 #FFFFFF,0 1px 0 rgba(35,34,31,.08),0 3px 8px rgba(35,34,31,.07);text-align:center}
+.btn:hover{background:#F7F5F0}
+.btn-p{background:#26241F;color:#F7F5F0;border-color:#26241F;box-shadow:0 1px 0 rgba(35,34,31,.08),0 3px 8px rgba(35,34,31,.12)}
+.btn-p:hover{background:#3A3833}
+.btn-d{color:#A63F32}
+.btn-l{min-height:52px;font-size:16px;width:100%;border-radius:14px}
+.btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+.btn:focus-visible,.fig:focus-visible,.nav:focus-visible,.chip:focus-visible,.tab:focus-visible,.lnk:focus-visible,.row:focus-visible,.sw:focus-visible,.dsel:focus-visible{outline:2px solid #6043D4;outline-offset:2px}
+.fig{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:left;text-decoration:underline dotted #837F78;text-decoration-thickness:1px;text-underline-offset:4px}
+.fig:hover{color:#6043D4;text-decoration-color:#6043D4}
+.lnk{font:500 14px/20px Inter,sans-serif;color:#23221F;background:none;border:0;padding:6px 0;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:36px;text-decoration:underline;text-decoration-color:#B5B1A8;text-underline-offset:4px}
+.lnk:hover{text-decoration-color:#23221F}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:999px;font:500 12px/20px Inter,sans-serif;white-space:nowrap}
+.nav{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;padding:8px 12px;border-radius:10px;border:1px solid transparent;font:500 14px/20px Inter,sans-serif;text-align:left;cursor:pointer;background:transparent}
+.chip{font:500 14px/18px Inter,sans-serif;min-height:40px;padding:8px 14px;border-radius:999px;border:1px solid #DEDAD2;cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-align:left}
+.tab{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:52px;padding:6px 2px;border:0;background:transparent;cursor:pointer;font:500 11px/14px Inter,sans-serif;position:relative}
+.wtab{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 4px;border:0;border-bottom:2px solid transparent;background:transparent;cursor:pointer;font:500 14px/20px Inter,sans-serif}
+.row{display:flex;align-items:center;gap:12px;width:100%;padding:14px 0;border:0;border-top:1px solid #ECE9E3;background:transparent;text-align:left;font:inherit;color:inherit}
+.row:first-child{border-top:0}
+.ico{flex:none;width:40px;height:40px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center}
+.sw{appearance:none;-webkit-appearance:none;flex:none;width:48px;height:28px;margin:0;border-radius:999px;background:#CFCAC0;position:relative;cursor:pointer;transition:background .15s}
+.sw::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:999px;background:#FFFFFF;box-shadow:0 1px 3px rgba(35,34,31,.25);transition:transform .15s}
+.sw:checked{background:#2F7A4B}
+.sw:checked::after{transform:translateX(20px)}
+.sw:disabled{cursor:default;opacity:.7}
+.dsel{font:500 13px/18px Inter,sans-serif;color:#F7F5F0;background:#3A3833;border:1px solid #625E57;border-radius:10px;min-height:36px;padding:0 10px;max-width:100%}
+.dsel option{color:#23221F;background:#FFFFFF}
+.tw{overflow-x:auto;border:1px solid #DEDAD2;border-radius:12px;background:#FFFFFF}
+.tbl{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-size:13px;line-height:18px}
+.tbl th{font:500 11px/16px 'IBM Plex Mono',monospace;letter-spacing:.6px;text-transform:uppercase;color:#625E57;text-align:left;padding:10px 12px;border-bottom:1px solid #DEDAD2;background:#F7F5F0;vertical-align:bottom}
+.tbl td{padding:10px 12px;border-bottom:1px solid #ECE9E3;vertical-align:top}
+.tbl tbody tr:last-child td{border-bottom:0}
+.l{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
+.in{font:16px/22px Inter,sans-serif;color:#23221F;background:#FFFFFF;border:1px solid #837F78;border-radius:12px;padding:10px 12px;width:100%}
+.in:focus-visible{outline:2px solid #6043D4;outline-offset:1px}
+.kv{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid #ECE9E3;font-size:14px;line-height:20px}
+.kv>.fig{white-space:nowrap;flex:none}
+.ml{border:1px solid #DEDAD2;border-radius:12px;background:#FFFFFF;padding:0 14px}
+.mi{display:flex;flex-direction:column;gap:4px;padding:12px 0;border-top:1px solid #ECE9E3;font-size:14px;line-height:20px;min-width:0}
+.mi:first-child{border-top:0}
+.mr{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.mg{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;margin-top:6px}
+.mg>div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.noscb{scrollbar-width:none}.noscb::-webkit-scrollbar{display:none}
+.bub{max-width:88%;padding:12px 14px;border-radius:18px;font-size:15px;line-height:22px}
+@media (prefers-reduced-motion: no-preference){.pulse{animation:pulse 1.2s ease-in-out infinite}.spin{animation:spin 1s linear infinite}}
+@keyframes pulse{50%{opacity:.35}}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head><body>
+<div style="min-height: 100vh; background: #F2F0EB; color: #23221F; font-family: Inter, system-ui, sans-serif; font-size: 15px; line-height: 22px; display: flex; flex-direction: column">
+
+
+
+
+<div style="flex: 1 1 auto; display: flex; justify-content: stretch; align-items: flex-start; gap: 56px; padding: 0; min-width: 0">
+
+  
+
+  <div style="position: relative; flex: none; width: 100%; max-width: 100%; height: auto; min-height: 100vh; border: 0; border-radius: 0; box-shadow: none; overflow: visible; background: #F2F0EB; display: flex; flex-direction: column">
+
+    
+
+    
+      <header style="flex: none; position: sticky; top: 0; z-index: 6; display: flex; align-items: center; gap: 28px; padding: 0 32px; min-height: 64px; border-bottom: 1px solid #DEDAD2; background: rgba(250,249,246,.97)">
+        <span style="font-family: Newsreader, Georgia, serif; font-size: 26px; line-height: 30px">B<span style="position: relative; display: inline-block">ı<span aria-hidden="true" style="position: absolute; left: 50%; top: 5px; width: 6px; height: 6px; margin-left: -3px; border-radius: 999px; background: #F4BF4F"></span></span>ziness</span>
+        
+          <nav aria-label="Điều hướng chính" style="display: flex; gap: 24px; align-self: stretch; align-items: stretch">
+            <button class="wtab" aria-current="false" style="color: #6C6861; font-weight: 500; border-bottom-color: transparent">Tổng quan</button>
+            <button class="wtab" aria-current="true" style="color: #23221F; font-weight: 600; border-bottom-color: #26241F">Dòng tiền</button>
+            <button class="wtab" aria-current="false" style="color: #6C6861; font-weight: 500; border-bottom-color: transparent">Phương án</button>
+            <button class="wtab" aria-current="false" style="color: #6C6861; font-weight: 500; border-bottom-color: transparent">Hỏi Bizziz</button>
+          </nav>
+        
+        <div style="margin-left: auto; display: flex; align-items: center; gap: 14px">
+          <span aria-label="Thông báo" role="img" style="color: #46433E; display: inline-flex"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"></path><path d="M10 20.5a2 2 0 0 0 4 0"></path></svg></span>
+          <span aria-hidden="true" style="width: 36px; height: 36px; border-radius: 999px; background: #ECE9FB; color: #6043D4; display: inline-flex; align-items: center; justify-content: center; font-family: Newsreader, Georgia, serif; font-size: 18px">M</span>
+          <span style="display: flex; flex-direction: column; line-height: 18px"><span style="font-weight: 500; font-size: 14px">Phân phối hàng tiêu dùng</span><span class="muted" style="font-size: 12px">TNHH · Đồng Nai</span></span>
+        </div>
+      </header>
+    
+
+    <div class="noscb" style="flex: 1 1 auto; min-height: 0; overflow-y: visible; overflow-x: hidden">
+    <div style="max-width: 1120px; margin: 0 auto; padding: 32px 32px 72px">
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+      <div style="display: flex; flex-direction: column; gap: 16px">
+        <div style="display: flex; flex-direction: column; gap: 2px; padding-top: 4px">
+          <h1 style="margin: 0; font-family: Newsreader, Georgia, serif; font-weight: 400; font-size: 40px; line-height: 46px">Dòng tiền</h1>
+          <span class="muted" style="font-size: 14px">26 tuần tới · Từ 03/12/2026 đến 02/06/2027</span>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px">
+          
+            <div class="card" style="padding: 14px; display: flex; flex-direction: column; gap: 2px">
+              <span class="muted" style="font-size: 13px">Tiền hiện có</span>
+              <button class="fig num" style="font-size: 22px; line-height: 30px; font-weight: 600; color: #23221F; align-self: flex-start">679 tr</button>
+              <span class="muted" style="font-size: 12px; line-height: 16px">Ngày 03/12</span>
+            </div>
+          
+            <div class="card" style="padding: 14px; display: flex; flex-direction: column; gap: 2px">
+              <span class="muted" style="font-size: 13px">Thấp nhất</span>
+              <button class="fig num" style="font-size: 22px; line-height: 30px; font-weight: 600; color: #A63F32; align-self: flex-start">−4,96 tỷ</button>
+              <span class="muted" style="font-size: 12px; line-height: 16px">Tuần 24/12–30/12</span>
+            </div>
+          
+            <div class="card" style="padding: 14px; display: flex; flex-direction: column; gap: 2px">
+              <span class="muted" style="font-size: 13px">Mức nên giữ</span>
+              <button class="fig num" style="font-size: 22px; line-height: 30px; font-weight: 600; color: #365A88; align-self: flex-start">346 tr</button>
+              <span class="muted" style="font-size: 12px; line-height: 16px">Đủ chi 14 ngày vận hành</span>
+            </div>
+          
+            <div class="card" style="padding: 14px; display: flex; flex-direction: column; gap: 2px">
+              <span class="muted" style="font-size: 13px">Cần chuẩn bị</span>
+              <button class="fig num" style="font-size: 22px; line-height: 30px; font-weight: 600; color: #23221F; align-self: flex-start">5,31 tỷ</button>
+              <span class="muted" style="font-size: 12px; line-height: 16px">Đã gồm mức nên giữ</span>
+            </div>
+          
+        </div>
+        <div class="card" style="display: flex; flex-direction: column; gap: 10px; padding: 16px">
+          <div style="display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; line-height: 16px; color: #46433E">
+            <span style="display: inline-flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 16px; height: 2px; background: #26241F"></span>Số dư cuối tuần</span>
+            <span style="display: inline-flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 16px; border-top: 2px dashed #365A88"></span>Mức nên giữ</span>
+            <span style="display: inline-flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 12px; height: 12px; border-radius: 3px; background: #F2C4BA"></span>Thiếu tiền</span>
+          </div>
+          <svg viewBox="0 0 1000 300" role="img" aria-label="Số dư cuối tuần 26 tuần tới: thấp nhất −4,96 tỷ vào tuần 24/12–30/12; mức nên giữ 346 tr" style="width: 100%; height: auto; display: block">
+            <path d="M8 103.6 L8 84.1 L45.8 77.4 L83.7 79.6 L121.5 76.2 L127.7 103.6 L159.4 103.6 L197.2 103.6 L235.1 103.6 L272.9 103.6 L310.8 103.6 L348.6 103.6 L386.5 103.6 L424.3 103.6 L462.2 103.6 L500 103.6 L537.8 103.6 L575.7 103.6 L613.5 103.6 L651.4 103.6 L689.2 103.6 L727.1 103.6 L764.9 103.6 L791.6 103.6 L802.8 54.3 L840.6 48.6 L878.5 45.8 L916.3 47 L954.2 42.4 L992 46.9 L992 103.6 Z" fill="#ECE9E3"></path>
+            <path d="M8 103.6 L8 103.6 L45.8 103.6 L83.7 103.6 L121.5 103.6 L127.7 103.6 L159.4 245.6 L197.2 238.9 L235.1 235.2 L272.9 236 L310.8 231 L348.6 231.3 L386.5 221 L424.3 224.1 L462.2 221.6 L500 226.3 L537.8 220 L575.7 222.5 L613.5 220.1 L651.4 225 L689.2 221.3 L727.1 220.6 L764.9 221.9 L791.6 103.6 L802.8 103.6 L840.6 103.6 L878.5 103.6 L916.3 103.6 L954.2 103.6 L992 103.6 L992 103.6 Z" fill="#F2C4BA"></path>
+            <line x1="8" y1="93.7" x2="992" y2="93.7" stroke="#365A88" stroke-width="1.5" stroke-dasharray="5 4"></line>
+            <line x1="8" y1="103.6" x2="992" y2="103.6" stroke="#837F78" stroke-width="1"></line>
+            <text x="990" y="117.6" text-anchor="end" font-family="Inter, sans-serif" font-size="11" fill="#625E57">0</text>
+            <line x1="159.4" y1="12" x2="159.4" y2="270" stroke="#8A5A00" stroke-width="1" stroke-dasharray="2 3" opacity="1"></line>
+            <text x="164.4" y="12" font-family="Inter, sans-serif" font-size="11" fill="#8A5A00" opacity="1">Chi lớn 25/12</text>
+            <path d="M8 84.1 L45.8 77.4 L83.7 79.6 L121.5 76.2 L159.4 245.6 L197.2 238.9 L235.1 235.2 L272.9 236 L310.8 231 L348.6 231.3 L386.5 221 L424.3 224.1 L462.2 221.6 L500 226.3 L537.8 220 L575.7 222.5 L613.5 220.1 L651.4 225 L689.2 221.3 L727.1 220.6 L764.9 221.9 L802.8 54.3 L840.6 48.6 L878.5 45.8 L916.3 47 L954.2 42.4 L992 46.9" fill="none" stroke="#26241F" stroke-width="2.25" stroke-linejoin="round"></path>
+            <circle cx="159.4" cy="245.6" r="5" fill="#FFFFFF" stroke="#A63F32" stroke-width="2.25"></circle>
+            <text x="168.4" y="263.6" text-anchor="start" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#A63F32">Thấp nhất −4,96 tỷ</text>
+            
+              <text x="45.8" y="290" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#625E57">03/12</text>
+            
+              <text x="197.2" y="290" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#625E57">31/12</text>
+            
+              <text x="348.6" y="290" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#625E57">28/01</text>
+            
+              <text x="500" y="290" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#625E57">25/02</text>
+            
+              <text x="651.4" y="290" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#625E57">25/03</text>
+            
+              <text x="802.8" y="290" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#625E57">22/04</text>
+            
+              <text x="954.2" y="290" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#625E57">20/05</text>
+            
+          </svg>
+        </div>
+        
+          <div style="display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-radius: 16px; background: #F6E6E1; color: #A63F32">
+            <img src="/_blob/b52f8dba1566b11b172ebade616e9ee7" alt="Bizziz" width="32" height="32" style="border-radius: 10px; flex: none">
+            <span style="font-size: 15px; line-height: 22px; color: #23221F">Tuần 24/12–30/12 số dư xuống −4,96 tỷ, chủ yếu vì nhập hàng trước mùa bán. Khoản chi lớn rơi vào 25/12/2026.</span>
+          </div>
+        
+        <div style="display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 16px; align-items: start">
+          <div class="card" style="display: flex; flex-direction: column; gap: 4px">
+            <span class="h3">Vì sao thiếu tiền</span>
+            
+            
+              <div class="row" style="flex-direction: column; align-items: flex-start; gap: 2px">
+                <span style="font-weight: 500">Nhập hàng trước mùa bán</span>
+                <span class="muted" style="font-size: 14px; line-height: 20px">Tồn kho làm tài sản bảo đảm 15,16 tỷ; ngành Phân phối hàng tiêu dùng</span>
+              </div>
+            
+              <div class="row" style="flex-direction: column; align-items: flex-start; gap: 2px">
+                <span style="font-weight: 500">Trả nhà cung cấp dồn vào kỳ thiếu</span>
+                <span class="muted" style="font-size: 14px; line-height: 20px">3 hóa đơn phải trả đến hạn trước 21/04/2027, tổng 8,65 tỷ</span>
+              </div>
+            
+              <div class="row" style="flex-direction: column; align-items: flex-start; gap: 2px">
+                <span style="font-weight: 500">Hạn mức hiện có gần hết</span>
+                <span class="muted" style="font-size: 14px; line-height: 20px">Đã dùng 96,4%, còn 209 tr</span>
+              </div>
+            
+          </div>
+          <div class="card" style="display: flex; flex-direction: column; gap: 4px">
+            <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 10px"><span class="h3">17 tuần dưới mức nên giữ</span></div>
+            
+              <button class="row" style="cursor: pointer; justify-content: space-between">
+                <span style="display: flex; flex-direction: column; min-width: 0"><span style="font-weight: 500">Tuần 24/12–30/12 <span class="pill" style="background: #F6E6E1; color: #A63F32; padding: 0 8px; font-size: 11px">Thấp nhất</span></span><span class="muted num" style="font-size: 12px">Thu 1,2 tỷ · Chi 7,11 tỷ</span></span>
+                <span class="num" style="flex: none; font-weight: 600; color: #A63F32">−4,96 tỷ</span>
+              </button>
+            
+              <button class="row" style="cursor: pointer; justify-content: space-between">
+                <span style="display: flex; flex-direction: column; min-width: 0"><span style="font-weight: 500">Tuần 31/12–06/01</span><span class="muted num" style="font-size: 12px">Thu 1,2 tỷ · Chi 961 tr</span></span>
+                <span class="num" style="flex: none; font-weight: 600; color: #A63F32">−4,73 tỷ</span>
+              </button>
+            
+              <button class="row" style="cursor: pointer; justify-content: space-between">
+                <span style="display: flex; flex-direction: column; min-width: 0"><span style="font-weight: 500">Tuần 07/01–13/01</span><span class="muted num" style="font-size: 12px">Thu 1,2 tỷ · Chi 1,06 tỷ</span></span>
+                <span class="num" style="flex: none; font-weight: 600; color: #A63F32">−4,59 tỷ</span>
+              </button>
+            
+              <button class="row" style="cursor: pointer; justify-content: space-between">
+                <span style="display: flex; flex-direction: column; min-width: 0"><span style="font-weight: 500">Tuần 14/01–20/01</span><span class="muted num" style="font-size: 12px">Thu 1,2 tỷ · Chi 1,22 tỷ</span></span>
+                <span class="num" style="flex: none; font-weight: 600; color: #A63F32">−4,62 tỷ</span>
+              </button>
+            
+              <button class="row" style="cursor: pointer; justify-content: space-between">
+                <span style="display: flex; flex-direction: column; min-width: 0"><span style="font-weight: 500">Tuần 21/01–27/01</span><span class="muted num" style="font-size: 12px">Thu 1,2 tỷ · Chi 1,02 tỷ</span></span>
+                <span class="num" style="flex: none; font-weight: 600; color: #A63F32">−4,45 tỷ</span>
+              </button>
+            
+              <button class="row" style="cursor: pointer; justify-content: space-between">
+                <span style="display: flex; flex-direction: column; min-width: 0"><span style="font-weight: 500">Tuần 28/01–03/02</span><span class="muted num" style="font-size: 12px">Thu 1,2 tỷ · Chi 1,21 tỷ</span></span>
+                <span class="num" style="flex: none; font-weight: 600; color: #A63F32">−4,46 tỷ</span>
+              </button>
+            
+            <span class="muted" style="font-size: 13px; padding-top: 8px">Đang hiện 6 tuần đầu.</span>
+            <button class="lnk" style="align-self: flex-start; margin-top: 4px">Xem đủ 26 tuần</button>
+          </div>
+        </div>
+        <div class="card" style="display: flex; gap: 12px; align-items: flex-start; padding: 16px">
+          <span style="color: #365A88; display: inline-flex"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5.5"></path><path d="M12 7.8v.01"></path></svg></span>
+          <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600">Mức nên giữ là gì?</span><span class="muted" style="font-size: 14px; line-height: 20px">Số tiền tối thiểu nên luôn có trong tài khoản, đủ chi 14 ngày vận hành (346 tr). Bizziz tính riêng phần này, không cộng vào khoản thiếu thật.</span></span>
+        </div>
+        <p class="muted" style="margin: 0; font-size: 12px; line-height: 18px">Đây là tư vấn, chưa phải quyết định cấp tín dụng. Bấm số có gạch chấm để xem cách tính.</p>
+      </div>
+      
+
+      
+
+      
+
+      
+
+    </div>
+    </div>
+
+    
+    
+
+    
+
+    
+  </div>
+</div>
+
+
+
+
+
+
+</div>
+</body></html>

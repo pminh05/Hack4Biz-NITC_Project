@@ -1,0 +1,169 @@
+[
+ {
+  "id": "KH-Welcome",
+  "title": "Chào mừng",
+  "p": {
+   "startRole": "kh",
+   "startCase": "SME0009",
+   "startScreen": "welcome"
+  }
+ },
+ {
+  "id": "KH-Connect",
+  "title": "Kết nối dữ liệu",
+  "p": {
+   "startRole": "kh",
+   "startCase": "SME0009",
+   "startScreen": "connect"
+  }
+ },
+ {
+  "id": "KH-Check",
+  "title": "Kiểm số liệu",
+  "p": {
+   "startRole": "kh",
+   "startCase": "SME0009",
+   "startScreen": "check",
+   "startStatus": "consented"
+  }
+ },
+ {
+  "id": "KH-Analyzing",
+  "title": "Bizziz đang phân tích",
+  "p": {
+   "startRole": "kh",
+   "startCase": "SME0009",
+   "startScreen": "analyzing",
+   "startStatus": "running"
+  }
+ },
+ {
+  "id": "KH-Home",
+  "title": "Tổng quan",
+  "p": {
+   "startRole": "kh",
+   "startCase": "SME0009",
+   "startScreen": "home",
+   "startStatus": "pending"
+  }
+ },
+ {
+  "id": "KH-Cash",
+  "title": "Dòng tiền 26 tuần",
+  "p": {
+   "startRole": "kh",
+   "startCase": "SME0009",
+   "startScreen": "cash",
+   "startStatus": "pending"
+  }
+ },
+ {
+  "id": "KH-Wait",
+  "title": "Phương án · chờ chuyên viên",
+  "p": {
+   "startRole": "kh",
+   "startCase": "SME0009",
+   "startScreen": "plan",
+   "startStatus": "pending"
+  }
+ },
+ {
+  "id": "KH-Offer",
+  "title": "Phương án · nên vay",
+  "p": {
+   "startRole": "kh",
+   "startCase": "SME0009",
+   "startScreen": "plan",
+   "startStatus": "approved"
+  }
+ },
+ {
+  "id": "KH-Docs",
+  "title": "Giấy tờ cần chuẩn bị",
+  "p": {
+   "startRole": "kh",
+   "startCase": "SME0009",
+   "startScreen": "docs",
+   "startStatus": "approved"
+  }
+ },
+ {
+  "id": "KH-NoLoan",
+  "title": "Phương án · chưa nên vay",
+  "p": {
+   "startRole": "kh",
+   "startCase": "SME0007",
+   "startScreen": "plan",
+   "startStatus": "approved"
+  }
+ },
+ {
+  "id": "KH-NoLoanPlan",
+  "title": "Xoay tiền không cần vay",
+  "p": {
+   "startRole": "kh",
+   "startCase": "SME0007",
+   "startScreen": "docs",
+   "startStatus": "approved"
+  }
+ },
+ {
+  "id": "KH-Ask",
+  "title": "Hỏi Bizziz",
+  "p": {
+   "startRole": "kh",
+   "startCase": "SME0009",
+   "startScreen": "ask",
+   "startStatus": "approved",
+   "startAsk": "q1,q4"
+  }
+ },
+ {
+  "id": "RM-Queue",
+  "title": "Hàng đợi duyệt",
+  "p": {
+   "startRole": "rm",
+   "startCase": "SME0009",
+   "startScreen": "r1",
+   "startStatus": "pending"
+  }
+ },
+ {
+  "id": "RM-Review",
+  "title": "Duyệt lời tư vấn",
+  "p": {
+   "startRole": "rm",
+   "startCase": "SME0009",
+   "startScreen": "r2",
+   "startStatus": "pending"
+  }
+ },
+ {
+  "id": "OPS-Params",
+  "title": "Tham số",
+  "p": {
+   "startRole": "ops",
+   "startCase": "SME0009",
+   "startScreen": "params",
+   "startSubmit": "2026-12-15"
+  }
+ },
+ {
+  "id": "OPS-Tests",
+  "title": "Kiểm thử và bảo vệ",
+  "p": {
+   "startRole": "ops",
+   "startCase": "SME0009",
+   "startScreen": "tests"
+  }
+ },
+ {
+  "id": "OPS-Log",
+  "title": "Nhật ký",
+  "p": {
+   "startRole": "ops",
+   "startCase": "SME0009",
+   "startScreen": "log"
+  }
+ }
+]

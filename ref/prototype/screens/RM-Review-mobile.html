@@ -1,0 +1,358 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><base href="https://claude.ai/">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=Inter:wght@400;500;600&amp;family=Newsreader:ital,opsz,wght@0,6..72,300..500;1,6..72,300..500&amp;display=swap">
+<style>
+body{margin:0;background:#F2F0EB}
+*{box-sizing:border-box}
+a{color:#365A88}a:hover{color:#23221F}
+.card{background:#FAF9F6;border:1px solid #DEDAD2;border-radius:16px;box-shadow:0 1px 2px rgba(35,34,31,.05),inset 0 1px 0 rgba(255,255,255,.9);padding:20px;min-width:0}
+.ov{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px;line-height:16px;letter-spacing:.8px;text-transform:uppercase;color:#625E57}
+.h2{font-family:Newsreader,Georgia,serif;font-weight:400;font-size:24px;line-height:30px;margin:0;color:#23221F}
+.h3{font:600 17px/24px Inter,system-ui,sans-serif;margin:0;color:#23221F}
+.mono{font-family:'IBM Plex Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.num{font-variant-numeric:tabular-nums}
+.src{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:12px;line-height:18px;color:#625E57;overflow-wrap:anywhere}
+.muted{color:#625E57}
+.btn{font:500 14px/20px Inter,system-ui,sans-serif;min-height:44px;padding:0 18px;border-radius:12px;border:1px solid #DEDAD2;background:#FFFFFF;color:#23221F;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;box-shadow:inset 0 1px 0 #FFFFFF,0 1px 0 rgba(35,34,31,.08),0 3px 8px rgba(35,34,31,.07);text-align:center}
+.btn:hover{background:#F7F5F0}
+.btn-p{background:#26241F;color:#F7F5F0;border-color:#26241F;box-shadow:0 1px 0 rgba(35,34,31,.08),0 3px 8px rgba(35,34,31,.12)}
+.btn-p:hover{background:#3A3833}
+.btn-d{color:#A63F32}
+.btn-l{min-height:52px;font-size:16px;width:100%;border-radius:14px}
+.btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+.btn:focus-visible,.fig:focus-visible,.nav:focus-visible,.chip:focus-visible,.tab:focus-visible,.lnk:focus-visible,.row:focus-visible,.sw:focus-visible,.dsel:focus-visible{outline:2px solid #6043D4;outline-offset:2px}
+.fig{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:left;text-decoration:underline dotted #837F78;text-decoration-thickness:1px;text-underline-offset:4px}
+.fig:hover{color:#6043D4;text-decoration-color:#6043D4}
+.lnk{font:500 14px/20px Inter,sans-serif;color:#23221F;background:none;border:0;padding:6px 0;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:36px;text-decoration:underline;text-decoration-color:#B5B1A8;text-underline-offset:4px}
+.lnk:hover{text-decoration-color:#23221F}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:999px;font:500 12px/20px Inter,sans-serif;white-space:nowrap}
+.nav{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;padding:8px 12px;border-radius:10px;border:1px solid transparent;font:500 14px/20px Inter,sans-serif;text-align:left;cursor:pointer;background:transparent}
+.chip{font:500 14px/18px Inter,sans-serif;min-height:40px;padding:8px 14px;border-radius:999px;border:1px solid #DEDAD2;cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-align:left}
+.tab{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:52px;padding:6px 2px;border:0;background:transparent;cursor:pointer;font:500 11px/14px Inter,sans-serif;position:relative}
+.wtab{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 4px;border:0;border-bottom:2px solid transparent;background:transparent;cursor:pointer;font:500 14px/20px Inter,sans-serif}
+.row{display:flex;align-items:center;gap:12px;width:100%;padding:14px 0;border:0;border-top:1px solid #ECE9E3;background:transparent;text-align:left;font:inherit;color:inherit}
+.row:first-child{border-top:0}
+.ico{flex:none;width:40px;height:40px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center}
+.sw{appearance:none;-webkit-appearance:none;flex:none;width:48px;height:28px;margin:0;border-radius:999px;background:#CFCAC0;position:relative;cursor:pointer;transition:background .15s}
+.sw::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:999px;background:#FFFFFF;box-shadow:0 1px 3px rgba(35,34,31,.25);transition:transform .15s}
+.sw:checked{background:#2F7A4B}
+.sw:checked::after{transform:translateX(20px)}
+.sw:disabled{cursor:default;opacity:.7}
+.dsel{font:500 13px/18px Inter,sans-serif;color:#F7F5F0;background:#3A3833;border:1px solid #625E57;border-radius:10px;min-height:36px;padding:0 10px;max-width:100%}
+.dsel option{color:#23221F;background:#FFFFFF}
+.tw{overflow-x:auto;border:1px solid #DEDAD2;border-radius:12px;background:#FFFFFF}
+.tbl{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-size:13px;line-height:18px}
+.tbl th{font:500 11px/16px 'IBM Plex Mono',monospace;letter-spacing:.6px;text-transform:uppercase;color:#625E57;text-align:left;padding:10px 12px;border-bottom:1px solid #DEDAD2;background:#F7F5F0;vertical-align:bottom}
+.tbl td{padding:10px 12px;border-bottom:1px solid #ECE9E3;vertical-align:top}
+.tbl tbody tr:last-child td{border-bottom:0}
+.l{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
+.in{font:16px/22px Inter,sans-serif;color:#23221F;background:#FFFFFF;border:1px solid #837F78;border-radius:12px;padding:10px 12px;width:100%}
+.in:focus-visible{outline:2px solid #6043D4;outline-offset:1px}
+.kv{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid #ECE9E3;font-size:14px;line-height:20px}
+.kv>.fig{white-space:nowrap;flex:none}
+.ml{border:1px solid #DEDAD2;border-radius:12px;background:#FFFFFF;padding:0 14px}
+.mi{display:flex;flex-direction:column;gap:4px;padding:12px 0;border-top:1px solid #ECE9E3;font-size:14px;line-height:20px;min-width:0}
+.mi:first-child{border-top:0}
+.mr{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.mg{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;margin-top:6px}
+.mg>div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.noscb{scrollbar-width:none}.noscb::-webkit-scrollbar{display:none}
+.bub{max-width:88%;padding:12px 14px;border-radius:18px;font-size:15px;line-height:22px}
+@media (prefers-reduced-motion: no-preference){.pulse{animation:pulse 1.2s ease-in-out infinite}.spin{animation:spin 1s linear infinite}}
+@keyframes pulse{50%{opacity:.35}}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head><body>
+<div style="min-height: 100vh; background: #F2F0EB; color: #23221F; font-family: Inter, system-ui, sans-serif; font-size: 15px; line-height: 22px; display: flex; flex-direction: column">
+
+
+
+
+
+
+<div style="flex: 1 1 auto; display: flex; flex-wrap: wrap; align-items: stretch; min-width: 0">
+  
+
+  <main style="flex: 999 1 560px; min-width: 0; padding: 16px 16px 48px">
+  <div style="max-width: 1240px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px">
+    
+      <div style="display: flex; align-items: center; gap: 8px; margin: -4px 0 -6px">
+        <span style="font-family: Newsreader, Georgia, serif; font-size: 22px; line-height: 26px">Biziness</span>
+        <span class="pill" style="background: #26241F; color: #F7F5F0">Console</span>
+        <span class="muted" style="margin-left: auto; font-size: 13px">RM Tuấn · RM-07</span>
+        
+      </div>
+      <nav aria-label="Màn hình" style="display: flex; gap: 6px; overflow-x: auto; margin: 0 -16px; padding: 0 16px 2px">
+        
+          <button class="chip" style="flex: none; background: transparent; border-color: transparent">Hàng đợi · 4</button>
+          <button class="chip" style="flex: none; background: #FFFFFF; border-color: #DEDAD2">Hồ sơ SME0009</button>
+        
+        
+      </nav>
+    
+
+    
+
+    <header style="display: flex; flex-direction: column; gap: 6px">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px"><span class="ov">Hàng đợi  /  SME0009</span><span class="ov" style="color: #837F78">ASM §6.4-P1 · §AppC-N12</span></div>
+      <div style="display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center">
+        <h1 style="margin: 0; font-family: Newsreader, Georgia, serif; font-weight: 400; font-size: 26px; line-height: 32px">SME0009 · Phân phối hàng tiêu dùng</h1>
+        
+          <span class="pill" style="background: #FBF0D6; color: #8A5A00">Chờ RM duyệt</span>
+          <span class="pill" style="background: #ECE9E3; color: #46433E">Thị trường</span>
+        
+      </div>
+      <p class="muted" style="margin: 0; font-size: 15px">TNHH · Đồng Nai · 15 năm · 92 nhân sự · doanh thu 12 tháng 60,1 tỷ · ngân hàng chính Vietcombank</p>
+    </header>
+
+    
+  
+
+    
+      
+      
+      <div style="display: grid; grid-template-columns: 1fr; gap: 20px; align-items: start">
+        <div style="display: flex; flex-direction: column; gap: 20px; min-width: 0">
+          
+            <div role="tablist" aria-label="Phần phân tích" style="display: flex; gap: 4px; padding: 4px; background: #ECE9E3; border-radius: 12px; box-shadow: inset 0 1px 2px rgba(35,34,31,.08)">
+              
+                <button class="nav" role="tab" aria-selected="true" style="justify-content: center; padding: 8px 4px; font-size: 13px; background: #FFFFFF; color: #23221F; box-shadow: 0 1px 2px rgba(35,34,31,.12)">Dòng tiền</button>
+              
+                <button class="nav" role="tab" aria-selected="false" style="justify-content: center; padding: 8px 4px; font-size: 13px; background: transparent; color: #625E57; box-shadow: none">Khuyến nghị</button>
+              
+                <button class="nav" role="tab" aria-selected="false" style="justify-content: center; padding: 8px 4px; font-size: 13px; background: transparent; color: #625E57; box-shadow: none">Giấy tờ</button>
+              
+            </div>
+          
+  
+    <div style="display: flex; flex-direction: column; gap: 20px">
+      <div style="display: flex; gap: 14px; align-items: flex-start; padding: 16px 20px; border-radius: 14px; background: #F6E6E1; color: #A63F32">
+        <span class="pill" style="background: #FFFFFF; color: #A63F32">Thâm hụt thực tế</span>
+        <span style="font-size: 16px; line-height: 24px">Số dư xuống âm từ T4 (24/12–30/12), thấp nhất −4,96 tỷ ở T4. 17 tuần âm, trở lại dương sau T20.</span>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px">
+        
+          <div class="card" style="padding: 14px 16px; display: flex; flex-direction: column; gap: 4px">
+            <span class="ov">Tiền khả dụng B(0)</span>
+            <button class="fig mono" style="font-size: 22px; line-height: 30px; font-weight: 500; color: #23221F">679 tr</button>
+            <span class="muted" style="font-size: 13px; line-height: 18px">Ngày đánh giá 03/12</span>
+          </div>
+        
+          <div class="card" style="padding: 14px 16px; display: flex; flex-direction: column; gap: 4px">
+            <span class="ov">Thâm hụt thực tế</span>
+            <button class="fig mono" style="font-size: 22px; line-height: 30px; font-weight: 500; color: #A63F32">−4,96 tỷ</button>
+            <span class="muted" style="font-size: 13px; line-height: 18px">Thấp nhất ở T4</span>
+          </div>
+        
+          <div class="card" style="padding: 14px 16px; display: flex; flex-direction: column; gap: 4px">
+            <span class="ov">Tuần âm đầu tiên</span>
+            <button class="fig mono" style="font-size: 22px; line-height: 30px; font-weight: 500; color: #23221F">T4</button>
+            <span class="muted" style="font-size: 13px; line-height: 18px">24/12/2026</span>
+          </div>
+        
+          <div class="card" style="padding: 14px 16px; display: flex; flex-direction: column; gap: 4px">
+            <span class="ov">Số tuần âm</span>
+            <button class="fig mono" style="font-size: 22px; line-height: 30px; font-weight: 500; color: #23221F">17</button>
+            <span class="muted" style="font-size: 13px; line-height: 18px">Đến T20</span>
+          </div>
+        
+          <div class="card" style="padding: 14px 16px; display: flex; flex-direction: column; gap: 4px">
+            <span class="ov">Buffer an toàn</span>
+            <button class="fig mono" style="font-size: 22px; line-height: 30px; font-weight: 500; color: #365A88">346 tr</button>
+            <span class="muted" style="font-size: 13px; line-height: 18px">Tách riêng khỏi thâm hụt</span>
+          </div>
+        
+          <div class="card" style="padding: 14px 16px; display: flex; flex-direction: column; gap: 4px">
+            <span class="ov">Nhu cầu vốn</span>
+            <button class="fig mono" style="font-size: 22px; line-height: 30px; font-weight: 500; color: #23221F">5,31 tỷ</button>
+            <span class="muted" style="font-size: 13px; line-height: 18px">Trước khi xét sản phẩm</span>
+          </div>
+        
+          <div class="card" style="padding: 14px 16px; display: flex; flex-direction: column; gap: 4px">
+            <span class="ov">Ngày chi trọng yếu</span>
+            <button class="fig mono" style="font-size: 22px; line-height: 30px; font-weight: 500; color: #23221F">25/12/2026</button>
+            <span class="muted" style="font-size: 13px; line-height: 18px">Tự xoay thêm 0 ngày</span>
+          </div>
+        
+      </div>
+
+      <div class="card" style="display: flex; flex-direction: column; gap: 12px">
+        <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; justify-content: space-between">
+          <h2 class="h2">Số dư cuối tuần, 26 tuần tới</h2>
+          <span class="src">B(k) = B(k−1) + thu − chi · ASM §AppA-RefCash</span>
+        </div>
+        <div style="overflow-x: auto">
+          <svg viewBox="0 0 960 280" role="img" aria-label="Số dư cuối tuần B(k) 26 tuần của SME0009: thấp nhất −4,96 tỷ ở tuần 4, buffer 346 tr vẽ riêng" style="width: 100%; min-width: 640px; height: auto; display: block">
+            <defs>
+              <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#F6E6E1"></rect><line x1="0" y1="0" x2="0" y2="7" stroke="#C66A56" stroke-width="2"></line></pattern>
+            </defs>
+            <line x1="64" y1="81.6" x2="944" y2="81.6" stroke="#365A88" stroke-width="1.5" stroke-dasharray="6 5"></line>
+            <text x="940" y="75.6" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="11" fill="#365A88">Buffer 346 tr</text>
+            <path d="M64 91 L64 91 L97.8 91 L131.7 91 L165.5 91 L171 91 L199.4 224.7 L233.2 218.4 L267.1 214.9 L300.9 215.6 L334.8 210.9 L368.6 211.2 L402.5 201.5 L436.3 204.4 L470.2 202 L504 206.5 L537.8 200.5 L571.7 203 L605.5 200.7 L639.4 205.3 L673.2 201.8 L707.1 201.2 L740.9 202.4 L764.8 91 L774.8 91 L808.6 91 L842.5 91 L876.3 91 L910.2 91 L944 91 L944 91 Z" fill="url(#hatch)" stroke="none"></path>
+            <line x1="64" y1="91" x2="944" y2="91" stroke="#837F78" stroke-width="1"></line>
+            <text x="56" y="95" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="11" fill="#625E57">0</text>
+            <text x="56" y="37.3" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="11" fill="#625E57">2,14 tỷ</text>
+            <text x="56" y="228.7" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="11" fill="#625E57">−4,96 tỷ</text>
+            <line x1="182.5" y1="18" x2="182.5" y2="240" stroke="#8A5A00" stroke-width="1" stroke-dasharray="2 4" opacity="1"></line>
+            <text x="188.5" y="30" font-family="IBM Plex Mono, monospace" font-size="11" fill="#8A5A00" opacity="1">Chi trọng yếu 25/12</text>
+            <path d="M165.5 91 Q470.2 21 774.8 91" fill="none" stroke="#F4BF4F" stroke-width="3" stroke-linecap="round" opacity="1"></path>
+            <text x="470.2" y="47" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" fill="#8A5A00" opacity="1">Khoản tài trợ 5,31 tỷ đến khi có nguồn trả</text>
+            <path d="M64 72.6 L97.8 66.3 L131.7 68.4 L165.5 65.2 L199.4 224.7 L233.2 218.4 L267.1 214.9 L300.9 215.6 L334.8 210.9 L368.6 211.2 L402.5 201.5 L436.3 204.4 L470.2 202 L504 206.5 L537.8 200.5 L571.7 203 L605.5 200.7 L639.4 205.3 L673.2 201.8 L707.1 201.2 L740.9 202.4 L774.8 44.5 L808.6 39.1 L842.5 36.6 L876.3 37.7 L910.2 33.3 L944 37.6" fill="none" stroke="#3D3B37" stroke-width="2.25" stroke-linejoin="round"></path>
+            <circle cx="199.4" cy="224.7" r="5" fill="#FFFFFF" stroke="#A63F32" stroke-width="2"></circle>
+            <text x="209.4" y="236" text-anchor="start" font-family="IBM Plex Mono, monospace" font-size="11" fill="#A63F32">Thấp nhất −4,96 tỷ · T4</text>
+            <text x="97.8" y="266" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="#625E57">T1</text>
+            <text x="233.2" y="266" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="#625E57">T5</text>
+            <text x="368.6" y="266" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="#625E57">T9</text>
+            <text x="504" y="266" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="#625E57">T13</text>
+            <text x="639.4" y="266" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="#625E57">T17</text>
+            <text x="774.8" y="266" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="#625E57">T21</text>
+            <text x="944" y="266" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="11" fill="#625E57">T26</text>
+          </svg>
+        </div>
+        <div class="ov">Tuần dưới buffer · bấm để xem cách tính</div>
+        <div style="display: flex; flex-wrap: wrap; gap: 6px">
+          
+            <button class="chip mono" style="min-height: 32px; padding: 4px 10px; font-size: 12px; background: #F6E6E1; border-color: #A63F32; color: #A63F32">T4 −4,96 tỷ</button>
+          
+            <button class="chip mono" style="min-height: 32px; padding: 4px 10px; font-size: 12px; background: transparent; border-color: #DEDAD2; color: #A63F32">T5 −4,73 tỷ</button>
+          
+            <button class="chip mono" style="min-height: 32px; padding: 4px 10px; font-size: 12px; background: transparent; border-color: #DEDAD2; color: #A63F32">T6 −4,59 tỷ</button>
+          
+            <button class="chip mono" style="min-height: 32px; padding: 4px 10px; font-size: 12px; background: transparent; border-color: #DEDAD2; color: #A63F32">T7 −4,62 tỷ</button>
+          
+            <button class="chip mono" style="min-height: 32px; padding: 4px 10px; font-size: 12px; background: transparent; border-color: #DEDAD2; color: #A63F32">T8 −4,45 tỷ</button>
+          
+            <button class="chip mono" style="min-height: 32px; padding: 4px 10px; font-size: 12px; background: transparent; border-color: #DEDAD2; color: #A63F32">T9 −4,46 tỷ</button>
+          
+            <button class="chip mono" style="min-height: 32px; padding: 4px 10px; font-size: 12px; background: transparent; border-color: #DEDAD2; color: #A63F32">T10 −4,1 tỷ</button>
+          
+            <button class="chip mono" style="min-height: 32px; padding: 4px 10px; font-size: 12px; background: transparent; border-color: #DEDAD2; color: #A63F32">T11 −4,21 tỷ</button>
+          
+            <button class="chip mono" style="min-height: 32px; padding: 4px 10px; font-size: 12px; background: transparent; border-color: #DEDAD2; color: #A63F32">T12 −4,12 tỷ</button>
+          
+            <button class="chip mono" style="min-height: 32px; padding: 4px 10px; font-size: 12px; background: transparent; border-color: #DEDAD2; color: #A63F32">T13 −4,29 tỷ</button>
+          
+            <button class="chip mono" style="min-height: 32px; padding: 4px 10px; font-size: 12px; background: transparent; border-color: #DEDAD2; color: #A63F32">T14 −4,06 tỷ</button>
+          
+            <button class="chip mono" style="min-height: 32px; padding: 4px 10px; font-size: 12px; background: transparent; border-color: #DEDAD2; color: #A63F32">T15 −4,15 tỷ</button>
+          
+            <button class="chip mono" style="min-height: 32px; padding: 4px 10px; font-size: 12px; background: transparent; border-color: #DEDAD2; color: #A63F32">T16 −4,07 tỷ</button>
+          
+            <button class="chip mono" style="min-height: 32px; padding: 4px 10px; font-size: 12px; background: transparent; border-color: #DEDAD2; color: #A63F32">T17 −4,24 tỷ</button>
+          
+            <button class="chip mono" style="min-height: 32px; padding: 4px 10px; font-size: 12px; background: transparent; border-color: #DEDAD2; color: #A63F32">T18 −4,11 tỷ</button>
+          
+            <button class="chip mono" style="min-height: 32px; padding: 4px 10px; font-size: 12px; background: transparent; border-color: #DEDAD2; color: #A63F32">T19 −4,09 tỷ</button>
+          
+            <button class="chip mono" style="min-height: 32px; padding: 4px 10px; font-size: 12px; background: transparent; border-color: #DEDAD2; color: #A63F32">T20 −4,13 tỷ</button>
+          
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 20px; align-items: start">
+        <div class="card" style="display: flex; flex-direction: column; gap: 12px">
+          <h2 class="h2">Vì sao thiếu tiền</h2>
+          
+            <div style="display: flex; flex-direction: column; gap: 12px">
+              
+                <div style="display: flex; flex-direction: column; gap: 2px; padding-bottom: 12px; border-bottom: 1px solid #ECE9E3">
+                  <span style="font-weight: 600">Nhập hàng trước mùa bán</span>
+                  <span style="font-size: 14px; line-height: 20px">Tồn kho làm TSBĐ 15.160.000.000 ₫; ngành Phân phối hàng tiêu dùng</span>
+                  <span class="src">working_capital_cases.loai_tsbd, gia_tri_tsbd_vnd</span>
+                </div>
+              
+                <div style="display: flex; flex-direction: column; gap: 2px; padding-bottom: 12px; border-bottom: 1px solid #ECE9E3">
+                  <span style="font-weight: 600">Trả nhà cung cấp dồn vào kỳ thiếu</span>
+                  <span style="font-size: 14px; line-height: 20px">3 hóa đơn phải trả đến hạn trước 21/04/2027, tổng 8.647.788.000 ₫</span>
+                  <span class="src">accounts_payable.han_thanh_toan</span>
+                </div>
+              
+                <div style="display: flex; flex-direction: column; gap: 2px; padding-bottom: 12px; border-bottom: 1px solid #ECE9E3">
+                  <span style="font-weight: 600">Hạn mức hiện có gần hết</span>
+                  <span style="font-size: 14px; line-height: 20px">Đã dùng 96,4%, còn 208.629.000 ₫</span>
+                  <span class="src">han_muc_tong_vnd, han_muc_chua_dung_vnd</span>
+                </div>
+              
+            </div>
+          
+          <div class="ov" style="margin-top: 4px">Giả định đang dùng</div>
+          <ul class="l" style="font-size: 14px; line-height: 20px">
+            <li>B(k) chỉ lấy từ file dự báo tuần; sổ phải thu, phải trả dùng để giải thích và gọi tên nguồn trả nợ.</li><li>Buffer = max(14/30 chi phí vận hành tháng, 30 tr). ĐỀ XUẤT, chỉnh ở Vận hành › Tham số.</li><li>Hạn mức hiện có được duy trì suốt 26 tuần (A-04).</li><li>Ngày chi trọng yếu lấy từ hồ sơ; chủ tự xoay được 0 ngày.</li>
+          </ul>
+        </div>
+        <div class="card" style="display: flex; flex-direction: column; gap: 4px">
+          <h2 class="h2" style="margin-bottom: 8px">Chỉ số sức khỏe</h2>
+          
+            <div class="kv"><span class="muted">Biên lợi nhuận gộp</span><button class="fig mono" style="text-align: right">22,8%</button></div>
+          
+            <div class="kv"><span class="muted">Chi phí vận hành / doanh thu</span><button class="fig mono" style="text-align: right">14,8%</button></div>
+          
+            <div class="kv"><span class="muted">Lỗ cơ cấu?</span><button class="fig mono" style="text-align: right">Không</button></div>
+          
+            <div class="kv"><span class="muted">Phải thu mở · quá hạn</span><button class="fig mono" style="text-align: right">11,84 tỷ · 0</button></div>
+          
+            <div class="kv"><span class="muted">Phải trả mở · quá hạn</span><button class="fig mono" style="text-align: right">8,65 tỷ · 0</button></div>
+          
+            <div class="kv"><span class="muted">DSO (ước lượng)</span><button class="fig mono" style="text-align: right">72 ngày</button></div>
+          
+            <div class="kv"><span class="muted">DPO (ước lượng)</span><button class="fig mono" style="text-align: right">68 ngày</button></div>
+          
+            <div class="kv"><span class="muted">Hạn mức đã dùng</span><button class="fig mono" style="text-align: right">96,4%</button></div>
+          
+            <div class="kv"><span class="muted">Lãi hạn mức hiện có</span><button class="fig mono" style="text-align: right">12%/năm</button></div>
+          
+            <div class="kv"><span class="muted">Khách lớn nhất trong phải thu</span><button class="fig mono" style="text-align: right">KH-01 · 44,9%</button></div>
+          
+        </div>
+      </div>
+
+    </div>
+  
+  
+  
+  
+        </div>
+
+        <div style="order: -1; position: static; top: 20px; display: flex; flex-direction: column; gap: 14px; min-width: 0">
+          <div class="card" style="display: flex; flex-direction: column; gap: 14px; border-color: #837F78">
+            <div style="display: flex; gap: 10px; align-items: center; justify-content: space-between"><span class="ov">Quyết định của chuyên viên</span><span class="pill" style="background: #FBF0D6; color: #8A5A00">Chờ RM duyệt</span></div>
+            <p style="margin: 0; font-size: 14px; line-height: 20px; color: #46433E">Duyệt lời tư vấn là duyệt nội dung gửi khách, không phải quyết định cấp tín dụng. Khách chỉ thấy phương án và giấy tờ sau bước này.</p>
+            
+              <div style="display: flex; flex-direction: column; gap: 8px">
+                <button class="btn btn-p" style="min-height: 48px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg> Duyệt lời tư vấn</button>
+                <button class="btn btn-d">Trả lại cho Bizziz</button>
+              </div>
+            
+            
+            
+            
+            
+            <div style="display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid #ECE9E3">
+              <label for="rm-note" style="font-weight: 600; font-size: 14px">Lời nhắn gửi kèm cho khách</label>
+              <textarea id="rm-note" class="in" rows="2" value=""></textarea>
+              <button class="btn" disabled>Lưu lời nhắn</button>
+            </div>
+            
+          </div>
+          <div class="card" style="display: flex; flex-direction: column; gap: 10px">
+            <span class="ov">Khách sẽ thấy</span>
+            <span><span class="pill" style="background: #E6F0E7; color: #2B6E44">Vay</span></span>
+            <span style="font-family: Newsreader, Georgia, serif; font-size: 20px; line-height: 26px">Đề xuất Vay vốn lưu động ngắn hạn có bảo đảm, khoảng 5,31 tỷ</span>
+            <button class="lnk" style="align-self: flex-start">Mở app của khách <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M5 12h14"></path><path d="M13 6l6 6-6 6"></path></svg></button>
+          </div>
+        </div>
+      </div>
+      
+    
+  
+  
+  
+  </div>
+  </main>
+</div>
+
+
+
+
+</div>
+</body></html>
