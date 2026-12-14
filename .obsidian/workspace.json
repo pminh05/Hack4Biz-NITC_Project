@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "docs/2. PROBLEMS.md",
+                "file": "docs/4. DATA_MAPPING.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "2. PROBLEMS"
+              "title": "4. DATA_MAPPING"
             }
           }
         ]
@@ -190,6 +190,15 @@
   },
   "active": "2339fc56da334669",
   "lastOpenFiles": [
+    "docs/5. USER_FLOW.md",
+    "docs/plans/P12-review.md",
+    "docs/plans/P11-e2e.md",
+    "docs/plans/P10-console.md",
+    "docs/plans/P08-customer-onboarding.md",
+    "docs/plans/P06-web-foundation.md",
+    "docs/plans/P04-llm.md",
+    "docs/plans/P01-foundation.md",
+    "docs/plans/README.md",
     "docs/3. AGENT_REQUIREMENT.md",
     "docs/2. PROBLEMS.md",
     "docs/0. ASSIGNMENT.md",
