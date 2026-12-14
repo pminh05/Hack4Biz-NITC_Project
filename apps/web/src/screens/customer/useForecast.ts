@@ -1,0 +1,60 @@
+import type { HealthResponse, TracedNumber } from '@biz/contracts';
+import type { z } from 'zod';
+import { useMemo } from 'react';
+import { vi } from '../../copy/vi.ts';
+import { dm, short, vnd } from '../../lib/format.ts';
+import { lockOf, useStatus } from '../../lib/landing.ts';
+import { usePersona } from '../../lib/persona.ts';
+import { forCustomer, plainFor } from '../../lib/plain.ts';
+import { fill } from '../../lib/tpl.tsx';
+import { useApiData, useCase } from '../../useCase.tsx';
+
+// GET /health for Tổng quan and Dòng tiền, in the customer's words: plain helpers for this
+// forecast and every traced figure cleaned of internal codes [ASM §6.2-Forecast] [ASM §6.4-P5].
+
+type Health = z.infer<typeof HealthResponse>;
+export type Week = Health['forecast']['weeks'][number];
+type Key = 'b0' | 'minB' | 'deficit' | 'buffer' | 'need' | 'firstNeg' | 'critical';
+
+export function viewOf(data: Health, h: string) {
+  const f = data.forecast;
+  const plain = plainFor(f.weeks, h);
+  const num = (k: Key): TracedNumber | null => {
+    const n = f.traced?.[k];
+    return n ? forCustomer(n, plain, vi.app.caseRows) : null;
+  };
+  /** A week's closing balance, with the sum behind it [ASM §AppA-RefCash]. */
+  const weekNum = (w: Week): TracedNumber => {
+    const range = `${dm(w.start)}–${dm(w.end)}`;
+    return {
+      value: w.b,
+      display: short(w.b),
+      source: { table: 'weekly_cashflow_forecast', column: 'thu_ky_vong_vnd, chi_ky_vong_vnd', rows: fill(vi.app.cash.weekTrace, { range }) },
+      formula: fill(vi.app.cash.weekFormula, { in: vnd(w.thu), out: vnd(w.chi), b: vnd(w.b) }),
+    };
+  };
+  return {
+    f,
+    plain,
+    num,
+    weekNum,
+    /** The assessment date: the first forecast week starts on it. */
+    assess: f.weeks[0]?.start ?? '',
+    wk: (k: number | null) => (k ? f.weeks[k - 1] ?? null : null),
+    /** Days of operating cost the buffer covers ("Đủ chi 14 ngày vận hành"). */
+    bufferDays: f.opex > 0 ? Math.round((f.buffer * 30) / f.opex) : 0,
+    causes: data.causes.map((c) => ({ k: c.k, ev: plain.plainNum(c.ev) })),
+  };
+}
+export type ForecastView = ReturnType<typeof viewOf>;
+
+/** The health view once the case has a finished analysis; null data before that. */
+export function useForecast() {
+  const status = useStatus();
+  const { caseId } = useCase();
+  const { h } = usePersona();
+  const canLoad = !!status && !lockOf(status) && status !== 'running';
+  const health = useApiData('health', canLoad ? { params: { id: caseId } } : null);
+  const view = useMemo(() => (health.data ? viewOf(health.data, h) : null), [health.data, h]);
+  return { status, lock: lockOf(status), error: health.error, loading: health.loading, view };
+}

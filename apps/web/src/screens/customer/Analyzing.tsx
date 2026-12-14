@@ -1,0 +1,126 @@
+import type { RunView } from '@biz/contracts';
+import type { z } from 'zod';
+import { Button } from '@astryxdesign/core/Button';
+import { Card } from '@astryxdesign/core/Card';
+import { EmptyState } from '@astryxdesign/core/EmptyState';
+import { Icon } from '@astryxdesign/core/Icon';
+import { List, ListItem } from '@astryxdesign/core/List';
+import { ProgressBar } from '@astryxdesign/core/ProgressBar';
+import { Spinner } from '@astryxdesign/core/Spinner';
+import { Text } from '@astryxdesign/core/Text';
+import { VStack } from '@astryxdesign/core/VStack';
+import { Circle, CircleCheck, Info } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { call } from '../../api.ts';
+import { vi } from '../../copy/vi.ts';
+import { useDemo } from '../../demo/state.ts';
+import { useLanding } from '../../lib/landing.ts';
+import { usePersona } from '../../lib/persona.ts';
+import { fill } from '../../lib/tpl.tsx';
+import { Bizziz, stateFor } from '../../parts/Bizziz.ts';
+import { useNotify } from '../../parts/Toast.tsx';
+import { useCase } from '../../useCase.tsx';
+import { Callout, Ink } from './bits.tsx';
+import { Lead, Onboarding } from './Onboarding.tsx';
+
+const copy = vi.app.analyzing;
+/** The ten agent steps shown as five groups: [first step index, end index) of the prototype. */
+const GROUPS = [[0, 2], [2, 3], [3, 5], [5, 8], [8, 10]] as const;
+const POLL_MS = 500;
+
+type Run = z.infer<typeof RunView>;
+
+/** Poll GET /runs/{runId} until the run is done or failed. */
+function useRun(runId: string | null): { run: Run | null; failed: boolean } {
+  const { role } = useCase();
+  const [run, setRun] = useState<Run | null>(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    if (!runId) return;
+    let live = true;
+    let timer: ReturnType<typeof setTimeout>;
+    const tick = () =>
+      call('run', { role, params: { runId } }).then(
+        (r) => {
+          if (!live) return;
+          setRun(r);
+          if (r.status === 'running') timer = setTimeout(tick, POLL_MS);
+        },
+        () => live && setFailed(true),
+      );
+    void tick();
+    return () => {
+      live = false;
+      clearTimeout(timer);
+    };
+  }, [runId, role]);
+  return { run, failed: failed || run?.status === 'failed' };
+}
+
+/** Bizziz đang phân tích: five groups fill in while the ten steps run [ASM §6.2]. */
+export function Analyzing() {
+  useLanding('analyzing');
+  const { item, reload } = useCase();
+  const { href } = useDemo();
+  const { h, H } = usePersona();
+  const notify = useNotify();
+  const { run, failed } = useRun(item?.runId ?? null);
+  const told = useRef(false);
+  const isDone = run?.status === 'done';
+  // Done: say so once, reload the case; its new status (pending) moves the screen to Tổng quan.
+  useEffect(() => {
+    if (!isDone || told.current) return;
+    told.current = true;
+    notify.info(copy.finished);
+    reload();
+  }, [isDone]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  if (failed) {
+    return (
+      <EmptyState
+        title={copy.failed}
+        description={copy.failedBody}
+        icon={<Bizziz {...stateFor('blocked')} size={72} />}
+        headingLevel={1}
+        actions={<Button variant="primary" label={copy.toCheck} href={href('/app/check')} />}
+      />
+    );
+  }
+  const finished = isDone ? 10 : (run?.steps.filter((s) => s.status === 'done').length ?? 0);
+  return (
+    <Onboarding step={3}>
+      <VStack gap={3} hAlign="center">
+        <Bizziz {...stateFor('analyzing')} size={96} />
+        <Lead title={copy.title} sub={fill(copy.sub, { h })} isCentered />
+      </VStack>
+      <ProgressBar label={copy.progress} isLabelHidden value={finished * 10} />
+      <Card padding={2}>
+        <List hasDividers>
+          {GROUPS.map(([from, to], i) => {
+            const done = finished >= to;
+            const now = !done && finished >= from;
+            return (
+              <ListItem
+                key={i}
+                label={<Text weight="medium" color={done || now ? 'primary' : 'secondary'}>{fill(copy.groups[i]!, { h })}</Text>}
+                startContent={
+                  done ? (
+                    <Ink tone="success"><Icon icon={CircleCheck} size="md" /></Ink>
+                  ) : now ? (
+                    <Spinner size="lg" aria-label={copy.now} />
+                  ) : (
+                    <Icon icon={Circle} size="md" color="disabled" />
+                  )
+                }
+                endContent={<Text type="supporting" color="secondary">{done ? copy.done : now ? copy.now : ''}</Text>}
+              />
+            );
+          })}
+        </List>
+      </Card>
+      <Callout tone="info" icon={<Icon icon={Info} size="md" />}>
+        <Text color="inherit">{fill(copy.note, { H })}</Text>
+      </Callout>
+    </Onboarding>
+  );
+}

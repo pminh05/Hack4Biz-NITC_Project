@@ -8,9 +8,11 @@ import { Text } from '@astryxdesign/core/Text';
 import { TopNav, TopNavItem } from '@astryxdesign/core/TopNav';
 import { VStack } from '@astryxdesign/core/VStack';
 import { useMediaQuery } from '@astryxdesign/core/hooks';
+import { Lock } from 'lucide-react';
 import { vi } from '../copy/vi.ts';
 import { DemoBar } from '../demo/DemoBar.tsx';
 import { DemoGuide } from '../demo/DemoGuide.tsx';
+import { useTabLock } from '../lib/landing.ts';
 import { PHONE_QUERY, useDemo } from '../demo/state.ts';
 import { Disclaimer } from '../parts/Disclaimer.tsx';
 import { Logo } from '../parts/Logo.tsx';
@@ -20,21 +22,23 @@ import { ScreenContext } from '../screens/context.ts';
 import { useCase } from '../useCase.tsx';
 import { PhoneFrame } from './PhoneFrame.tsx';
 
-/** Bottom tab bar of the phone app: Tổng quan, Dòng tiền, Phương án, Hỏi Bizziz. */
+/** Bottom tab bar of the phone app: Tổng quan, Dòng tiền, Phương án, Hỏi Bizziz. Locked before consent. */
 function PhoneTabs({ screen }: { screen: AppScreenDef }) {
   const { href, set } = useDemo();
+  const lock = useTabLock();
+  const go = (v: string) => (lock ? lock.remind() : set({}, APP_TABS.find((t) => t.tab === v)?.path));
   return (
-    <TabList value={screen.tab ?? ''} onChange={(v) => set({}, APP_TABS.find((t) => t.tab === v)?.path)} layout="fill" size="lg" aria-label={vi.app.nav}>
+    <TabList value={screen.tab ?? ''} onChange={go} layout="fill" size="lg" aria-label={vi.app.nav}>
       {APP_TABS.map((t) => (
         <Tab
           key={t.tab}
           value={t.tab}
           label={t.label}
           isLabelHidden
-          href={href(t.path)}
+          href={lock ? undefined : href(t.path)}
           icon={
             <VStack gap={0.5} hAlign="center" aria-hidden>
-              <Icon icon={t.icon} size="sm" />
+              <Icon icon={lock ? Lock : t.icon} size="sm" />
               <Text type="supporting" color="inherit">{t.label}</Text>
             </VStack>
           }
@@ -47,12 +51,19 @@ function PhoneTabs({ screen }: { screen: AppScreenDef }) {
 function WebNav({ screen }: { screen: AppScreenDef }) {
   const { href, caseId } = useDemo();
   const { item } = useCase();
+  const lock = useTabLock();
   const persona = vi.demo.cases[caseId];
+  const navItem = (t: (typeof APP_TABS)[number]) =>
+    lock ? (
+      <TopNavItem key={t.tab} label={t.label} icon={<Icon icon={Lock} size="sm" />} isSelected={t.tab === screen.tab} onClick={(e) => (e.preventDefault(), lock.remind())} />
+    ) : (
+      <TopNavItem key={t.tab} label={t.label} href={href(t.path)} isSelected={t.tab === screen.tab} />
+    );
   return (
     <TopNav
       label={vi.app.nav}
       heading={<Logo />}
-      startContent={screen.tab && APP_TABS.map((t) => <TopNavItem key={t.tab} label={t.label} href={href(t.path)} isSelected={t.tab === screen.tab} />)}
+      startContent={screen.tab && APP_TABS.map(navItem)}
       endContent={
         <HStack gap={2} vAlign="center">
           <Avatar name={persona.name} size="md" tooltip={false} />

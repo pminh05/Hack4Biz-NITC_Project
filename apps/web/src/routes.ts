@@ -5,6 +5,12 @@ import {
 } from 'lucide-react';
 import { vi, type AppScreen, type ConsoleScreen } from './copy/vi.ts';
 import { Building } from './screens/Building.tsx';
+import { Analyzing } from './screens/customer/Analyzing.tsx';
+import { Cash } from './screens/customer/Cash.tsx';
+import { Check } from './screens/customer/Check.tsx';
+import { Connect } from './screens/customer/Connect.tsx';
+import { Home } from './screens/customer/Home.tsx';
+import { Welcome } from './screens/customer/Welcome.tsx';
 
 // One path per screen. P08–P10 plug a screen in by passing its component as the last
 // argument of app(…) or con(…) below; until then it shows "Đang xây".
@@ -28,12 +34,12 @@ const con = (key: ConsoleScreen, roles: readonly Role[], icon: LucideIcon, Compo
 });
 
 export const SCREENS: readonly ScreenDef[] = [
-  app('welcome'),
-  app('connect'),
-  app('check'),
-  app('analyzing'),
-  app('home', 'home'),
-  app('cash', 'cash'),
+  app('welcome', undefined, Welcome),
+  app('connect', undefined, Connect),
+  app('check', undefined, Check),
+  app('analyzing', undefined, Analyzing),
+  app('home', 'home', Home),
+  app('cash', 'cash', Cash),
   app('plan', 'plan'),
   app('docs', 'plan'),
   app('ask', 'ask'),

@@ -1,0 +1,109 @@
+import type { CaseStatus, DossierResponse } from '@biz/contracts';
+import type { z } from 'zod';
+import { Button } from '@astryxdesign/core/Button';
+import { Card } from '@astryxdesign/core/Card';
+import { HStack } from '@astryxdesign/core/HStack';
+import { Step, Stepper } from '@astryxdesign/core/Stepper';
+import { Text } from '@astryxdesign/core/Text';
+import { Token } from '@astryxdesign/core/Token';
+import { VStack } from '@astryxdesign/core/VStack';
+import { vi } from '../../copy/vi.ts';
+import { useDemo } from '../../demo/state.ts';
+import { short } from '../../lib/format.ts';
+import { usePersona } from '../../lib/persona.ts';
+import { fill } from '../../lib/tpl.tsx';
+import { Bizziz, stateFor } from '../../parts/Bizziz.ts';
+import { useApiData, useCase } from '../../useCase.tsx';
+
+const copy = vi.app.home;
+type Dossier = z.infer<typeof DossierResponse>;
+type StepState = 'success' | 'warning' | 'error' | 'accent' | undefined;
+const PLAN_TYPES = ['no_borrow', 'none', 'none_thin'];
+
+/** Five steps from consent to preparing the plan; the RM step waits in saffron [ASM §6.4-P1]. */
+export function Tracker({ status, dossier }: { status: CaseStatus; dossier: Dossier | null }) {
+  const { item } = useCase();
+  const { H } = usePersona();
+  const run = useApiData('run', item?.runId ? { params: { runId: item.runId } } : null);
+  const approved = status === 'approved';
+  const review: StepState = approved ? 'success' : status === 'returned' ? 'error' : status === 'pending' ? 'warning' : undefined;
+  const have = dossier?.docs.filter((d) => d.have).length ?? 0;
+  const steps: { label: string; sub: string; state: StepState }[] = [
+    { label: copy.steps[0], sub: run.data?.steps[0]?.outputSummary || copy.consented, state: 'success' },
+    { label: copy.steps[1], sub: item?.hasFlag ? copy.flagged : copy.checked, state: 'success' },
+    { label: copy.steps[2], sub: status === 'running' ? copy.running : copy.ran, state: status === 'running' ? 'accent' : 'success' },
+    { label: copy.steps[3], sub: fill(copy.review[status as keyof typeof copy.review] ?? '', { H }), state: review },
+    {
+      label: dossier ? (PLAN_TYPES.includes(dossier.type) ? copy.stepsAfter.plan : copy.stepsAfter.docs) : copy.steps[4],
+      sub: !dossier ? copy.prepLocked : PLAN_TYPES.includes(dossier.type) ? readyLine(dossier) : fill(copy.prepDocs, { have, total: dossier.docs.length }),
+      state: approved ? 'accent' : undefined,
+    },
+  ];
+  const active = steps.findIndex((s) => s.state !== 'success');
+  return (
+    <Card padding={5}>
+      <VStack gap={3}>
+        <Text size="lg" weight="semibold">{copy.tracker}</Text>
+        <Stepper activeStep={active < 0 ? steps.length : active} orientation="vertical" indicatorPosition="on-track" density="compact" label={copy.tracker}>
+          {steps.map((s, i) => (
+            <Step key={s.label} step={i} label={s.label} description={s.sub} status={s.state} isDisabled={i > active && !s.state} />
+          ))}
+        </Stepper>
+      </VStack>
+    </Card>
+  );
+}
+
+/** One line on the reviewed plan: the top option, or how many ways without a loan. */
+function readyLine({ type, top, nonLoan }: Dossier): string {
+  if ((type === 'borrow' || type === 'partial') && top) return fill(copy.readyLoan, { name: top.name, provider: top.provider, amount: short(top.amount) });
+  return type === 'no_borrow' || type === 'not_eligible' ? fill(copy.readyNo, { n: nonLoan.length }) : copy.readyNone;
+}
+
+/** After the RM reviewed the advice: what kind of plan is ready, and the way to it. */
+export function ReadyCard({ dossier }: { dossier: Dossier }) {
+  const { href } = useDemo();
+  const { type } = dossier;
+  return (
+    <Card padding={5}>
+      <VStack gap={3}>
+        <HStack justify="between" vAlign="center" gap={2}>
+          <Text weight="semibold">{copy.readyTitle}</Text>
+          <Token label={copy.types[type]} color={PLAN_TYPES.includes(type) ? 'blue' : 'green'} size="sm" />
+        </HStack>
+        <Text>{readyLine(dossier)}</Text>
+        <Button variant="primary" label={copy.seePlan} href={href('/app/plan')} />
+      </VStack>
+    </Card>
+  );
+}
+
+/** Three questions Bizziz answers from the case's own figures (the screen is P09's). */
+export function AskCard() {
+  const { href } = useDemo();
+  const { h } = usePersona();
+  return (
+    <Card padding={5}>
+      <VStack gap={3}>
+        <HStack gap={3} vAlign="center">
+          <Bizziz {...stateFor('overview')} size={40} />
+          <VStack gap={0}>
+            <Text weight="semibold">{copy.askTitle}</Text>
+            <Text type="supporting" color="secondary">{fill(copy.askSub, { h })}</Text>
+          </VStack>
+        </HStack>
+        <HStack gap={2} wrap="wrap">
+          {copy.askChips.map((q, i) => (
+            <Button key={q} size="sm" label={q} href={`${href('/app/ask')}&q=${i + 1}`} />
+          ))}
+        </HStack>
+      </VStack>
+    </Card>
+  );
+}
+
+/** The approved dossier, only once the RM approved; before that the API answers 423 [ASM §6.4-P1]. */
+export function useApprovedDossier(status: CaseStatus | null): Dossier | null {
+  const { caseId } = useCase();
+  return useApiData('dossier', status === 'approved' ? { params: { id: caseId } } : null).data ?? null;
+}
