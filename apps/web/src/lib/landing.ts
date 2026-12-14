@@ -19,14 +19,16 @@ export function bestScreen(status: CaseStatus): AppScreen {
   if (status === 'none') return 'welcome';
   if (status === 'consented') return 'check';
   if (status === 'running') return 'analyzing';
-  return 'home';
+  return status === 'approved' ? 'plan' : 'home';
 }
 
 /** A screen the status does not allow sends the person on; null means stay. */
 export function gate(screen: AppScreen, status: CaseStatus): AppScreen | null {
   if (screen === 'check') return status === 'none' ? 'connect' : status === 'running' ? 'analyzing' : null;
   if (screen === 'analyzing') return status === 'running' ? null : bestScreen(status);
-  return MAIN.includes(screen) && status === 'running' ? 'analyzing' : null;
+  if (MAIN.includes(screen) && status === 'running') return 'analyzing';
+  // [ASM §6.4-P1] documents follow the advice: until the RM approved it, Phương án shows the wait.
+  return screen === 'docs' && status !== 'approved' && !lockOf(status) ? 'plan' : null;
 }
 
 /** The tabs stay locked until consent, then until the first analysis: where to go to open them. */

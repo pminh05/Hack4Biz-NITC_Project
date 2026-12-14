@@ -12,10 +12,13 @@ import { ReviewScreen } from './screens/console/review/ReviewScreen.tsx';
 import { TestsScreen } from './screens/console/TestsScreen.tsx';
 import { TraceScreen } from './screens/console/trace/TraceScreen.tsx';
 import { Analyzing } from './screens/customer/Analyzing.tsx';
+import { Ask } from './screens/customer/Ask.tsx';
 import { Cash } from './screens/customer/Cash.tsx';
 import { Check } from './screens/customer/Check.tsx';
 import { Connect } from './screens/customer/Connect.tsx';
+import { Docs } from './screens/customer/Docs.tsx';
 import { Home } from './screens/customer/Home.tsx';
+import { Plan } from './screens/customer/Plan.tsx';
 import { Welcome } from './screens/customer/Welcome.tsx';
 
 // One path per screen. P08–P10 plug a screen in by passing its component as the last
@@ -46,9 +49,9 @@ export const SCREENS: readonly ScreenDef[] = [
   app('analyzing', undefined, Analyzing),
   app('home', 'home', Home),
   app('cash', 'cash', Cash),
-  app('plan', 'plan'),
-  app('docs', 'plan'),
-  app('ask', 'ask'),
+  app('plan', 'plan', Plan),
+  app('docs', 'plan', Docs),
+  app('ask', 'ask', Ask),
   con('queue', ['rm'], Inbox, QueueScreen),
   con('case', ['rm'], FileText, ReviewScreen),
   con('params', ['ops'], SlidersHorizontal, ParamsScreen),

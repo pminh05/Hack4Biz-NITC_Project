@@ -1,0 +1,121 @@
+import { STEP_NAMES, type CaseStatus } from '@biz/contracts';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { beforeEach, expect, test, vi } from 'vitest';
+import { App } from '../../App.tsx';
+import { resetLanding } from '../../lib/landing.ts';
+import { navigate } from '../../router.tsx';
+import dossier7 from './sme0007.dossier.json';
+import health7 from './sme0007.health.json';
+import dossier9 from './sme0009.dossier.json';
+import health9 from './sme0009.health.json';
+
+// Phương án, Giấy tờ and Hỏi Bizziz on a stubbed API with real responses (SME0009 borrow,
+// SME0007 no_borrow): the wait before the RM approves, the offer, the no-loan plan, the chat.
+
+const FORBIDDEN = [/phê duyệt/i, /được vay/i, /giải ngân/i, /SME\d{4}/, /\bT\d{1,2}\b/, /§/];
+const LEAD = 'Vay vốn lưu động ngắn hạn có bảo đảm';
+
+const item = (id: string, status: CaseStatus) => ({
+  case_id: id, sme_id: id, loai_hinh: 'TNHH', ma_nganh: 'phan_phoi', nganh: 'Phân phối', tinh_thanh: 'Đồng Nai',
+  pham_vi_tu_van: 'thi_truong', status, type: null, need: null, hasFlag: false, runId: 'r-1',
+});
+const done = {
+  runId: 'r-1', caseId: 'SME0009', status: 'done', currentStep: null,
+  steps: STEP_NAMES.map((name, i) => ({ step: i + 1, name, ms: 400, inputSummary: '', outputSummary: '', status: 'done' })),
+};
+const awaiting = { status: 423, body: { error: { code: 'AWAITING_RM', message: 'Chờ chuyên viên', trace_id: 't' } } };
+
+type Reply = { status?: number; body: unknown } | undefined;
+const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
+/** A fetch stub for one case: its list item, the finished run, health, and whatever `more` answers. */
+function api(id: string, status: CaseStatus, health: unknown, more: (path: string) => Reply = () => undefined) {
+  const fetch = vi.fn(async (url: string) => {
+    const p = url.replace('/api/v1', '');
+    const r: Reply = p === '/cases' ? { body: { cases: [item(id, status)] } }
+      : p === '/runs/r-1' ? { body: done }
+        : p === `/cases/${id}/health` ? { body: health }
+          : more(p);
+    return r ? json(r.status ?? 200, r.body) : json(404, { error: { code: 'NOT_FOUND', message: '', trace_id: 't' } });
+  });
+  vi.stubGlobal('fetch', fetch);
+  return fetch;
+}
+const open = (path: string, id: string, extra = '') => {
+  window.history.replaceState(null, '', `${path}?role=owner&case=${id}&frame=web${extra}`);
+  return render(<App />);
+};
+const text = () => document.body.textContent ?? '';
+/** The link with this label goes to `path`; go there the way the app's router does. */
+function follow(label: string, path: string) {
+  const href = screen.getByText(label).closest('a')!.getAttribute('href')!;
+  expect(href.startsWith(`${path}?`)).toBe(true);
+  act(() => navigate(href));
+}
+const plainOnly = () => FORBIDDEN.forEach((r) => expect(text()).not.toMatch(r));
+
+beforeEach(() => {
+  resetLanding();
+  sessionStorage.clear();
+});
+
+test('pending: Phương án shows the wait and never asks for the advice', async () => {
+  const fetch = api('SME0009', 'pending', health9);
+  open('/app/plan', 'SME0009');
+  expect(await screen.findByRole('heading', { name: 'Chuyên viên VPBank đang xem lại lời tư vấn' })).toBeTruthy();
+  expect(fetch.mock.calls.some(([u]) => String(u).includes('/dossier'))).toBe(false);
+  expect(text()).not.toContain(LEAD);
+  plainOnly();
+});
+
+test('approved but the server still answers 423 AWAITING_RM: the wait, no advice', async () => {
+  api('SME0009', 'approved', health9, (p) => (p === '/cases/SME0009/dossier' ? awaiting : undefined));
+  open('/app/docs', 'SME0009');
+  expect(await screen.findByRole('heading', { name: 'Chuyên viên VPBank đang xem lại lời tư vấn' })).toBeTruthy();
+  expect(text()).not.toContain(LEAD);
+});
+
+test('borrow (SME0009): the offer, then the documents with "Đã có rồi"', async () => {
+  api('SME0009', 'approved', health9, (p) => (p === '/cases/SME0009/dossier' ? { body: dossier9 } : undefined));
+  open('/app/plan', 'SME0009');
+  expect(await screen.findByText(LEAD)).toBeTruthy();
+  expect(screen.getByText('Đã được chuyên viên VPBank xem lại')).toBeTruthy();
+  expect(screen.getAllByText('5,31 tỷ').length).toBeGreaterThan(0);
+  expect(screen.getByText('Nộp hồ sơ trước 15/12/2026 để tiền về trước khoản chi lớn 25/12/2026.')).toBeTruthy();
+  expect(screen.getByText('Dùng hạn mức vốn lưu động đang có')).toBeTruthy();
+  plainOnly();
+  follow('Chuẩn bị giấy tờ · còn thiếu 4', '/app/docs');
+  expect(await screen.findByRole('heading', { name: 'Giấy tờ cần chuẩn bị' })).toBeTruthy();
+  expect(screen.getAllByText('Đã có 3/7').length).toBeGreaterThan(0);
+  fireEvent.click(screen.getAllByRole('button', { name: 'Đã có rồi' })[0]!);
+  expect((await screen.findAllByText('Đã có 4/7')).length).toBeGreaterThan(0);
+  plainOnly();
+});
+
+test('no_borrow (SME0007): the reasons, then the plan without a loan', async () => {
+  api('SME0007', 'approved', health7, (p) => (p === '/cases/SME0007/dossier' ? { body: dossier7 } : undefined));
+  open('/app/plan', 'SME0007');
+  expect(await screen.findByRole('heading', { name: 'Chưa nên vay lúc này' })).toBeTruthy();
+  expect(screen.getByText('Bán hàng đang lỗ sau chi phí')).toBeTruthy();
+  expect(screen.queryByText(/Chuẩn bị giấy tờ/)).toBeNull();
+  plainOnly();
+  follow('Xem kế hoạch từng bước', '/app/docs');
+  expect(await screen.findByRole('heading', { name: 'Xoay tiền không cần vay' })).toBeTruthy();
+  expect(screen.getAllByText('Đã làm 0/5').length).toBeGreaterThan(0);
+  fireEvent.click(screen.getAllByRole('button', { name: 'Đánh dấu đã làm' })[0]!);
+  expect((await screen.findAllByText('Đã làm 1/5')).length).toBeGreaterThan(0);
+  plainOnly();
+});
+
+test('Hỏi Bizziz: a chip from Tổng quan asks once, a template answer says so, advice questions wait', async () => {
+  const answer = { answer: 'Dạ có. Số dư thấp nhất −4,96 tỷ. Đây là tư vấn, chưa phải quyết định cấp tín dụng.', numberIds: ['minB'], fallback: true };
+  const fetch = api('SME0009', 'pending', health9, (p) => (p === '/cases/SME0009/ask' ? { body: answer } : undefined));
+  open('/app/ask', 'SME0009', '&q=1');
+  expect(await screen.findByText('Dạ có. Số dư thấp nhất −4,96 tỷ.')).toBeTruthy();
+  expect(screen.getByText('Câu trả lời mẫu')).toBeTruthy();
+  expect(fetch.mock.calls.filter(([u]) => String(u).endsWith('/ask'))).toHaveLength(1);
+  await waitFor(() => expect(window.location.search).not.toContain('q=1'));
+  fireEvent.click(screen.getByRole('button', { name: /Vì sao chọn phương án này/ }));
+  expect(await screen.findByText('Câu này mở sau khi chuyên viên VPBank xem lại lời tư vấn.')).toBeTruthy();
+  expect(fetch.mock.calls.filter(([u]) => String(u).endsWith('/ask'))).toHaveLength(1);
+  plainOnly();
+});

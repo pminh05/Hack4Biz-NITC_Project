@@ -35,6 +35,10 @@ export function viewOf(data: Health, h: string) {
   };
   return {
     f,
+    /** Step 2 indicators: margins, concentration (the plan's reasons and risks). */
+    an: data.metrics,
+    /** Labelled traced figures by key (b0, minB, need …), cleaned for the customer. */
+    kpis: data.kpis.map((k) => ({ ...k, value: forCustomer(k.value, plain, vi.app.caseRows) })),
     plain,
     num,
     weekNum,

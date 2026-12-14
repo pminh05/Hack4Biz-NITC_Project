@@ -40,7 +40,7 @@ export function Callout({ tone, icon, children }: { tone: Tone; icon: ReactNode;
 export function Pill({ tone, isOnSurface, children }: { tone: Tone; isOnSurface?: boolean; children: string }) {
   const background = isOnSurface ? 'var(--color-background-popover)' : `var(--color-${tone}-muted)`;
   return (
-    <HStack as="span" paddingInline={2} style={{ background, color: `var(--color-text-${tone})`, borderRadius: 'var(--radius-full)' }}>
+    <HStack as="span" paddingInline={2} style={{ background, color: `var(--color-text-${tone})`, borderRadius: 'var(--radius-full)', flexShrink: 0, whiteSpace: 'nowrap' }}>
       <Text type="supporting" weight="semibold" color="inherit">{children}</Text>
     </HStack>
   );

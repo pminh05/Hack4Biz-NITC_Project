@@ -11,7 +11,20 @@ export type Plain = {
   wkRange: (k: number | null | undefined) => string;
   plainNum: (t: string | null | undefined) => string;
   plainNL: (t: string | null | undefined) => string;
+  /** plainNL, then no record ids (they carry the case id) and no "giải ngân": any engine sentence a customer reads. */
+  say: (t: string | null | undefined) => string;
 };
+
+/** [ASM §6.4-P2] "giải ngân" never reaches a customer: "Giải ngân hạn mức …" is "Dùng hạn mức …", else "tiền về". */
+export const noDisburse = (t: string): string =>
+  t
+    .replace(/(G|g)iải ngân hạn mức/g, (_, g: string) => (g === 'G' ? 'D' : 'd') + 'ùng hạn mức')
+    .replace(/Giải ngân/g, 'Tiền về')
+    .replace(/giải ngân/g, 'tiền về');
+
+/** Who gets a document, said to the customer: "Khách nộp" → "Anh nộp". */
+export const plainWho = (who: string, h: string, H: string): string =>
+  who.replace(/^Khách; Bizziz soạn nháp/, `Bizziz soạn nháp, ${h} duyệt`).replace(/^Khách/, H);
 
 /** The three helpers for one forecast (`weeks[k - 1]` is week k) and one honorific ("anh", "chị"). */
 export function plainFor(weeks: readonly WeekSpan[], h: string): Plain {
@@ -35,7 +48,8 @@ export function plainFor(weeks: readonly WeekSpan[], h: string): Plain {
       .replace('Dữ liệu không có số tiền vốn chủ; chủ tự xoay được 0 ngày', 'Chưa có số liệu vốn chủ trong dữ liệu')
       .replace('Dữ liệu không có số tiền vốn chủ; chủ tự xoay được', 'Chưa có số liệu vốn chủ; ' + h + ' tự xoay thêm được')
       .replace('Đòi ', 'Liên hệ đòi ');
-  return { wkRange, plainNum, plainNL };
+  const say = (t: string | null | undefined) => noDisburse(plainNL(t).replace(/\b[A-Z]{2,4}-SME\d{4}-(\w+)/g, 'số $1'));
+  return { wkRange, plainNum, plainNL, say };
 }
 
 /**
@@ -50,5 +64,5 @@ export function forCustomer(n: TracedNumber, { wkRange }: Plain, caseRows: strin
     .replace(/min B\(k\)/g, 'số dư cuối tuần thấp nhất')
     .replace(/B\(0\)/g, 'số dư đầu kỳ')
     .replace(/\s*\((§[^)]*|ĐỀ XUẤT)\)/g, '');
-  return { ...n, source: { ...n.source, rows }, formula };
+  return { ...n, source: { ...n.source, rows }, formula: noDisburse(formula) };
 }

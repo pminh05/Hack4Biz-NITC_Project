@@ -34,3 +34,6 @@ export const daysBetween = (from: string, to: string): number =>
 
 /** 0 = Sunday … 6 = Saturday, for an ISO date. */
 export const weekday = (s: string): number => new Date(s + 'T00:00:00Z').getUTCDay();
+
+/** 0.1036 → '10,4%'. */
+export const pct = (x: number): string => (Math.round(x * 1000) / 10).toString().replace('.', ',') + '%';
