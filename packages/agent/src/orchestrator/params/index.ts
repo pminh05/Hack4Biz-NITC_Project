@@ -1,0 +1,77 @@
+// Block `params`: the ĐỀ XUẤT parameters [ASM §5.3], read and written with a history (params table,
+// append-only). Out of range: INVALID_INPUT (422). impact() shows the advice type of the seven sample cases
+// with the defaults and with the new values. Runs keep the params they used, so an approved run never changes.
+import { ParamsPatch, type Atom, type CaseData, type Params } from '@biz/contracts';
+import { DEFAULTS, resolveParams } from '../../../params.ts';
+import { evaluate } from '../../steps/index.ts';
+import type { Ctx } from '../context.ts';
+import { allow, fail, invalidParams, type Who } from '../errors.ts';
+import type { Store } from '../store/index.ts';
+import { SAMPLE_CASES, type ImpactRow } from '../types.ts';
+
+type Key = keyof Params;
+const KEYS = Object.keys(DEFAULTS) as Key[];
+const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+
+/** DEFAULTS with the latest stored value of each key. */
+export function currentParams(store: Store): Params {
+  const rows = store.all<{ key: string; value: string }>('SELECT key, value FROM params WHERE id IN (SELECT MAX(id) FROM params GROUP BY key)');
+  const over = Object.fromEntries(rows.filter((r) => KEYS.includes(r.key as Key)).map((r) => [r.key, JSON.parse(r.value)]));
+  return resolveParams(over);
+}
+
+export const getParams = (ctx: Ctx, who: Who) => (allow('getParams', who), { params: ctx.params() });
+
+/** Every change, newest first: key, value, who, when. */
+export const paramsHistory = (store: Store) =>
+  store.all<{ key: string; value: string; changed_by: string; at: string }>('SELECT key, value, changed_by, at FROM params ORDER BY id DESC')
+    .map((r) => ({ key: r.key, value: JSON.parse(r.value) as unknown, changedBy: r.changed_by, at: r.at }));
+
+export function setParams(ctx: Ctx, patch: Record<string, unknown>, who: Who): { params: Params; impact: ImpactRow[] } {
+  const a = allow('putParams', who);
+  if (!patch || typeof patch !== 'object' || Array.isArray(patch)) fail('INVALID_INPUT', 'Tham số phải là một object');
+  const unknown = Object.keys(patch).filter((k) => !KEYS.includes(k as Key));
+  if (unknown.length) fail('INVALID_INPUT', `Không có tham số: ${unknown.join(', ')}`);
+  const field = ParamsPatch.safeParse(patch);
+  if (!field.success) invalidParams(field.error);
+  const before = ctx.params();
+  let next: Params;
+  try {
+    next = resolveParams({ ...before, ...field.data });
+  } catch (e) {
+    invalidParams(e);
+  }
+  const changed = KEYS.filter((k) => !same(before[k], next[k]));
+  ctx.store.tx(() => {
+    for (const k of changed) {
+      ctx.store.run('INSERT INTO params (key, value, changed_by, at) VALUES (?, ?, ?, ?)', k, JSON.stringify(next[k]), a.name, ctx.store.now());
+      ctx.store.audit({ actor: a.name, role: a.role, caseId: null, action: `Đổi tham số ${k} thành ${JSON.stringify(next[k])}` });
+    }
+  });
+  return { params: next, impact: impact(ctx, next) };
+}
+
+/** Back to DEFAULTS, as one change per key that differs. */
+export const resetParams = (ctx: Ctx, who: Who) => setParams(ctx, { ...DEFAULTS }, who);
+
+const outcome = (data: CaseData, P: Params) => {
+  const r = evaluate(data, P);
+  return { type: r.type, topId: r.top?.id ?? null, need: r.cf.need };
+};
+
+/** One case's advice with the defaults and with P. */
+export function impactOf(caseId: string, data: CaseData, P: Params): ImpactRow {
+  const before = outcome(data, DEFAULTS), after = outcome(data, P);
+  return { caseId, before, after, changed: !same(before, after) };
+}
+
+/** The seven sample cases, each evaluated on its own data [ASM §Crit-Penalty]. Default P: current params. */
+export function impact(ctx: Ctx, P: Params = ctx.params()): ImpactRow[] {
+  return SAMPLE_CASES.map((id) => impactOf(id, ctx.loadCase(id), P));
+}
+
+// `pnpm atom impact --case SME1136 --params '{"submitDate":"2026-12-15"}'`: that case, defaults vs the patch.
+export const atom: Atom<ImpactRow> = {
+  name: 'impact',
+  run: ({ smeId, data, params }) => impactOf(smeId, data, resolveParams(params)),
+};

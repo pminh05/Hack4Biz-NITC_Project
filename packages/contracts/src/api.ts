@@ -132,7 +132,9 @@ export const AuditResponse = z.object({ events: z.array(AuditEvent) });
 
 // GET /selftest
 export const SelfTest = z.object({ id: z.string(), label: z.string(), pass: z.boolean(), detail: z.string() });
-export const SelfTestResponse = z.object({ tests: z.array(SelfTest) });
+// The practice-set tiles of Ops › Tests: 50/50 cash flows, 684/684 Appendix A pairs, 1350/1350 B(k) (P05).
+export const PracticeCheck = SelfTest.extend({ passed: z.number().int().min(0), total: z.number().int().min(0) });
+export const SelfTestResponse = z.object({ tests: z.array(SelfTest), practice: z.array(PracticeCheck).optional() });
 
 // Added for the demo: GET /cases, GET /runs/{runId}/trace, POST /demo/reset
 export const QueueItem = CaseSummary.extend({
