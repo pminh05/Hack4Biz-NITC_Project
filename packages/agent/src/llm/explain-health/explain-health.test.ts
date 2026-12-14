@@ -1,0 +1,60 @@
+import { HealthExplanation, LlmCall } from '@biz/contracts';
+import { describe, expect, it } from 'vitest';
+import { completion, evalCase, liveLlm, mockLlm, SITUATIONS } from '../test-support.ts';
+import { explainHealth } from './index.ts';
+
+describe('explainHealth [ASM §2-Q1] [ASM §2-Q2]', () => {
+  it.each(SITUATIONS)('%s mock mode: code-written explanation, passes the guard, no network', async (id) => {
+    const { llm, calls } = mockLlm();
+    const r = await explainHealth(evalCase(id), { llm, caseId: id });
+    expect(HealthExplanation.safeParse(r.output).success).toBe(true);
+    expect(r.call).toMatchObject({ job: 'explainHealth', caseId: id, mode: 'mock', model: 'mock', usedTemplate: true, promptVersion: 'explain-health@1.0.0' });
+    expect(r.call.guard).toEqual({ pass: true, failures: [] });
+    expect(calls).toEqual([r.call]);
+    expect(LlmCall.safeParse(r.call).success).toBe(true);
+  });
+
+  it('SME0007: says the balance never recovers and the date is assumed', async () => {
+    const { llm } = mockLlm();
+    const text = (await explainHealth(evalCase('SME0007'), { llm, caseId: 'SME0007' })).output.sentences.join(' ');
+    expect(text).toContain('chưa trở lại dương trong 26 tuần');
+    expect(text).toContain('tạm tính');
+  });
+
+  it('live: a clean answer is used as written', async () => {
+    const out = { title: 'Sắp thiếu tiền từ tuần 17/12–23/12', sentences: ['Số dư xuống âm từ tuần 17/12–23/12, thấp nhất −3,16 tỷ.', 'Anh/chị cần chuẩn bị khoảng 4,04 tỷ, đã gồm mức nên giữ 877 tr.'] };
+    const { llm, sent } = liveLlm(() => completion(out));
+    const r = await explainHealth(evalCase('SME1091'), { llm, caseId: 'SME1091' });
+    expect(r.output).toEqual(out);
+    expect(r.call).toMatchObject({ usedTemplate: false, guard: { pass: true }, tokensIn: 120, tokensOut: 40 });
+    const user = sent[0]!.body.messages[1].content as string;
+    expect(user).toContain('"display":"4,04 tỷ"');
+    expect(user).not.toMatch(/SME1091|"value"|"formula"/); // the model sees display strings only
+  });
+
+  it.each([
+    ['an invented number', ['Anh/chị cần chuẩn bị khoảng 4,5 tỷ.', 'Số dư âm 8 tuần.'], 'numbers'],
+    ['a banned phrase', ['Anh/chị chắc chắn được vay 4,04 tỷ.', 'Số dư âm 8 tuần.'], 'banned'],
+    ['an internal code', ['Số dư âm từ T3.', 'Số dư âm 8 tuần.'], 'banned'],
+  ] as const)('live: %s falls back to the template and records why', async (_, sentences, check) => {
+    const { llm, calls } = liveLlm(() => completion({ title: 'Thiếu tiền', sentences }));
+    const r = await explainHealth(evalCase('SME1091'), { llm, caseId: 'SME1091' });
+    expect(r.call.usedTemplate).toBe(true);
+    expect(r.call.guard.pass).toBe(false);
+    expect(r.call.guard.failures.map((f) => f.check)).toContain(check);
+    expect(r.output.title).toBe('Có thể thiếu tiền từ tuần 17/12');
+    expect(calls).toHaveLength(1);
+  });
+
+  it('live: a reply that is not the schema falls back to the template', async () => {
+    const { llm } = liveLlm(() => completion('Dạ, số dư sẽ âm.'));
+    const r = await explainHealth(evalCase('SME1136'), { llm, caseId: 'SME1136' });
+    expect(r.call).toMatchObject({ usedTemplate: true, guard: { pass: false, failures: [{ check: 'schema', detail: 'reply is not JSON' }] } });
+  });
+
+  it('live: a reply cut by max_tokens says so', async () => {
+    const { llm } = liveLlm(() => completion('{"title":"Có thể thiếu tiền","sentences":["Số dư', { finish: 'length' }));
+    const r = await explainHealth(evalCase('SME1136'), { llm, caseId: 'SME1136' });
+    expect(r.call.guard.failures).toEqual([{ check: 'schema', detail: 'reply is not JSON (cut at LLM_MAX_TOKENS)' }]);
+  });
+});

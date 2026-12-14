@@ -11,7 +11,8 @@
     "dev": "pnpm -r --parallel --filter=./apps/* --if-present run dev",
     "typecheck": "tsc --noEmit && pnpm -r --if-present run typecheck",
     "test": "vitest run",
-    "atom": "tsx tools/atom.ts"
+    "atom": "tsx tools/atom.ts",
+    "llm:eval": "tsx packages/agent/src/llm/eval.ts"
   },
   "repository": {
     "type": "git",
