@@ -1,10 +1,16 @@
 import type { Role } from '@biz/contracts';
 import type { ComponentType } from 'react';
 import {
-  FileText, House, Inbox, Layers, MessageSquare, ScrollText, ShieldCheck, SlidersHorizontal, TrendingUp, type LucideIcon,
+  Activity, FileText, House, Inbox, Layers, MessageSquare, ScrollText, ShieldCheck, SlidersHorizontal, TrendingUp, type LucideIcon,
 } from 'lucide-react';
 import { vi, type AppScreen, type ConsoleScreen } from './copy/vi.ts';
 import { Building } from './screens/Building.tsx';
+import { LogScreen } from './screens/console/LogScreen.tsx';
+import { ParamsScreen } from './screens/console/params/ParamsScreen.tsx';
+import { QueueScreen } from './screens/console/QueueScreen.tsx';
+import { ReviewScreen } from './screens/console/review/ReviewScreen.tsx';
+import { TestsScreen } from './screens/console/TestsScreen.tsx';
+import { TraceScreen } from './screens/console/trace/TraceScreen.tsx';
 import { Analyzing } from './screens/customer/Analyzing.tsx';
 import { Cash } from './screens/customer/Cash.tsx';
 import { Check } from './screens/customer/Check.tsx';
@@ -43,11 +49,12 @@ export const SCREENS: readonly ScreenDef[] = [
   app('plan', 'plan'),
   app('docs', 'plan'),
   app('ask', 'ask'),
-  con('queue', ['rm'], Inbox),
-  con('case', ['rm'], FileText),
-  con('params', ['ops'], SlidersHorizontal),
-  con('tests', ['ops'], ShieldCheck),
-  con('log', ['ops'], ScrollText),
+  con('queue', ['rm'], Inbox, QueueScreen),
+  con('case', ['rm'], FileText, ReviewScreen),
+  con('params', ['ops'], SlidersHorizontal, ParamsScreen),
+  con('tests', ['ops'], ShieldCheck, TestsScreen),
+  con('trace', ['ops'], Activity, TraceScreen),
+  con('log', ['ops', 'rm'], ScrollText, LogScreen),
 ];
 
 /** Where each role lands, and where an unknown or forbidden path sends it. */
