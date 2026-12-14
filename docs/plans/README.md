@@ -82,9 +82,9 @@ Mỗi lượt chạy một đợt. Hai plan trong đợt chạy song song, trừ
 | P02 | xong · hình ví đạt kiểm strict | a8ae42a |
 | P03 | xong · 50/50, 684/684, giống prototype trên 6750 lượt | cacf87c |
 | P04 | xong · 68 test, đã chạy thử OpenRouter thật | 20cdda3 |
-| P05 | đang chạy (đợt 3) | |
-| P06 | đang chạy (đợt 3) | |
-| P07 | chưa chạy | |
+| P05 | xong · 41 test, tự kiểm 13/13 | a6dcc7d |
+| P06 | xong · astryx doctor đạt 26/26 | 021fb44 |
+| P07 | đang chạy (đợt 4) | |
 | P08 | chưa chạy | |
 | P09 | chưa chạy | |
 | P10 | chưa chạy | |
@@ -99,3 +99,4 @@ Mỗi lượt chạy một đợt. Hai plan trong đợt chạy song song, trừ
 - Sau đợt 2: P05 phải gọi engine thật (`evaluate` trong `src/steps`), không dùng `src/llm/prototype.ts` (chỉ để test). Hàm định dạng đang có hai bản (`steps/format.ts`, `llm/format.ts`), gộp khi rảnh.
 - Sau đợt 2: vài chuỗi engine giữ nguyên từ prototype còn mã nội bộ ("ở T21", "(§AppA-7)"). P08, P09 không được hiện nguyên văn cho khách; dùng `plainNum` như prototype.
 - Sau đợt 2, chạy thử OpenRouter thật: `z-ai/glm-5.3:free` bị giới hạn lượt (HTTP 429) ở mọi lần gọi; `upstage/solar-mini-4-5` dùng được 93% câu trả lời, rẻ nhất. Nên cân nhắc đưa solar lên làm model chính trong `.env` (người dùng quyết).
+- Sau đợt 3: màn gắn vào router ở `apps/web/src/routes.ts` (thêm component làm tham số cuối của dòng trong `SCREENS`); màn không tự vẽ banner, dòng miễn trừ, tab hay PageHeader vì khung đã có. Gọi API bằng `useCase().act(...)` và `useApiData(...)`. Orchestrator: `createOrchestrator()` trong `@biz/agent`, lỗi `OrchestratorError` có `.code`, `.status`.
