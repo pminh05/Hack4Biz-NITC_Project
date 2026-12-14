@@ -87,9 +87,9 @@ Mỗi lượt chạy một đợt. Hai plan trong đợt chạy song song, trừ
 | P07 | xong · 20 test API, `pnpm dev` chạy cả hai | e8a29db |
 | P08 | xong · 6 màn khách, đi trọn SME0009, SME0007 | 37120d2 |
 | P09 | đang chạy (đợt 5) | |
-| P10 | đang chạy (chạy sớm, song song P08) | |
+| P10 | xong · duyệt, trả lại, tham số, 13/13, dấu vết agent | a20ecfd |
 | P11 | chưa chạy | |
-| P12 | chưa chạy | |
+| P12 | đang chạy (chạy sớm, song song P09) | |
 
 ## Ghi chú giữa các đợt
 
@@ -102,3 +102,4 @@ Mỗi lượt chạy một đợt. Hai plan trong đợt chạy song song, trừ
 - Sau đợt 3: màn gắn vào router ở `apps/web/src/routes.ts` (thêm component làm tham số cuối của dòng trong `SCREENS`); màn không tự vẽ banner, dòng miễn trừ, tab hay PageHeader vì khung đã có. Gọi API bằng `useCase().act(...)` và `useApiData(...)`. Orchestrator: `createOrchestrator()` trong `@biz/agent`, lỗi `OrchestratorError` có `.code`, `.status`.
 - Sau đợt 4 (P07): danh sách hồ sơ (`GET /cases`) có thêm `runId` của lượt đang chạy, để màn khách theo dõi lượt chạy lại sau khi chuyên viên trả hồ sơ. `LLM_MODE=mock` trong `.env` để demo không cần mạng.
 - Sau P08: màn khách mới gọi `useLanding(...)`, dùng `forCustomer` cho mọi con số hiện cho khách, `useApprovedDossier` để chỉ tải lời tư vấn sau khi duyệt. Còn mở: lịch chọn ngày hiện tiếng Anh; gói JS 1,86 MB (nên tách theo màn).
+- Sau P10: web đang giữ bản sao trần chi tiêu LLM và tham số mặc định vì API chưa trả hai thứ này; hàm định dạng có 4 bản (steps, llm, web lib, console) cần gộp. Kiểm thử chạy theo tham số hiện tại: đặt ngày nộp 15/12 thì §7-S4 trượt (12/13) là đúng.
