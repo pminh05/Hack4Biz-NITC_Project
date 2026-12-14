@@ -9,8 +9,9 @@
   },
   "scripts": {
     "dev": "pnpm -r --parallel --filter=./apps/* --if-present run dev",
-    "typecheck": "tsc --noEmit && pnpm -r --if-present run typecheck",
+    "typecheck": "tsc --noEmit && tsc -p tests/e2e --noEmit && pnpm -r --if-present run typecheck",
     "test": "vitest run",
+    "e2e": "playwright test -c tests/e2e",
     "atom": "tsx tools/atom.ts",
     "llm:eval": "tsx packages/agent/src/llm/eval.ts"
   },
@@ -26,6 +27,7 @@
   "devDependencies": {
     "@biz/contracts": "workspace:*",
     "@biz/data": "workspace:*",
+    "@playwright/test": "^1.66.0",
     "@types/node": "^24.19.5",
     "tsx": "^4.23.16",
     "typescript": "~6.0.3",
