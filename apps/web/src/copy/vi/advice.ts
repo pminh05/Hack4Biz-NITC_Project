@@ -62,6 +62,7 @@ export const advice = {
     whyCrit: ', kịp khoản chi lớn ngày {date}',
     whyVs: 'So với {name} ({provider}): {diff}.',
     cheaper: 'rẻ hơn khoảng {x}',
+    cheaperLabel: 'Chi phí thấp hơn {name}',
     more: 'được nhiều tiền hơn',
     fits: 'hợp hơn với nguồn trả',
     riskGroup: {
@@ -83,6 +84,7 @@ export const advice = {
     notFit: 'Chưa phù hợp',
     ifNoLoan: 'Nếu không muốn vay',
     nlSum: 'Gộp lại được khoảng {sum}, nếu đối tác đồng ý.',
+    nlSumLabel: 'Gộp các cách không cần vay',
     nlConfirm: 'Mỗi cách cần {h} xác nhận với đối tác.',
     about: 'Khoảng {x}',
     noNumber: 'Chưa có số',

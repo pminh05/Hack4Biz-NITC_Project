@@ -1,5 +1,6 @@
-// [ASM §6.4-P2] The one list of words a customer must never read, and the internal codes that never reach a
-// customer screen. Pure functions, so the guard, the self-test, the console and the copy test share them.
+// [ASM §6.4-P2] The one list of words a customer must never read, the internal codes that never reach a
+// customer screen, and the one way to say an engine sentence to the customer. Pure functions, so the guard, the
+// self-test, the server's customer view, the console and the copy test share them.
 
 const foldChar = (ch: string) => ch.normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
 
@@ -41,3 +42,36 @@ const CODES = /\bSME\d{3,4}\b|\bT\d{1,2}\b|§|\b(?:AR|AP|DH|TX)-[\w-]+/g;
 
 /** Internal codes in a text a customer would read. */
 export const findCodes = (text: string): string[] => text.match(CODES) ?? [];
+
+/** A forecast week: number k and its first day (ISO). */
+export type WeekStart = { k: number; start: string };
+
+const dm = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
+
+/**
+ * One engine sentence in customer words: "Đơn DH-SME1136-01 … ở T21 (§AppA-7)" → "Đơn số 01 … từ tuần 22/04".
+ * The server runs every string the owner and the accountant read through it; the RM's "Khách sẽ thấy" runs the
+ * raw strings through it too, so the RM reads what the customer will (P12 finding 10). Engine sentences keep the
+ * prototype's words, so record ids, rule codes, week codes and "giải ngân" become plain words here.
+ */
+export function plainText(text: string, weeks: readonly WeekStart[]): string {
+  const week = (k: string) => {
+    const w = weeks.find((x) => x.k === Number(k));
+    return w ? `tuần ${dm(w.start)}` : 'tuần đó';
+  };
+  return text
+    // P12 finding 22: whether to borrow is the advice itself [ASM §6.4-P1]; the need formula keeps to the figures.
+    .replace(/, không đề xuất vay chỉ để lấp buffer/g, '; mức nên giữ tính riêng')
+    .replace(/\s*\((?:§[^)]*|ĐỀ XUẤT)\)/g, '')
+    .replace(/\s*§[\w.-]+/g, '')
+    .replace(/\bAR-[\w-]+ của (KH-\d+)/g, 'Hóa đơn của khách $1')
+    .replace(/\bAP-[\w-]+ của (NCC-\d+)/g, 'Hóa đơn của nhà cung cấp $1')
+    .replace(/\b(?:AR|AP|DH|TX)-SME\d{3,4}-(\w+)/g, 'số $1')
+    .replace(/\b(?:AR|AP|DH|TX)-[\w-]+/g, 'chứng từ')
+    .replace(/\bSME\d{3,4}\b/g, 'doanh nghiệp')
+    .replace(/ở T(\d{1,2})\b/g, (_, k: string) => `từ ${week(k)}`)
+    .replace(/\bT(\d{1,2})\b/g, (_, k: string) => week(k))
+    .replace(/(G|g)iải ngân hạn mức/g, (_, g: string) => `${g === 'G' ? 'D' : 'd'}ùng hạn mức`)
+    .replace(/Giải ngân|GIẢI NGÂN/g, 'Tiền về')
+    .replace(/giải ngân/g, 'tiền về');
+}

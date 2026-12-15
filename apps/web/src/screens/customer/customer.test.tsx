@@ -93,6 +93,27 @@ test('no shortfall (SME0119): no warning to borrow, the buffer kept apart, plain
   plainOnly(pageText());
 });
 
+// P12 finding 27: the days the buffer covers come from the server with their source [ASM §6.4-P5].
+test('Dòng tiền: the days of operating cost the buffer covers are a figure with its source', async () => {
+  api((p) => {
+    if (p === '/cases') return { body: { cases: [item('SME0119', 'pending', 'r-1')] } };
+    if (p === '/runs/r-1') return { body: run(9, 'done') };
+    if (p === '/cases/SME0119/health') return { body: health119 };
+  });
+  open('/app/cash?role=owner&case=SME0119&frame=web');
+  expect(await screen.findByRole('heading', { name: 'Dòng tiền' })).toBeTruthy();
+  const page = document.body.cloneNode(true) as HTMLElement;
+  page.querySelectorAll('dialog').forEach((d) => d.remove()); // the closed "Con số này từ đâu?" sheets
+  expect(page.textContent).toContain('Đủ chi 14 ngày vận hành');
+  const days = screen.getAllByRole('button', { name: '14 ngày, xem nguồn và cách tính' });
+  expect(days).toHaveLength(2); // the buffer tile and "Mức nên giữ là gì?"
+  fireEvent.click(days[0]!);
+  const sheet = (await screen.findByRole('dialog', { name: 'Con số này từ đâu?' })).textContent ?? '';
+  expect(sheet).toContain('Mức nên giữ 760.106.000 ₫ × 30 / chi phí vận hành tháng 1.628.798.000 ₫ = 14 ngày');
+  expect(sheet).toContain('chi_phi_van_hanh_thang_vnd');
+  plainOnly(pageText());
+});
+
 test('server error: Dòng tiền says what failed and loads again on retry', async () => {
   let isDown = true;
   api((p) => {

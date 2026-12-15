@@ -3,10 +3,12 @@ import { beforeEach, expect, test, vi } from 'vitest';
 import { ApiFailure, type Res } from '../../api.ts';
 import { vi as copy } from '../../copy/vi.ts';
 import { renderApp } from '../../test/render.tsx';
+import { short } from '../../lib/format.ts';
 import { customerSafe } from '../../lib/plain.ts';
 import { CustomValue } from './params/CustomValue.tsx';
 import { DecisionCard } from './review/DecisionCard.tsx';
 import { Preview } from './review/Preview.tsx';
+import sme1136 from './review/sme1136.preview.json';
 
 // P10 rules: return needs a reason, "Duyệt" approves the advice and never a loan [ASM §6.4-P1], [ASM §6.4-P2],
 // params outside their range are refused [ASM §5.3].
@@ -75,6 +77,18 @@ test('no wording implies a loan approval: console copy, decision card, customer 
   expect(text).toContain('khoảng 3,89 tỷ');
   expect(text).toContain('từ tuần 22/04');
   expect(customerSafe(preview.textContent ?? '')).toBe(true); // what the customer will read, by the shared list
+});
+
+// P12 finding 10: real responses of SME1136 approved with an RM note naming an order ("DH-SME1136-01", "T21",
+// "§AppA-7"), as the RM and as the owner (captured from the API, LLM mock). The preview reads as the owner's.
+test('"Khách sẽ thấy" shows the very words the owner gets for the same case', () => {
+  const { weeks, rm, owner } = sme1136;
+  const P = copy.console.review.preview;
+  renderApp(<Preview d={rm as unknown as Res<'dossier'>} weeks={weeks} />, '/console/case?role=rm&case=SME1136');
+  expect(owner.rmNote).toBe('Anh gửi giúp hợp đồng của đơn số 01 trước tuần 22/04.');
+  expect(screen.getByRole('heading', { level: 4 }).textContent).toBe(P.loan(owner.top.name, owner.top.provider, short(owner.top.amount)));
+  expect(screen.getByText(owner.draft.rationale)).toBeTruthy();
+  expect(screen.getByText(owner.rmNote)).toBeTruthy();
 });
 
 test('a parameter out of range shows an error; the server refusal shows on the field', async () => {

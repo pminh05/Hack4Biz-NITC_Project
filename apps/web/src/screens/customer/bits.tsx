@@ -47,7 +47,7 @@ export function Pill({ tone, isOnSurface, children }: { tone: Tone; isOnSurface?
 }
 
 /** A labelled figure: label, the traced number, one line under it. */
-export function Figure({ label, value, sub, tone, size = 'xl' }: { label: string; value: TracedNumber; sub?: string; tone?: Tone; size?: 'xl' | '2xl' }) {
+export function Figure({ label, value, sub, tone, size = 'xl' }: { label: string; value: TracedNumber; sub?: ReactNode; tone?: Tone; size?: 'xl' | '2xl' }) {
   return (
     <VStack gap={0.5}>
       <Text type="supporting" color="secondary">{label}</Text>

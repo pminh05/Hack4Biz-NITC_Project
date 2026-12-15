@@ -8,12 +8,14 @@ import { List, ListItem } from '@astryxdesign/core/List';
 import { Text } from '@astryxdesign/core/Text';
 import { VStack } from '@astryxdesign/core/VStack';
 import { Info } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { vi } from '../../copy/vi.ts';
 import { dm, dmy, short } from '../../lib/format.ts';
 import { useLanding } from '../../lib/landing.ts';
 import { usePhoneApp } from '../../lib/persona.ts';
-import { fill } from '../../lib/tpl.tsx';
+import { fill, tpl } from '../../lib/tpl.tsx';
 import { Bizziz, stateFor } from '../../parts/Bizziz.ts';
+import { Num } from '../../parts/Num.tsx';
 import { Callout, Figure, Ink, type Tone } from './bits.tsx';
 import { CashChart } from './CashChart.tsx';
 import { LoadError, Loading, Locked } from './States.tsx';
@@ -21,6 +23,9 @@ import { useForecast, type ForecastView } from './useForecast.ts';
 import { WeekList } from './WeekList.tsx';
 
 const copy = vi.app.cash;
+
+/** The days of operating cost the buffer covers, from the server with its source [ASM §6.4-P5]. */
+const daysOf = (view: ForecastView) => view.bufferDays && <Num value={view.bufferDays} label={copy.bufferDays} />;
 
 /** Four figures: money now, the lowest week, the buffer, what to prepare. */
 function Tiles({ view, isPhone }: { view: ForecastView; isPhone: boolean }) {
@@ -31,10 +36,11 @@ function Tiles({ view, isPhone }: { view: ForecastView; isPhone: boolean }) {
     source: { table: 'weekly_cashflow_forecast', column: 'so_du_cuoi_tuan', rows: copy.noNeedSub },
     formula: copy.noNeedTrace,
   };
-  const tiles: { k: keyof typeof copy.tiles; value: TracedNumber | null; sub: string; tone?: Tone }[] = [
+  const days = daysOf(view);
+  const tiles: { k: keyof typeof copy.tiles; value: TracedNumber | null; sub?: ReactNode; tone?: Tone }[] = [
     { k: 'now', value: num('b0'), sub: fill(copy.tiles.now[1], { date: dm(view.assess) }) },
     { k: 'low', value: num('minB'), sub: fill(copy.tiles.low[1], { range: plain.wkRange(f.minWeek) }), tone: f.minB < 0 ? 'error' : undefined },
-    { k: 'buffer', value: num('buffer'), sub: fill(copy.tiles.buffer[1], { n: view.bufferDays }), tone: 'info' },
+    { k: 'buffer', value: num('buffer'), sub: days ? tpl(copy.tiles.buffer[1], { n: days }) : undefined, tone: 'info' },
     { k: 'need', value: f.need > 0 ? num('need') : none, sub: f.need > 0 ? copy.tiles.need[1] : copy.noNeedSub },
   ];
   return (
@@ -89,6 +95,8 @@ export function Cash() {
   if (error) return <LoadError error={error} />;
   if (!view) return <Loading />;
   const last = view.wk(26);
+  const days = daysOf(view);
+  const buffer = short(view.f.buffer);
   return (
     <VStack gap={4}>
       <VStack gap={1}>
@@ -125,7 +133,9 @@ export function Cash() {
           <Ink tone="info"><Icon icon={Info} size="md" /></Ink>
           <VStack gap={0.5}>
             <Text weight="semibold">{copy.bufferWhat}</Text>
-            <Text type="supporting" color="secondary">{fill(copy.bufferText, { n: view.bufferDays, buffer: short(view.f.buffer) })}</Text>
+            <Text type="supporting" color="secondary">
+              {days ? tpl(copy.bufferText, { n: days, buffer }) : fill(copy.bufferTextNoDays, { buffer })}
+            </Text>
           </VStack>
         </HStack>
       </Card>

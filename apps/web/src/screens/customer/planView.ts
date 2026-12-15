@@ -50,11 +50,6 @@ export function offerOf(d: Dossier, v: ForecastView) {
       ? plain.plainNum(repay.name).replace(/Dòng tiền tự hồi phục trên mức nên giữ/, copy.repayRecover)
       : fill(copy.repayOn, { name: plain.say(repay.name), date: dmy(repay.date) });
   const second = d.ranking.find((e) => e.feasible && e.id !== top.id);
-  const diff = !second
-    ? ''
-    : second.cost != null && top.cost != null && second.cost > top.cost
-      ? fill(copy.cheaper, { x: short(second.cost - top.cost) })
-      : second.amount < top.amount ? copy.more : copy.fits;
   return {
     name: top.name,
     provider: top.provider,
@@ -78,8 +73,11 @@ export function offerOf(d: Dossier, v: ForecastView) {
     why: [
       fill(copy.whyCover, { pct: percent(top.cover), cost: top.cost == null ? '—' : short(top.cost) }),
       fill(copy.whyTime, { disb: dmy(top.disb), crit: critical ? fill(copy.whyCrit, { date: critical }) : '' }),
-      ...(second ? [fill(copy.whyVs, { name: second.name, provider: second.provider, diff })] : []),
     ],
+    /** The next feasible option: how much cheaper the lead one is (the server's figure), else more money or a better fit. */
+    vs: second
+      ? { name: second.name, provider: second.provider, cheaperBy: d.cheaperBy ? clean(d.cheaperBy) : null, other: second.amount < top.amount ? copy.more : copy.fits }
+      : null,
     risks: [
       riskOf(top, v) + '.',
       ...(an.topShare > 0.4 && an.topCust ? [fill(copy.riskConc, { who: an.topCust, pct: pct(an.topShare) })] : []),
@@ -125,7 +123,8 @@ export const actsOf = (d: Dossier, v: ForecastView) =>
   }));
 export type Act = ReturnType<typeof actsOf>[number];
 
-export const actsSum = (acts: Act[]) => acts.reduce((s, a) => s + Number(a.amount?.value ?? 0), 0);
+/** What the non-loan options with an amount add up to, worked out by the server with its source [ASM §6.4-P5]. */
+export const nonLoanTotalOf = (d: Dossier): TracedNumber | null => (d.nonLoanTotal ? plainTrace(d.nonLoanTotal, vi.app.caseRows) : null);
 
 /** [ASM §6.3] the closest VPBank option and when it would be the better one. */
 export function vpbLines(d: Dossier, v: ForecastView): string[] {

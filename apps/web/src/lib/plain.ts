@@ -1,14 +1,13 @@
 import { findBanned, findCodes, type TracedNumber } from '@biz/contracts';
 import { dm, short } from './format.ts';
 
-// Words of the engine said plainly, for the few rules the server does not apply. The server already cleans
-// every string the owner and the accountant read (packages/agent/src/orchestrator/view/customer.ts: record ids,
-// rule and week codes, "giải ngân") [ASM §6.4-P2]. What stays here, from plainNum and plainNL of
-// ref/prototype/main_logic.js: "5.306.000.000 ₫" as "5,31 tỷ", "buffer" as "mức nên giữ", a few engine phrases
-// in the customer's voice, the formulas of "Con số này từ đâu?", and the RM screens that get raw strings.
+// Presentation only. The server cleans every string the owner and the accountant read with plainText of
+// @biz/contracts (record ids, rule and week codes, "giải ngân"), and the RM's "Khách sẽ thấy" calls that same
+// function [ASM §6.4-P2]. What stays here, from plainNum and plainNL of ref/prototype/main_logic.js:
+// "5.306.000.000 ₫" as "5,31 tỷ", "buffer" as "mức nên giữ", a few engine phrases in the customer's voice, the
+// formulas of "Con số này từ đâu?", and the RM screens' own reading of raw strings (no § codes).
 
 export type WeekSpan = { start: string; end: string };
-type WeekStart = { k: number; start: string };
 
 /** Short amounts and plain words: "5.306.000.000 ₫" → "5,31 tỷ", "TSBĐ", "buffer". */
 export const plainNum = (t: string | null | undefined): string =>
@@ -64,23 +63,6 @@ export const noCodes = (t: string): string => t.replace(/\s*\(§[^)]*\)/g, '').r
 
 /** A traced figure with its formula cleaned of § codes, for <Num> on RM screens. */
 export const clean = (n: TracedNumber): TracedNumber => ({ ...n, formula: noCodes(n.formula) });
-
-/**
- * The RM's "Khách sẽ thấy": a raw sentence as the customer app would show it, the server's cleaning (week
- * codes, "giải ngân") plus plainNum. Lines still unsafe are left out with customerSafe.
- */
-export function preview(text: string, weeks: readonly WeekStart[] = []): string {
-  const day = (k: string) => {
-    const w = weeks.find((x) => x.k === Number(k));
-    return w ? `tuần ${dm(w.start)}` : 'tuần đó';
-  };
-  return plainNum(noCodes(text))
-    .replace(/ở T(\d{1,2})\b/g, (_, k: string) => `từ ${day(k)}`)
-    .replace(/\bT(\d{1,2})\b/g, (_, k: string) => day(k))
-    .replace(/(G|g)iải ngân hạn mức/g, (_, g: string) => `${g === 'G' ? 'D' : 'd'}ùng hạn mức`)
-    .replace(/Giải ngân/g, 'Tiền về')
-    .replace(/giải ngân/g, 'tiền về');
-}
 
 /** [ASM §6.4-P2] No wording of a loan decision and no internal code: the one list of @biz/contracts. */
 export const customerSafe = (t: string): boolean => !findBanned(t).length && !findCodes(t).length;

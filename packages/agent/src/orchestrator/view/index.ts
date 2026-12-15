@@ -15,6 +15,7 @@ import { recoverSoon, runParams } from '../run/index.ts';
 import type { CaseState } from '../store/index.ts';
 import { SAMPLE_CASES, type Cases, type Consent, type Dossier, type Edit, type Health, type RunTrace, type RunView, type Snapshot } from '../types.ts';
 import { forCustomer, isSme, neutralSteps } from './customer.ts';
+import { bufferDays, cheaperBy, nonLoanTotal } from './figures.ts';
 import { assumptions, dossierKpis, healthKpis, snapshotItems } from './kpis.ts';
 
 /** [ASM §6.4-P1] The RM sees the draft to review it; the SME side sees it only once approved. */
@@ -74,7 +75,7 @@ async function healthOf(ctx: Ctx, st: CaseState, role: Role): Promise<Health | n
   const o = st.doneRunId ? await outputs(ctx.store, st.doneRunId) : null;
   if (!o) return null;
   const r = o.result;
-  const out = { caseId: st.caseId, runId: st.doneRunId!, forecast: r.cf, metrics: r.an, causes: r.causes, kpis: healthKpis(r), assumptions: assumptions(r), explanation: o.explanation };
+  const out = { caseId: st.caseId, runId: st.doneRunId!, forecast: r.cf, metrics: r.an, causes: r.causes, kpis: healthKpis(r), bufferDays: bufferDays(r), assumptions: assumptions(r), explanation: o.explanation };
   return isSme(role) ? forCustomer(out, r.cf.weeks) : out;
 }
 
@@ -85,7 +86,7 @@ async function dossierOf(ctx: Ctx, st: CaseState, role: Role): Promise<Dossier |
   const out: Dossier = {
     caseId: st.caseId, runId: run.runId, status: st.status, type: r.type, top: r.top, ranking: r.eligible, excluded: r.excluded,
     vpb: r.vpb, gate: r.gate, nonLoan: r.nonLoan, docs: r.docs, conditional: r.conditional, remaining: r.remaining,
-    kpis: dossierKpis(r), draft: o.draft, rmNote: run.approvedAt ? run.rmNote ?? '' : st.rmNote,
+    kpis: dossierKpis(r), cheaperBy: cheaperBy(r), nonLoanTotal: nonLoanTotal(r), draft: o.draft, rmNote: run.approvedAt ? run.rmNote ?? '' : st.rmNote,
   };
   return isSme(role) ? forCustomer(out, r.cf.weeks) : out;
 }

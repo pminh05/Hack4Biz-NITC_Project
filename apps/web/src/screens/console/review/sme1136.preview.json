@@ -1,0 +1,136 @@
+{
+  "case": "SME1136",
+  "note": "Anh gửi giúp hợp đồng của đơn DH-SME1136-01 trước T21 (§AppA-7).",
+  "weeks": [
+    {
+      "k": 1,
+      "start": "2026-12-03"
+    },
+    {
+      "k": 2,
+      "start": "2026-12-10"
+    },
+    {
+      "k": 3,
+      "start": "2026-12-17"
+    },
+    {
+      "k": 4,
+      "start": "2026-12-24"
+    },
+    {
+      "k": 5,
+      "start": "2026-12-31"
+    },
+    {
+      "k": 6,
+      "start": "2027-01-07"
+    },
+    {
+      "k": 7,
+      "start": "2027-01-14"
+    },
+    {
+      "k": 8,
+      "start": "2027-01-21"
+    },
+    {
+      "k": 9,
+      "start": "2027-01-28"
+    },
+    {
+      "k": 10,
+      "start": "2027-02-04"
+    },
+    {
+      "k": 11,
+      "start": "2027-02-11"
+    },
+    {
+      "k": 12,
+      "start": "2027-02-18"
+    },
+    {
+      "k": 13,
+      "start": "2027-02-25"
+    },
+    {
+      "k": 14,
+      "start": "2027-03-04"
+    },
+    {
+      "k": 15,
+      "start": "2027-03-11"
+    },
+    {
+      "k": 16,
+      "start": "2027-03-18"
+    },
+    {
+      "k": 17,
+      "start": "2027-03-25"
+    },
+    {
+      "k": 18,
+      "start": "2027-04-01"
+    },
+    {
+      "k": 19,
+      "start": "2027-04-08"
+    },
+    {
+      "k": 20,
+      "start": "2027-04-15"
+    },
+    {
+      "k": 21,
+      "start": "2027-04-22"
+    },
+    {
+      "k": 22,
+      "start": "2027-04-29"
+    },
+    {
+      "k": 23,
+      "start": "2027-05-06"
+    },
+    {
+      "k": 24,
+      "start": "2027-05-13"
+    },
+    {
+      "k": 25,
+      "start": "2027-05-20"
+    },
+    {
+      "k": 26,
+      "start": "2027-05-27"
+    }
+  ],
+  "rm": {
+    "type": "borrow",
+    "status": "approved",
+    "top": {
+      "name": "Tài trợ đơn hàng VPBank",
+      "provider": "VPBank",
+      "amount": 3890000000
+    },
+    "draft": {
+      "rationale": "Đề xuất Tài trợ đơn hàng VPBank (VPBank), khoảng 3,89 tỷ, phủ 100% số tiền cần 3,89 tỷ, chi phí ước tính 129 tr. Nộp trước 11/12/2026 thì tiền về kịp khoản chi 23/12/2026. Nếu nộp ngay ngày đánh giá 03/12/2026, tiền về khoảng 15/12/2026. Đây là tư vấn, chưa phải quyết định cấp tín dụng."
+    },
+    "rmNote": "Anh gửi giúp hợp đồng của đơn DH-SME1136-01 trước T21 (§AppA-7)."
+  },
+  "owner": {
+    "type": "borrow",
+    "status": "approved",
+    "top": {
+      "name": "Tài trợ đơn hàng VPBank",
+      "provider": "VPBank",
+      "amount": 3890000000
+    },
+    "draft": {
+      "rationale": "Đề xuất Tài trợ đơn hàng VPBank (VPBank), khoảng 3,89 tỷ, phủ 100% số tiền cần 3,89 tỷ, chi phí ước tính 129 tr. Nộp trước 11/12/2026 thì tiền về kịp khoản chi 23/12/2026. Nếu nộp ngay ngày đánh giá 03/12/2026, tiền về khoảng 15/12/2026. Đây là tư vấn, chưa phải quyết định cấp tín dụng."
+    },
+    "rmNote": "Anh gửi giúp hợp đồng của đơn số 01 trước tuần 22/04."
+  }
+}

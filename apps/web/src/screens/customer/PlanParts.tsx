@@ -55,7 +55,7 @@ export function AdviceCard({ strip, tone, over, type, children }: { strip: Tone;
 }
 
 /** A titled card in the side column. */
-export function SideCard({ title, sub, children }: { title: string; sub?: string; children: ReactNode }) {
+export function SideCard({ title, sub, children }: { title: string; sub?: ReactNode; children: ReactNode }) {
   return (
     <Card padding={5}>
       <VStack gap={3}>
@@ -70,11 +70,11 @@ export function SideCard({ title, sub, children }: { title: string; sub?: string
 }
 
 /** A plain bulleted list of sentences. */
-export function Bullets({ items }: { items: readonly string[] }) {
+export function Bullets({ items }: { items: readonly ReactNode[] }) {
   return (
     <List listStyle="disc" density="compact">
-      {items.map((x) => (
-        <ListItem key={x} label={<Text textWrap="pretty">{x}</Text>} />
+      {items.map((x, i) => (
+        <ListItem key={i} label={<Text textWrap="pretty">{x}</Text>} />
       ))}
     </List>
   );

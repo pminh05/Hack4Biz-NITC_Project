@@ -89,7 +89,7 @@ Mỗi lượt chạy một đợt. Hai plan trong đợt chạy song song, trừ
 | P09 | xong · 4 hồ sơ đi trọn, chat 6 câu mẫu | 0e151e2 |
 | P10 | xong · duyệt, trả lại, tham số, 13/13, dấu vết agent | a20ecfd |
 | P11 | xong · 18/18 test Playwright đạt | b7209b0 |
-| P12 | xong · 2 nghiêm trọng, 6 quan trọng, 11 nhỏ; đã sửa hết | 6698589, 0b2a755, 3b14b13 |
+| P12 | xong · 2 lượt review, 28 lỗi (2 nghiêm trọng, 9 quan trọng, 17 nhỏ); đã sửa hết | 6698589, 0b2a755, 3b14b13, b34be45, dde8997, (commit lỗi 10, 27) |
 
 ## Ghi chú giữa các đợt
 

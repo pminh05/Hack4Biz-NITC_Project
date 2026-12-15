@@ -11,12 +11,12 @@ import { Clock } from 'lucide-react';
 import { Fragment } from 'react';
 import { vi } from '../../copy/vi.ts';
 import { useDemo } from '../../demo/state.ts';
-import { fill } from '../../lib/tpl.tsx';
+import { fill, tpl } from '../../lib/tpl.tsx';
 import { Num } from '../../parts/Num.tsx';
 import { Callout, Pill } from './bits.tsx';
 import { ActsCard, NotEligibleCard, RmNote } from './NoLoan.tsx';
 import { AdviceCard, Bullets, SideCard, Stat, TwoCol } from './PlanParts.tsx';
-import { actsOf, offerOf, othersOf, vpbLines, type Dossier, type Offer } from './planView.ts';
+import { actsOf, nonLoanTotalOf, offerOf, othersOf, vpbLines, type Dossier, type Offer } from './planView.ts';
 import { useDocTicks } from './usePlan.ts';
 import type { ForecastView } from './useForecast.ts';
 
@@ -56,6 +56,14 @@ function OfferCard({ d, offer }: { d: Dossier; offer: Offer }) {
       </HStack>
     </AdviceCard>
   );
+}
+
+/** Why this option, the comparison with the next one last: "rẻ hơn khoảng X" is a traced figure [ASM §6.4-P5]. */
+function whyOf(offer: Offer) {
+  const vs = offer.vs;
+  if (!vs) return offer.why;
+  const diff = vs.cheaperBy ? tpl(copy.cheaper, { x: <Num value={vs.cheaperBy} label={fill(copy.cheaperLabel, { name: vs.name })} /> }) : vs.other;
+  return [...offer.why, tpl(copy.whyVs, { name: vs.name, provider: vs.provider, diff })];
 }
 
 /** Other eligible options with amount, cost and how soon the cash comes; each with a verdict. */
@@ -108,7 +116,7 @@ export function OfferView({ d, v }: { d: Dossier; v: ForecastView }) {
         <Card padding={5}>
           <VStack gap={3}>
             <Text size="lg" weight="semibold">{copy.why}</Text>
-            <Bullets items={offer.why} />
+            <Bullets items={whyOf(offer)} />
             <Text size="lg" weight="semibold">{copy.risks}</Text>
             <Bullets items={offer.risks} />
           </VStack>
@@ -119,7 +127,7 @@ export function OfferView({ d, v }: { d: Dossier; v: ForecastView }) {
   const right = (
     <VStack gap={4}>
       <Others d={d} v={v} />
-      <ActsCard title={copy.ifNoLoan} acts={acts.slice(0, 3)} />
+      <ActsCard title={copy.ifNoLoan} acts={acts.slice(0, 3)} total={nonLoanTotalOf(d)} />
       {vpb.length > 0 && (
         <SideCard title={copy.vpb}>
           <Bullets items={vpb} />

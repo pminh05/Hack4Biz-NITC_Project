@@ -1,3 +1,4 @@
+import { plainText, type WeekStart } from '@biz/contracts';
 import { Button } from '@astryxdesign/core/Button';
 import { Card } from '@astryxdesign/core/Card';
 import { Heading } from '@astryxdesign/core/Heading';
@@ -8,12 +9,12 @@ import type { Res } from '../../../api.ts';
 import { vi } from '../../../copy/vi.ts';
 import { useDemo } from '../../../demo/state.ts';
 import { short } from '../../../lib/format.ts';
-import { customerSafe, preview } from '../../../lib/plain.ts';
+import { customerSafe } from '../../../lib/plain.ts';
 import { TypeToken } from '../Tokens.tsx';
 
-// "Khách sẽ thấy": the advice in the customer's words, as the app shows it after approval. Engine strings
-// go through `preview` (no T-weeks, no § codes, short amounts) and any line still unsafe is left out
-// [ASM §6.4-P2].
+// "Khách sẽ thấy": the advice in the customer's words, as the app shows it after approval. Raw strings go
+// through plainText of @biz/contracts, the very function the server cleans the owner's dossier with, so the RM
+// reads what the customer gets (P12 finding 10); a line still unsafe is left out [ASM §6.4-P2].
 
 const T = vi.console.review.preview;
 type Dossier = Res<'dossier'>;
@@ -24,9 +25,9 @@ export function customerLine(d: Dossier): string {
   return T.line[d.type];
 }
 
-export function Preview({ d, weeks }: { d: Dossier; weeks: readonly { k: number; start: string }[] }) {
+export function Preview({ d, weeks }: { d: Dossier; weeks: readonly WeekStart[] }) {
   const { set } = useDemo();
-  const say = (t: string | undefined) => (t ? preview(t, weeks) : '');
+  const say = (t: string | undefined) => (t ? plainText(t, weeks) : '');
   const line = say(customerLine(d));
   const body = [say(d.draft?.rationale)].filter((x) => x && customerSafe(x));
   const note = say(d.rmNote);

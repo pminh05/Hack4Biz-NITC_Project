@@ -1,13 +1,12 @@
 // Block `selftest`: the 13 checks of the prototype's Ops › Tests screen (ref/prototype/main_logic.js), on the
 // engine with the current params, plus the practice-set tiles 50/50, 684/684 and 1350/1350.
 // [ASM §Crit-MVP] [ASM §6.4] [ASM §7]
-import { BANNED_PHRASES, CaseStatus, findBanned, type Atom, type CaseData, type RecoType } from '@biz/contracts';
+import { BANNED_PHRASES, CaseStatus, findBanned, plainText, type Atom, type CaseData, type RecoType } from '@biz/contracts';
 import { createLlm, draftDossier, explainHealth, llmConfig } from '../../llm/index.ts';
 import { evaluate, short, type Evaluated } from '../../steps/index.ts';
 import type { Ctx } from '../context.ts';
 import { allow, type Who } from '../errors.ts';
 import { SAMPLE_CASES, type SelfTest } from '../types.ts';
-import { plainText } from '../view/customer.ts';
 import { seesAdvice } from '../view/index.ts';
 import { liveChecks } from './live.ts';
 import { practiceChecks, type PracticeCheck } from './practice.ts';

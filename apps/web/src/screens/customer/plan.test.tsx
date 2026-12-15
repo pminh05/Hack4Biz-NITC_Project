@@ -106,6 +106,38 @@ test('no_borrow (SME0007): the reasons, then the plan without a loan', async () 
   plainOnly();
 });
 
+// P12 finding 27: the server sends these figures with their source [ASM §6.4-P5]; a tap shows where they come from.
+/** The page as read, without the closed "Con số này từ đâu?" sheets (each <Num> keeps one in a <dialog>). */
+const seen = () => {
+  const page = document.body.cloneNode(true) as HTMLElement;
+  page.querySelectorAll('dialog').forEach((d) => d.remove());
+  return page.textContent ?? '';
+};
+async function sourceOf(display: string) {
+  fireEvent.click(screen.getAllByRole('button', { name: `${display}, xem nguồn và cách tính` })[0]!);
+  const sheet = (await screen.findByRole('dialog', { name: 'Con số này từ đâu?' })).textContent ?? '';
+  fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Escape' });
+  return sheet;
+}
+
+test('the plan\'s "cheaper by" and non-loan total are the server\'s figures, with their source', async () => {
+  api('SME0009', 'approved', health9, (p) => (p === '/cases/SME0009/dossier' ? { body: dossier9 } : undefined));
+  const borrow = open('/app/plan', 'SME0009');
+  expect(await screen.findByText(LEAD)).toBeTruthy();
+  expect(seen()).toContain('So với Vay vốn lưu động tuần hoàn (VPBank): rẻ hơn khoảng 38 tr.');
+  expect(await sourceOf('38 tr')).toContain('285.768.077 ₫ − chi phí Vay vốn lưu động ngắn hạn có bảo đảm 247.268.322 ₫');
+  expect(seen()).toContain('Gộp lại được khoảng 7,58 tỷ, nếu đối tác đồng ý.');
+  expect(await sourceOf('7,58 tỷ')).toContain('= 7.584.529.000 ₫');
+  borrow.unmount();
+  resetLanding();
+  api('SME0007', 'approved', health7, (p) => (p === '/cases/SME0007/dossier' ? { body: dossier7 } : undefined));
+  open('/app/plan', 'SME0007');
+  expect(await screen.findByRole('heading', { name: 'Chưa nên vay lúc này' })).toBeTruthy();
+  expect(seen()).toContain('Gộp lại được khoảng 1,65 tỷ, nếu đối tác đồng ý.');
+  expect(await sourceOf('1,65 tỷ')).toContain('con_lai_vnd');
+  plainOnly();
+});
+
 test('Hỏi Bizziz: a chip from Tổng quan asks once, a template answer says so, advice questions wait', async () => {
   const answer = { answer: 'Dạ có. Số dư thấp nhất −4,96 tỷ. Đây là tư vấn, chưa phải quyết định cấp tín dụng.', numberIds: ['minB'], fallback: true };
   const fetch = api('SME0009', 'pending', health9, (p) => (p === '/cases/SME0009/ask' ? { body: answer } : undefined));

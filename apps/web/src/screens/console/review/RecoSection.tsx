@@ -89,7 +89,6 @@ function Lines({ title, items }: { title: string; items: readonly string[] }) {
 export function RecoSection({ d, h }: { d: Dossier; h: Health }) {
   const isPhone = useMediaQuery(PHONE_QUERY);
   const { title, sub } = headline(d, h);
-  const nlSum = d.nonLoan.reduce((s, x) => s + (x.amount ?? 0), 0);
   return (
     <VStack gap={5}>
       <Card>
@@ -139,7 +138,7 @@ export function RecoSection({ d, h }: { d: Dossier; h: Health }) {
           )}
         </VStack>
       )}
-      {d.nonLoan.length > 0 && <Text color="secondary">{T.nonLoanSum(d.nonLoan.length, nlSum ? short(nlSum) : T.needConfirm)}</Text>}
+      {d.nonLoan.length > 0 && <Text color="secondary">{T.nonLoanSum(d.nonLoan.length, d.nonLoanTotal?.display ?? T.needConfirm)}</Text>}
       <OptionsSection d={d} />
     </VStack>
   );

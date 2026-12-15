@@ -4,7 +4,7 @@
 >
 > **Kết quả lượt 2.** 18 trên 19 lỗi cũ đã đóng; lỗi 10 còn mở một phần. Lượt 2 tìm thêm **9 lỗi mới (20–28)**: 3 quan trọng, 6 nhỏ.
 > - Đã sửa trong lượt này: 20, 21, 23, 25, 26, 28, và phần web với LLM của lỗi 22. Mỗi lỗi có test viết trước.
-> - **Để Claude sửa**, vì nằm ngoài các file lượt này được sửa: câu của engine trong lỗi 22, lỗi 24, lỗi 27, phần còn mở của lỗi 10.
+> - Sửa sau lượt 2: câu của engine trong lỗi 22 và lỗi 24 (`dde8997`), lỗi 27 và phần còn mở của lỗi 10 (commit sau `d8ef5c2`). **Cả 28 lỗi đã đóng.**
 
 Số dòng trong link của lỗi 1–19 là số dòng ở `3bf63fa`. Với lỗi 20–28, số dòng tính như sau:
 - file lượt này sửa: số dòng ở cây làm việc;
@@ -99,12 +99,12 @@ Số dòng trong link của lỗi 1–19 là số dòng ở `3bf63fa`. Với l�
 
 **Sửa.** Đưa format và giờ vào `@biz/contracts` (web đã phụ thuộc gói này), xóa 3 bản còn lại. Màn "Khách sẽ thấy" dùng `lib/plain.ts`. Gộp bộ làm sạch với lỗi 7 nếu làm sạch trên server.
 
-**Trạng thái: còn mở một phần.**
+**Trạng thái: đã đóng.** `plainText` chuyển vào [wording.ts:57](../../packages/contracts/src/wording.ts:57); server và màn "Khách sẽ thấy" ([Preview.tsx:30](../../apps/web/src/screens/console/review/Preview.tsx:30)) cùng gọi nó, `preview` của web đã xóa; test `figures.test.ts` của API và `console.test.tsx` (SME1136: RM thấy đúng câu "đơn số 01" khách đọc); `plain()` của `llm/format.ts` vẫn giữ, vì nó chỉ viết dữ kiện cho LLM, và mọi câu tới khách đều qua `plainText` trên server [ASM §6.4-P2](../0.%20ASSIGNMENT.md:127).
 - **Đã gộp:**
   - web chỉ còn `lib/format.ts` và `lib/plain.ts` (`3b14b13`);
   - giờ demo nằm ở một chỗ (`695c391`);
   - lượt này cho `llm/format.ts` dùng lại `short`, `dmy`, `dm`, `pct` của engine ([llm/format.ts:6](../../packages/agent/src/llm/format.ts:6)).
-- **Còn mở, để Claude sửa:** vẫn có 3 bộ làm sạch câu cho khách.
+- **Còn mở ở lượt 2 (nay đã sửa):** vẫn có 3 bộ làm sạch câu cho khách.
   - `preview` của màn "Khách sẽ thấy" ([lib/plain.ts:72](../../apps/web/src/lib/plain.ts:72)) khác `plainText` của server ([view/customer.ts:13](../../packages/agent/src/orchestrator/view/customer.ts:13)). Ví dụ SME1136: server đổi "DH-SME1136-01" thành "Đơn số 01" rồi đưa cho khách. Màn của RM thì bỏ hẳn dòng đó, vì `customerSafe` trượt khi gặp mã, nên RM không thấy một câu khách thật sự đọc.
   - `plain()` của `llm/format.ts` là bộ thứ ba.
   - **Sửa:** chuyển `plainText` vào `@biz/contracts` (đây là hàm thuần, chỉ nhận thêm `weeks`), rồi cho `preview` và `plain()` gọi lại nó.
@@ -254,7 +254,7 @@ Mọi file code đều dưới 200 dòng (dài nhất là [api.ts](../../package
 
 Biểu thức `WORDS` ([numbers.ts:16](../../packages/agent/src/llm/guard/numbers.ts:16)) bắt thêm `chục`, `vài`, `mấy`. Lỗi chỉ xảy ra ở live. Test: `guard.test.ts`. [ASM §6.4-P5](../0.%20ASSIGNMENT.md:130)
 
-### 27. Vài con số trên màn khách do web tự tính, không có nguồn để bấm xem · Nhỏ · để Claude sửa
+### 27. Vài con số trên màn khách do web tự tính, không có nguồn để bấm xem · Nhỏ · đã đóng
 
 - **Ở đâu.** Có 3 số:
   - "Rẻ hơn khoảng X" = chi phí phương án 2 − chi phí phương án 1 ([planView.ts:56](../../apps/web/src/screens/customer/planView.ts:56));
@@ -265,6 +265,7 @@ Biểu thức `WORDS` ([numbers.ts:16](../../packages/agent/src/llm/guard/number
   - Server trả 3 số này kèm dấu vết: `dossier` có `cheaperBy` và `nonLoanTotal`; `health` có `bufferDays` lấy từ tham số.
   - Web hiện 3 số bằng `<Num>`.
   - Phần server nằm ngoài các file lượt này được sửa.
+- **Đã đóng.** Server tính 3 số ở [figures.ts:9](../../packages/agent/src/orchestrator/view/figures.ts:9) (`health.bufferDays`, `dossier.cheaperBy`, `dossier.nonLoanTotal`: trường tùy chọn trong contracts, `openapi.json` sinh lại; `bufferDays` vẫn là mức nên giữ × 30 / chi phí vận hành tháng như web từng tính, không lấy thẳng tham số, vì mức sàn 30 tr cho SME1301 ra 87 ngày), web hiện bằng `<Num>` và bỏ phép tính; test `figures.test.ts` của API, `customer.test.tsx`, `plan.test.tsx` [ASM §6.4-P5](../0.%20ASSIGNMENT.md:130).
 
 ### 28. Test web chập chờn khi máy bận · Nhỏ · đã sửa
 

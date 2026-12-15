@@ -1,3 +1,4 @@
+import type { TracedNumber } from '@biz/contracts';
 import { Button } from '@astryxdesign/core/Button';
 import { Card } from '@astryxdesign/core/Card';
 import { Grid } from '@astryxdesign/core/Grid';
@@ -15,20 +16,23 @@ import { fill, tpl } from '../../lib/tpl.tsx';
 import { Num } from '../../parts/Num.tsx';
 import { Callout } from './bits.tsx';
 import { AdviceCard, Bullets, SideCard, Stat, TwoCol } from './PlanParts.tsx';
-import { actsOf, actsSum, condsOf, gatesOf, stillOf, type Act, type Dossier } from './planView.ts';
+import { actsOf, condsOf, gatesOf, nonLoanTotalOf, stillOf, type Act, type Dossier } from './planView.ts';
 import { useDocTicks } from './usePlan.ts';
 import type { ForecastView } from './useForecast.ts';
 
 const copy = vi.app.plan;
 const types = vi.app.home.types;
 
-/** Ways to find cash without a loan: what each brings in, if the partner agrees [ASM §6.2-Evaluate]. */
-export function ActsCard({ title, acts, limit }: { title: string; acts: Act[]; limit?: number }) {
+/**
+ * Ways to find cash without a loan: what each brings in, if the partner agrees [ASM §6.2-Evaluate], and what they
+ * add up to (the server's figure, with its source [ASM §6.4-P5]).
+ */
+export function ActsCard({ title, acts, total, limit }: { title: string; acts: Act[]; total: TracedNumber | null; limit?: number }) {
   const { h } = usePersona();
   if (!acts.length) return null;
-  const sum = actsSum(acts);
+  const sub = total ? tpl(copy.nlSum, { sum: <Num value={total} label={copy.nlSumLabel} /> }) : fill(copy.nlConfirm, { h });
   return (
-    <SideCard title={title} sub={sum ? fill(copy.nlSum, { sum: short(sum) }) : fill(copy.nlConfirm, { h })}>
+    <SideCard title={title} sub={sub}>
       <List hasDividers density="compact" edge="flush">
         {acts.slice(0, limit).map((a) => (
           <ListItem
@@ -100,7 +104,7 @@ export function NoLoanView({ d, v }: { d: Dossier; v: ForecastView }) {
   const right = (
     <VStack gap={4}>
       <RmNote note={d.rmNote} />
-      <ActsCard title={copy.nlTitle} acts={actsOf(d, v)} />
+      <ActsCard title={copy.nlTitle} acts={actsOf(d, v)} total={nonLoanTotalOf(d)} />
       {d.ranking.length > 0 && <Text color="secondary" textWrap="pretty">{fill(copy.still, { h, list: stillOf(d) })}</Text>}
     </VStack>
   );
@@ -128,7 +132,7 @@ export function NoneView({ d, v }: { d: Dossier; v: ForecastView }) {
   const right = (
     <VStack gap={4}>
       <RmNote note={d.rmNote} />
-      <ActsCard title={copy.keepTitle} acts={acts} limit={3} />
+      <ActsCard title={copy.keepTitle} acts={acts} total={nonLoanTotalOf(d)} limit={3} />
     </VStack>
   );
   return <TwoCol left={left} right={right} />;

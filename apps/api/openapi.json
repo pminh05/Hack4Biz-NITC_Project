@@ -1711,6 +1711,26 @@
               "$ref": "#/components/schemas/TracedItem"
             }
           },
+          "cheaperBy": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TracedNumber"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "nonLoanTotal": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TracedNumber"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "draft": {
             "anyOf": [
               {
@@ -2120,6 +2140,16 @@
             "items": {
               "$ref": "#/components/schemas/TracedItem"
             }
+          },
+          "bufferDays": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TracedNumber"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "assumptions": {
             "type": "array",

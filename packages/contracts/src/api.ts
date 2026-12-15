@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { CaseSummary } from './case.ts';
 import { AskAnswer, DossierDraft, HealthExplanation } from './llm.ts';
-import { TracedItem } from './number.ts';
+import { TracedItem, TracedNumber } from './number.ts';
 import { Params, ParamsPatch } from './params.ts';
 import { Role } from './role.ts';
 import { CaseStatus } from './status.ts';
@@ -70,6 +70,8 @@ export const HealthResponse = z.object({
   metrics: Metrics,
   causes: z.array(Cause),
   kpis: z.array(TracedItem),
+  /** Days of monthly operating cost the buffer covers; null without operating cost (P12 finding 27). */
+  bufferDays: TracedNumber.nullable().optional(),
   assumptions: z.array(z.string()),
   explanation: HealthExplanation.nullable(),
 });
@@ -90,6 +92,10 @@ export const DossierResponse = z.object({
   conditional: z.array(z.string()),
   remaining: z.number(),
   kpis: z.array(TracedItem),
+  // P12 finding 27, figures the plan screens show [ASM §6.4-P5]: how much less the lead option costs than the next
+  // feasible one (null when it does not), and the sum of the non-loan options with an amount (null when none has one).
+  cheaperBy: TracedNumber.nullable().optional(),
+  nonLoanTotal: TracedNumber.nullable().optional(),
   draft: DossierDraft.nullable(),
   rmNote: z.string(),
 });

@@ -45,8 +45,8 @@ export function viewOf(data: Health, h: string) {
     /** The assessment date: the first forecast week starts on it. */
     assess: f.weeks[0]?.start ?? '',
     wk: (k: number | null) => (k ? f.weeks[k - 1] ?? null : null),
-    /** Days of operating cost the buffer covers ("Đủ chi 14 ngày vận hành"). */
-    bufferDays: f.opex > 0 ? Math.round((f.buffer * 30) / f.opex) : 0,
+    /** Days of operating cost the buffer covers ("Đủ chi 14 ngày vận hành"), worked out by the server with its source. */
+    bufferDays: data.bufferDays ? plainTrace(data.bufferDays, vi.app.caseRows) : null,
     causes: data.causes.map((c) => ({ k: c.k, ev: plain.plainNum(c.ev) })),
   };
 }
