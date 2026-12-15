@@ -4,7 +4,7 @@
 >
 > **Kết quả lượt 2.** 18 trên 19 lỗi cũ đã đóng; lỗi 10 còn mở một phần. Lượt 2 tìm thêm **9 lỗi mới (20–28)**: 3 quan trọng, 6 nhỏ.
 > - Đã sửa trong lượt này: 20, 21, 23, 25, 26, 28, và phần web với LLM của lỗi 22. Mỗi lỗi có test viết trước.
-> - Sửa sau lượt 2: câu của engine trong lỗi 22 và lỗi 24 (`dde8997`), lỗi 27 và phần còn mở của lỗi 10 (commit sau `d8ef5c2`). **Cả 28 lỗi đã đóng.**
+> - Sửa sau lượt 2: câu của engine trong lỗi 22 và lỗi 24 (`dde8997`), lỗi 27 và phần còn mở của lỗi 10 (`f94f0a0`). **Cả 28 lỗi đã đóng.**
 
 Số dòng trong link của lỗi 1–19 là số dòng ở `3bf63fa`. Với lỗi 20–28, số dòng tính như sau:
 - file lượt này sửa: số dòng ở cây làm việc;
