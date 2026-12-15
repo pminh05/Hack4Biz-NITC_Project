@@ -39,7 +39,7 @@ async function guardedDrafts(ctx: Ctx, R: Record<string, Evaluated>): Promise<bo
 
 export async function selftest(ctx: Ctx, who?: Who, opts: { full?: boolean } = {}): Promise<SelfTestReport> {
   if (who) allow('selftest', who);
-  const P = ctx.params();
+  const P = await ctx.params();
   const D: Record<string, CaseData> = Object.fromEntries(SAMPLE_CASES.map((id) => [id, ctx.loadCase(id)]));
   const R: Record<string, Evaluated> = Object.fromEntries(SAMPLE_CASES.map((id) => [id, evaluate(D[id]!, P)]));
   const [live, drafts] = await Promise.all([liveChecks(ctx), guardedDrafts(ctx, R)]);
@@ -47,7 +47,8 @@ export async function selftest(ctx: Ctx, who?: Who, opts: { full?: boolean } = {
   const hkdOut = e3.excluded.filter((e) => e.fails.some((f) => f.text.includes('doanh nghiệp'))).length;
   const sme = ['owner', 'accountant'] as const;
   const lockedStates = CaseStatus.options.filter((s) => s !== 'approved').every((s) => sme.every((r) => !seesAdvice(r, s))) && sme.every((r) => seesAdvice(r, 'approved'));
-  const lockedNow = SAMPLE_CASES.filter((id) => (ctx.store.getCase(id)?.status ?? 'none') !== 'approved').length;
+  const states = await Promise.all(SAMPLE_CASES.map((id) => ctx.store.getCase(id)));
+  const lockedNow = states.filter((st) => (st?.status ?? 'none') !== 'approved').length;
   const noNames = SAMPLE_CASES.every((id) => {
     const d = D[id]!;
     return !('ten_doanh_nghiep' in d.case) && !('ma_so_thue_gia_lap' in d.case) && d.ar.every((y) => !('ten_khach_hang' in y)) &&
@@ -93,9 +94,9 @@ export const atom: Atom = {
   name: 'selftest',
   run: async () => {
     const { scratch } = await import('../scratch.ts');
-    const o = scratch();
+    const o = await scratch();
     const r = await o.selftest('ops');
-    o.close();
+    await o.close();
     return { passed: `${r.tests.filter((x) => x.pass).length}/${r.tests.length}`, tests: r.tests, practice: r.practice };
   },
 };

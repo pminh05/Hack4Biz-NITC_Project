@@ -1,6 +1,6 @@
 # orchestrator · the agent seen from outside (P05)
 
-Runs the 10 steps in order, writes one trace line per step, snapshots every run and keeps it all in `app.sqlite` (node:sqlite, path `APP_DB_PATH`, default `data/app.sqlite`). [ASM §6.2](../../../../docs/0.%20ASSIGNMENT.md:109) [ASM §6.4](../../../../docs/0.%20ASSIGNMENT.md:122) [ASM §8-D5](../../../../docs/0.%20ASSIGNMENT.md:153)
+Runs the 10 steps in order, writes one trace line per step, snapshots every run and keeps it all in Postgres: Supabase when `DATABASE_URL` is set (the cloud, shared by every instance), else PGlite in the process (folder `APP_DB_PATH`, default `data/pglite`). Every call is async. [ASM §6.2](../../../../docs/0.%20ASSIGNMENT.md:109) [ASM §6.4](../../../../docs/0.%20ASSIGNMENT.md:122) [ASM §8-D5](../../../../docs/0.%20ASSIGNMENT.md:153)
 
 | Block | Does |
 | --- | --- |
@@ -14,7 +14,7 @@ Runs the 10 steps in order, writes one trace line per step, snapshots every run 
 | [view](view/README.md) | `caseView(caseId, role)`, health, dossier, trace, queue, ask; customer wording (`customer.ts`) |
 | [clock.ts](clock.ts) | `demoTime(iso, evalDate)`: a shown time takes the dataset's assessment date (03/12/2026) and the real time of day; consent, audit lines and RM note edits carry it as `shownAt` [ASM §Crit-DOC](../../../../docs/0.%20ASSIGNMENT.md:191) |
 
-`createOrchestrator(options)` in [index.ts](index.ts) wires them and returns one object (with `reset(caseId?)` for the demo bar: without a case, every case starts over and the params go back to their defaults); P07 maps each method to one endpoint of `@biz/contracts` `ENDPOINTS` and each `OrchestratorError` to `ERROR_STATUS[code]` ([errors.ts](errors.ts)).
+`await createOrchestrator(options)` in [index.ts](index.ts) wires them and returns one object (with `reset(caseId?)` for the demo bar: without a case, every case starts over and the params go back to their defaults); P07 maps each method to one endpoint of `@biz/contracts` `ENDPOINTS` and each `OrchestratorError` to `ERROR_STATUS[code]` ([errors.ts](errors.ts)).
 
 Five protections in code, not only on screen:
 
@@ -25,7 +25,14 @@ Five protections in code, not only on screen:
 - P5 the run stores the engine output whole, with its `traced` maps [ASM §6.4-P5](../../../../docs/0.%20ASSIGNMENT.md:130).
 - Each call reads one case only: `loadCase(caseId)`, a run read with another caseId is `NOT_FOUND` [ASM §Crit-Penalty](../../../../docs/0.%20ASSIGNMENT.md:193).
 
-Settings: `APP_DB_PATH`, `RUN_STEP_DELAY_MS` (demo pacing, 0 by default), `LLM_MODE`, `LLM_BUDGET_USD` (one cap for every run of the process, `ctx.budget`). Tests: temp file, LLM mock, a fetch that throws ([test-support.ts](test-support.ts)).
+Settings: `DATABASE_URL` (+ `DATABASE_PASSWORD`, `DATABASE_POOLER_HOST` with a Supabase project URL), `APP_DB_PATH`, `APP_STORE=pglite` (stay local), `RUN_STEP_DELAY_MS` (demo pacing, 0 by default), `RUN_STALE_MS`, `LLM_MODE`, `LLM_BUDGET_USD`. Tests: in-memory PGlite, LLM mock, a fetch that throws ([test-support.ts](test-support.ts)).
+
+Serverless (Vercel), several instances on one database:
+
+- `startRun` answers at once; the run goes on in the background, kept alive by `options.defer` (`waitUntil`).
+- Case transitions are compare-and-set (`moveCase`): two instances cannot both start a run or both review one.
+- Recovery on a shared store fails only a run whose last step is older than `RUN_STALE_MS` (5 min), at start and once a minute; on PGlite (one process) every `running` run at open is from a stopped process.
+- `LLM_BUDGET_USD` is one cap for every run of every instance: before each LLM job the spend is read back from `llm_calls` (`budget.sync`). Calls in flight on other instances are not seen, so under heavy concurrency the cap can be passed by about one call per instance.
 
 ```sh
 LLM_MODE=mock pnpm atom run --case SME1136      # the 10-step trace

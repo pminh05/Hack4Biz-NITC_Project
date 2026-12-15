@@ -12,6 +12,8 @@
   },
   "dependencies": {
     "@biz/contracts": "workspace:*",
-    "@biz/data": "workspace:*"
+    "@biz/data": "workspace:*",
+    "@electric-sql/pglite": "^0.6.3",
+    "postgres": "^3.4.9"
   }
 }

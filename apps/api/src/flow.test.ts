@@ -1,4 +1,4 @@
-// SME0009 over HTTP in role order, as the demo runs it: owner → accountant → RM → owner. Temp app.sqlite,
+// SME0009 over HTTP in role order, as the demo runs it: owner → accountant → RM → owner. In-memory store,
 // LLM mock. [ASM §7-S1] [ASM §6.4-P1] [ASM §6.4-P3] [ASM §Crit-Penalty]
 import {
   ApiError, AskResponse, AuditResponse, CasesResponse, ConsentResponse, DossierResponse, Edit, FlagResponse, HealthResponse,
@@ -14,7 +14,7 @@ const statusOf = async (id: string) => CasesResponse.parse((await t.api('GET', '
 
 describe('SME0009 end to end over /api/v1', () => {
   it('owner consents → accountant checks and runs → RM approves → owner reads the dossier', async () => {
-    t = testApp();
+    t = await testApp();
     const id = 'SME0009';
     expect(await statusOf(id)).toBe('none');
 
@@ -74,7 +74,7 @@ describe('SME0009 end to end over /api/v1', () => {
   });
 
   it('a return with a reason reruns: the response names the new run to poll, then the case is pending again', async () => {
-    t = testApp();
+    t = await testApp();
     const id = 'SME1091';
     await t.api('POST', `/cases/${id}/consent`, 'owner', { scopes: ALL_SCOPES });
     const first = RunStarted.parse((await t.api('POST', `/cases/${id}/runs`, 'accountant', {})).body).runId;
@@ -89,7 +89,7 @@ describe('SME0009 end to end over /api/v1', () => {
   });
 
   it('ops reads and changes params (impact on the 7 sample cases), reads the audit, runs the self-test', async () => {
-    t = testApp();
+    t = await testApp();
     const before = ParamsResponse.parse((await t.api('GET', '/params', 'ops')).body).params;
     const put = await t.api('PUT', '/params', 'ops', { bufferDays: before.bufferDays + 5 });
     const upd = ParamsUpdateResponse.parse(put.body);
@@ -106,7 +106,7 @@ describe('SME0009 end to end over /api/v1', () => {
   }, 60_000);
 
   it('the demo bar resets a case to the start', async () => {
-    t = testApp();
+    t = await testApp();
     await t.api('POST', '/cases/SME0007/consent', 'owner', { scopes: ALL_SCOPES });
     const reset = await t.api('POST', '/demo/reset', 'owner', { caseId: 'SME0007' });
     expect(reset.body).toEqual({ reset: ['SME0007'] });

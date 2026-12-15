@@ -91,8 +91,10 @@ test('customer and RM screens on SME0009, the agent trace', async ({ page, reque
   await shoot(page, 'KH-Offer', '/app/plan', 'owner', 'SME0009', 'Số tiền đề xuất');
   await shoot(page, 'KH-Docs', '/app/docs', 'owner', 'SME0009', /^Đã có 3\/7$/);
   await shoot(page, 'KH-Ask', '/app/ask', 'owner', 'SME0009', 'Gợi ý câu hỏi', async () => {
-    // The chat is kept for the tab (sessionStorage): asked at the first width, restored at the second.
-    if (await page.evaluate(() => !!sessionStorage.getItem('biz.ask.SME0009.owner.approved'))) {
+    // The chat is kept for the tab (sessionStorage, per run since P12 finding 25): asked at the first width,
+    // restored at the second.
+    const kept = () => Object.keys(sessionStorage).some((k) => k.startsWith('biz.ask.SME0009.owner.') && k.endsWith('.approved'));
+    if (await page.evaluate(kept)) {
       return void (await expect(page.getByText('Số đã dùng')).toHaveCount(2));
     }
     for (const [i, q] of ['Công ty có thiếu tiền không?', 'Vì sao chọn phương án này?'].entries()) {

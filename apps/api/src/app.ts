@@ -11,7 +11,7 @@ export const API_PREFIX = '/api/v1';
 
 export type AppOptions = {
   /** Use this orchestrator (tests); it stays open when the app closes. */
-  orchestrator?: Orchestrator;
+  orchestrator?: Orchestrator | Promise<Orchestrator>;
   /** Or build one (dev server); closed with the app. */
   orchestratorOptions?: OrchestratorOptions;
   /** false: no logs (tests); a stream: where the log lines go (default stdout). */
@@ -30,7 +30,8 @@ const logger = (stream?: NodeJS.WritableStream) => ({
 
 export function buildApp(opts: AppOptions = {}) {
   const owned = !opts.orchestrator;
-  const o = opts.orchestrator ?? createOrchestrator(opts.orchestratorOptions);
+  // Opening the store is async (and checks the schema): the routes wait for it, so app.ready() fails clearly.
+  const orch = Promise.resolve(opts.orchestrator ?? createOrchestrator(opts.orchestratorOptions));
   const app = Fastify({ logger: opts.logger === false ? false : logger(opts.logger?.stream), genReqId: () => randomUUID() });
 
   // An empty JSON body reads as {} (curl -X POST); a malformed one is INVALID_INPUT.
@@ -46,11 +47,15 @@ export function buildApp(opts: AppOptions = {}) {
     reply.header('x-trace-id', req.id);
   });
   installErrors(app);
-  app.register(async (api) => ROUTES.forEach((r) => register(api, o, r)), { prefix: API_PREFIX });
+  app.register(async (api) => {
+    const o = await orch;
+    ROUTES.forEach((r) => register(api, o, r));
+  }, { prefix: API_PREFIX });
   app.addHook('onClose', async () => {
-    if (!owned) return;
+    const o = owned && (await orch.catch(() => null));
+    if (!o) return;
     await o.idle();
-    o.close();
+    await o.close();
   });
   return app;
 }

@@ -1,6 +1,7 @@
 // Orchestrator (P05): runs the 10 steps in order (consent → engine steps 2–9 → LLM explanations → RM review),
-// traces each step, snapshots each run and keeps everything in app.sqlite. This is the agent seen from
-// outside; P07 maps each method to one endpoint and each OrchestratorError to ERROR_STATUS[code].
+// traces each step, snapshots each run and keeps everything in the store (Postgres; PGlite locally). This is
+// the agent seen from outside; P07 maps each method to one endpoint and each OrchestratorError to
+// ERROR_STATUS[code]. Every method is async.
 import type { ParamsPatch } from '@biz/contracts';
 import { resolveParams } from '../../params.ts';
 import { demoTime } from './clock.ts';
@@ -19,7 +20,8 @@ import { caseView, dossier, health, queue, runTrace, runView, snapshot } from '.
 
 export { isOrchestratorError, OrchestratorError, type Actor, type Who } from './errors.ts';
 export type { OrchestratorOptions } from './context.ts';
-export type { CaseState, Store } from './store/index.ts';
+export type { CaseState, Store, StoreTarget } from './store/index.ts';
+export { checkSchema, migrate, openDriver, openStore, postgresTarget, schemaVersion, SCHEMA_VERSION, storeTarget } from './store/index.ts';
 export type { ReviewBody, ReviewResult, ReviewRow } from './review/index.ts';
 export type { Flag } from './flag/index.ts';
 export type { AskReply } from './view/ask.ts';
@@ -33,39 +35,48 @@ export { SAMPLE_CASES } from './types.ts';
  * Demo bar: one case (or every case with a state) starts over; resetting every case also puts the params back
  * to their defaults, so a demo or a test run starts clean. Runs, reviews and audit stay.
  */
-function reset(ctx: Ctx, caseId: string | undefined, who: Who) {
+async function reset(ctx: Ctx, caseId: string | undefined, who: Who) {
   const a = allow('demoReset', who);
-  const ids = caseId ? [caseId] : ctx.store.caseIds();
-  if (ids.some((id) => ctx.active.has(id))) fail('INVALID_STATE', 'Đang có hồ sơ chạy phân tích, chờ xong rồi đặt lại');
-  ctx.store.tx(() => {
-    ids.forEach((id) => {
-      ctx.store.dropCase(id);
-      ctx.store.audit({ actor: a.name, role: a.role, caseId: id, action: 'Đặt lại hồ sơ cho demo' });
-    });
-    if (!caseId) restoreDefaults(ctx, a);
+  const ids = caseId ? [caseId] : await ctx.store.caseIds();
+  // A run of this process, or of another instance (the store says "running").
+  const running = new Set((await ctx.store.all<{ case_id: string }>(`SELECT case_id FROM case_state WHERE status = 'running'`)).map((r) => r.case_id));
+  if (ids.some((id) => ctx.active.has(id) || running.has(id))) fail('INVALID_STATE', 'Đang có hồ sơ chạy phân tích, chờ xong rồi đặt lại');
+  await ctx.store.tx(async () => {
+    for (const id of ids) {
+      await ctx.store.dropCase(id);
+      await ctx.store.audit({ actor: a.name, role: a.role, caseId: id, action: 'Đặt lại hồ sơ cho demo' });
+    }
+    if (!caseId) await restoreDefaults(ctx, a);
   });
   return { reset: ids };
 }
 
 /** GET /audit: newest first, each time also on the demo clock (shownAt) [ASM §Crit-DOC]. */
-function audit(ctx: Ctx, q: AuditQuery) {
-  const day = ctx.params().evalDate;
-  return { events: ctx.store.auditEvents(q).map((e) => ({ ...e, shownAt: demoTime(e.at, day) })) };
+async function audit(ctx: Ctx, q: AuditQuery) {
+  const day = (await ctx.params()).evalDate;
+  return { events: (await ctx.store.auditEvents(q)).map((e) => ({ ...e, shownAt: demoTime(e.at, day) })) };
 }
 
-export function createOrchestrator(options: OrchestratorOptions = {}) {
-  const ctx = createContext(options, currentParams);
-  recoverRuns(ctx);
+export async function createOrchestrator(options: OrchestratorOptions = {}) {
+  const ctx = await createContext(options, currentParams);
+  await recoverRuns(ctx);
+  const owned = !options.store;
   return {
-    /** The app.sqlite store (tests, ops). */
+    /** The store (tests, ops). */
     store: ctx.store,
     consent: (caseId: string, scopes: ConsentScopes, who: Who) => consent(ctx, caseId, scopes, who),
     snapshot: (caseId: string, who: Who) => snapshot(ctx, caseId, who),
     flag: (caseId: string, text: string, who: Who) => flag(ctx, caseId, text, who),
     startRun: (caseId: string, body: { submitDate?: string } = {}, who: Who = 'accountant') => startRun(ctx, caseId, body, who),
     /** Pass caseId to refuse a run of another case (NOT_FOUND); pass who to check the endpoint's roles (the SME side must pass caseId). */
-    runView: (runId: string, caseId?: string, who?: Who) => (who && allow('run', who), runView(ctx, runId, caseId, who && actorOf(who).role)),
-    runTrace: (runId: string, caseId?: string, who?: Who) => (who && allow('trace', who), runTrace(ctx, runId, caseId)),
+    runView: async (runId: string, caseId?: string, who?: Who) => {
+      if (who) allow('run', who);
+      return runView(ctx, runId, caseId, who && actorOf(who).role);
+    },
+    runTrace: async (runId: string, caseId?: string, who?: Who) => {
+      if (who) allow('trace', who);
+      return runTrace(ctx, runId, caseId);
+    },
     health: (caseId: string, who: Who) => health(ctx, caseId, who),
     dossier: (caseId: string, who: Who) => dossier(ctx, caseId, who),
     review: (caseId: string, body: ReviewBody, who: Who) => review(ctx, caseId, body, who),
@@ -76,23 +87,33 @@ export function createOrchestrator(options: OrchestratorOptions = {}) {
     resetParams: (who: Who = 'ops') => resetParams(ctx, who),
     paramsHistory: () => paramsHistory(ctx.store),
     /** Advice of the seven sample cases with the defaults and with the current params (plus an optional patch). */
-    impact: (patch: ParamsPatch = {}) => {
+    impact: async (patch: ParamsPatch = {}) => {
+      const current = await ctx.params();
       try {
-        return impact(ctx, resolveParams({ ...ctx.params(), ...patch }));
+        return await impact(ctx, resolveParams({ ...current, ...patch }));
       } catch (e) {
         return invalidParams(e);
       }
     },
-    audit: (q: AuditQuery = {}, who?: Who) => (who && allow('audit', who), audit(ctx, q)),
+    audit: async (q: AuditQuery = {}, who?: Who) => {
+      if (who) allow('audit', who);
+      return audit(ctx, q);
+    },
     selftest: (who?: Who, opts?: { full?: boolean }) => selftest(ctx, who, opts),
     caseView: (caseId: string, who: Who) => caseView(ctx, caseId, who),
     /** GET /cases as `who` sees it: the SME side gets no advice type, need or finished run id before approval. */
-    queue: (who: Who = 'rm') => (allow('cases', who), queue(ctx, who)),
+    queue: async (who: Who = 'rm') => {
+      allow('cases', who);
+      return queue(ctx, who);
+    },
     reset: (caseId?: string, who: Who = 'ops') => reset(ctx, caseId, who),
     /** Resolves when every background run and flag classification has settled. */
     idle: () => ctx.idle(),
-    close: () => ctx.store.close(),
+    /** Closes the store it opened (a store passed in options stays open). */
+    close: async () => {
+      if (owned) await ctx.store.close();
+    },
   };
 }
 
-export type Orchestrator = ReturnType<typeof createOrchestrator>;
+export type Orchestrator = Awaited<ReturnType<typeof createOrchestrator>>;

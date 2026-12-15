@@ -14,31 +14,31 @@ afterEach(async () => {
 describe('flag [ASM §6.4-P1] [ASM §6.4-P4]', () => {
   // P12 finding 14: the text is stored masked, so neither the RM view nor the log holds the real name.
   it('stored masked, classified in the background, sent with the case to the RM', async () => {
-    o = testOrch();
+    o = await testOrch();
     const id = 'SME1136';
-    o.consent(id, ALL_SCOPES, 'owner');
+    await o.consent(id, ALL_SCOPES, 'owner');
     const [name, code] = Object.entries(maskDict(id)).find(([, v]) => v.startsWith('KH-'))!;
     const text = `Số phải thu của ${name} bị ghi trùng một hóa đơn.`;
-    const { flagId } = FlagResponse.parse(o.flag(id, text, 'accountant'));
+    const { flagId } = FlagResponse.parse(await o.flag(id, text, 'accountant'));
     // Never blocks: the run starts while the classification is still pending.
-    expect(o.startRun(id, {}, 'accountant').status).toBe('running');
+    expect((await o.startRun(id, {}, 'accountant')).status).toBe('running');
     await o.idle();
-    const [f] = o.caseView(id, 'rm').flags;
+    const [f] = (await o.caseView(id, 'rm')).flags;
     expect(f).toMatchObject({ flagId, text: text.replace(name, code), category: 'so_lieu_sai', by: 'Kế toán' });
     expect(f!.summary).toContain(code);
-    expect(JSON.stringify(o.store.all('SELECT * FROM flags'))).not.toContain(name);
-    expect(o.caseView(id, 'accountant').flags).toHaveLength(1);
-    expect(o.caseView(id, 'ops').flags).toEqual([]);
-    const log = JSON.stringify(o.audit({ caseId: id }).events);
+    expect(JSON.stringify(await o.store.all('SELECT * FROM flags'))).not.toContain(name);
+    expect((await o.caseView(id, 'accountant')).flags).toHaveLength(1);
+    expect((await o.caseView(id, 'ops')).flags).toEqual([]);
+    const log = JSON.stringify((await o.audit({ caseId: id })).events);
     expect(log).toContain(`Báo số liệu cần kiểm: Số phải thu của ${code}`);
     expect(log).not.toContain(name);
-    expect(o.queue().cases.find((c) => c.sme_id === id)?.hasFlag).toBe(true);
+    expect((await o.queue()).cases.find((c) => c.sme_id === id)?.hasFlag).toBe(true);
   });
 
   it('empty text is INVALID_INPUT (422); only the accountant flags; consent first', async () => {
-    o = testOrch();
+    o = await testOrch();
     expect(await codeOf(() => o.flag('SME0009', 'Số dư sai', 'accountant'))).toBe('CONSENT_REQUIRED');
-    o.consent('SME0009', ALL_SCOPES, 'owner');
+    await o.consent('SME0009', ALL_SCOPES, 'owner');
     expect(await codeOf(() => o.flag('SME0009', '   ', 'accountant'))).toBe('INVALID_INPUT');
     expect(await codeOf(() => o.flag('SME0009', 'Số dư sai', 'rm'))).toBe('FORBIDDEN_ROLE');
   });

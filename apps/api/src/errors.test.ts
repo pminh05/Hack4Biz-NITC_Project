@@ -24,7 +24,7 @@ async function pending(id: string) {
 
 describe('error codes [ASM §6.4]', () => {
   it('CONSENT_REQUIRED 403: no data before consent [ASM §6.4-P3]', async () => {
-    t = testApp();
+    t = await testApp();
     expectError(await t.api('GET', '/cases/SME0009/snapshot', 'accountant'), 403, 'CONSENT_REQUIRED');
     expectError(await t.api('POST', '/cases/SME0009/runs', 'accountant', {}), 403, 'CONSENT_REQUIRED');
     expectError(await t.api('GET', '/cases/SME0009/health', 'owner'), 403, 'CONSENT_REQUIRED');
@@ -32,13 +32,13 @@ describe('error codes [ASM §6.4]', () => {
   });
 
   it('AWAITING_RM 423: the SME side asks for advice the RM has not approved [ASM §6.4-P1]', async () => {
-    t = testApp();
+    t = await testApp();
     await pending('SME0009');
     expectError(await t.api('GET', '/cases/SME0009/dossier', 'owner'), 423, 'AWAITING_RM');
   });
 
   it('INVALID_STATE 409: consent twice, run while running, review when not pending, note after approval', async () => {
-    t = testApp();
+    t = await testApp();
     await t.api('POST', '/cases/SME0009/consent', 'owner', { scopes: ALL_SCOPES });
     expectError(await t.api('POST', '/cases/SME0009/consent', 'owner', { scopes: ALL_SCOPES }), 409, 'INVALID_STATE');
     expectError(await t.api('POST', '/cases/SME0009/review', 'rm', { action: 'approve' }), 409, 'INVALID_STATE');
@@ -50,7 +50,7 @@ describe('error codes [ASM §6.4]', () => {
   });
 
   it('REASON_REQUIRED 422: a return needs a reason', async () => {
-    t = testApp();
+    t = await testApp();
     await pending('SME1091');
     expectError(await t.api('POST', '/cases/SME1091/review', 'rm', { action: 'return' }), 422, 'REASON_REQUIRED');
     expectError(await t.api('POST', '/cases/SME1091/review', 'rm', { action: 'return', reason: '   ' }), 422, 'REASON_REQUIRED');
@@ -58,7 +58,7 @@ describe('error codes [ASM §6.4]', () => {
 
   it('LLM_UNAVAILABLE: a failing LLM still answers with the code-written sentence and fallback: true', async () => {
     const live = { ...llmConfig({ LLM_MODE: 'live', OPENROUTER_API_KEY: 'test-key', LLM_MODEL: 'test/model' }), mode: 'live' as const };
-    t = testApp({ llm: { config: live, fetch: (() => Promise.reject(new Error('LLM down'))) as unknown as typeof fetch } });
+    t = await testApp({ llm: { config: live, fetch: (() => Promise.reject(new Error('LLM down'))) as unknown as typeof fetch } });
     await pending('SME0009');
     const r = await t.api('POST', '/cases/SME0009/ask', 'rm', { question: 'Nhu cầu vốn là bao nhiêu?' });
     expect(r.status).toBe(200);
@@ -66,12 +66,12 @@ describe('error codes [ASM §6.4]', () => {
   });
 
   it('LLM_UNAVAILABLE 502: if the orchestrator ever raises it, the API answers 502 in the error shape', async () => {
-    t = testApp({ wrap: (o) => ({ ...o, ask: async () => { throw new OrchestratorError('LLM_UNAVAILABLE', 'LLM không phản hồi'); } }) });
+    t = await testApp({ wrap: (o) => ({ ...o, ask: async () => { throw new OrchestratorError('LLM_UNAVAILABLE', 'LLM không phản hồi'); } }) });
     expectError(await t.api('POST', '/cases/SME0009/ask', 'owner', { question: 'Bao giờ thiếu tiền?' }), 502, 'LLM_UNAVAILABLE');
   });
 
   it('NOT_FOUND 404: unknown case, unknown run, health before the first run, unknown route', async () => {
-    t = testApp();
+    t = await testApp();
     expectError(await t.api('POST', '/cases/SME9999/consent', 'owner', { scopes: ALL_SCOPES }), 404, 'NOT_FOUND');
     expectError(await t.api('GET', '/runs/r-nope', 'rm'), 404, 'NOT_FOUND');
     await t.api('POST', '/cases/SME0007/consent', 'owner', { scopes: ALL_SCOPES });
@@ -81,14 +81,14 @@ describe('error codes [ASM §6.4]', () => {
   });
 
   it('FORBIDDEN_ROLE 403: no X-Role, an unknown role, the wrong role', async () => {
-    t = testApp();
+    t = await testApp();
     expectError(await t.api('GET', '/cases', null), 403, 'FORBIDDEN_ROLE');
     expectError(await t.api('GET', '/cases', 'admin' as never), 403, 'FORBIDDEN_ROLE');
     expectError(await t.api('POST', '/cases/SME0009/review', 'owner', { action: 'approve' }), 403, 'FORBIDDEN_ROLE');
   });
 
   it('INVALID_INPUT 422: bad case id, empty text, params out of range or unknown, partial consent, bad JSON', async () => {
-    t = testApp();
+    t = await testApp();
     expectError(await t.api('GET', '/cases/..%2FSME0009/snapshot', 'accountant'), 422, 'INVALID_INPUT');
     expectError(await t.api('POST', '/cases/SME0009/consent', 'owner', { scopes: { cic: true, acct: true, inv: false } }), 422, 'INVALID_INPUT');
     expectError(await t.api('POST', '/cases/SME0009/consent', 'owner', { scopes: { cic: 'yes' } }), 422, 'INVALID_INPUT');
@@ -103,7 +103,7 @@ describe('error codes [ASM §6.4]', () => {
 
   it('an unexpected fault is a 500 in the same shape, logged with its trace_id and without the body [ASM §6.4-P4]', async () => {
     const logs: string[] = [];
-    t = testApp({ logs, wrap: (o) => ({ ...o, queue: () => ({ cases: 'nope' }) as never }) });
+    t = await testApp({ logs, wrap: (o) => ({ ...o, queue: () => ({ cases: 'nope' }) as never }) });
     const r = await t.api('GET', '/cases', 'rm');
     expectError(r, 500, 'INTERNAL');
     const line = logs.map((l) => JSON.parse(l)).find((l) => l.reqId === r.body.error.trace_id && l.level === 50);

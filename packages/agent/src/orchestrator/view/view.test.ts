@@ -22,10 +22,10 @@ describe('view [ASM §6.4-P1] [ASM §6.4-P5]', () => {
   });
 
   it('caseView per role: health for SME and RM, dossier for the RM, trace for ops, edits for the RM', async () => {
-    o = testOrch();
+    o = await testOrch();
     await toPending(o, 'SME0009');
-    o.note('SME0009', 'Cần xác nhận lãi suất', 'rm');
-    const by = Object.fromEntries(Role.options.map((r) => [r, o.caseView('SME0009', r)]));
+    await o.note('SME0009', 'Cần xác nhận lãi suất', 'rm');
+    const by = Object.fromEntries(await Promise.all(Role.options.map(async (r) => [r, await o.caseView('SME0009', r)] as const)));
     expect(by.owner).toMatchObject({ dossier: null, adviceLocked: true, edits: [] });
     expect(by.accountant).toMatchObject({ dossier: null, adviceLocked: true });
     expect(by.rm!.dossier?.rmNote).toBe('Cần xác nhận lãi suất');
@@ -37,9 +37,9 @@ describe('view [ASM §6.4-P1] [ASM §6.4-P5]', () => {
   });
 
   it('health figures carry their source; labels and assumptions are plain words', async () => {
-    o = testOrch();
+    o = await testOrch();
     await toPending(o, 'SME0007');
-    const h = o.health('SME0007', 'owner');
+    const h = await o.health('SME0007', 'owner');
     expect(h.kpis.map((k) => k.key)).toContain('need');
     expect(h.kpis.every((k) => k.value.source.table && k.value.formula)).toBe(true);
     const words = [...h.kpis.map((k) => k.label), ...h.assumptions].join('\n');
@@ -48,8 +48,21 @@ describe('view [ASM §6.4-P1] [ASM §6.4-P5]', () => {
     expect(h.assumptions.join(' ')).toContain('tạm lấy ngày đầu tuần âm đầu tiên'); // SME0007 has no critical date
   });
 
+  // P12 finding 22, engine half: the need formula of a case without a deficit said "không đề xuất vay", and
+  // whether to borrow is the advice itself [ASM §6.4-P1]. The RM keeps the engine's words.
+  it('the owner\'s health before approval says nothing of a loan', async () => {
+    o = await testOrch();
+    await toPending(o, 'SME0119'); // no week below zero: need 0
+    for (const role of ['owner', 'accountant'] as const) {
+      const h = await o.health('SME0119', role);
+      expect(JSON.stringify(h)).not.toMatch(/vay/i);
+      expect(h.kpis.find((k) => k.key === 'need')!.value.formula).toBe('Không tuần nào âm: nhu cầu vốn = 0; mức nên giữ tính riêng');
+    }
+    expect((await o.health('SME0119', 'rm')).kpis.find((k) => k.key === 'need')!.value.formula).toContain('không đề xuất vay');
+  });
+
   it('ask: advice questions wait for the RM until approved, never blocked by the LLM', async () => {
-    o = testOrch();
+    o = await testOrch();
     await toPending(o, 'SME0009');
     const early = AskResponse.parse(await o.ask('SME0009', 'Nên vay ở đâu?', 'owner'));
     expect(early.fallback).toBe(true); // mock mode: the code-written answer
@@ -57,19 +70,19 @@ describe('view [ASM §6.4-P1] [ASM §6.4-P5]', () => {
     expect((await o.ask('SME0009', 'Nên vay ở đâu?', 'owner')).awaitingRm).toBe(true);
     expect((await o.ask('SME0009', 'Công ty có thiếu tiền không?', 'owner')).awaitingRm).toBe(false);
     expect((await o.ask('SME0009', 'Nên vay ở đâu?', 'rm')).awaitingRm).toBe(false);
-    o.review('SME0009', { action: 'approve' }, 'rm');
+    await o.review('SME0009', { action: 'approve' }, 'rm');
     expect((await o.ask('SME0009', 'Nên vay ở đâu?', 'owner')).awaitingRm).toBe(false);
     expect(await codeOf(() => o.ask('SME0009', '  ', 'owner'))).toBe('INVALID_INPUT');
-    expect(o.runTrace(o.caseView('SME0009', 'rm').run!.runId).llmCalls).toHaveLength(2); // ask calls are not run calls
-    expect(o.store.one<{ n: number }>(`SELECT COUNT(*) AS n FROM llm_calls WHERE job = 'ask'`)!.n).toBe(5);
+    expect((await o.runTrace((await o.caseView('SME0009', 'rm')).run!.runId)).llmCalls).toHaveLength(2); // ask calls are not run calls
+    expect((await o.store.one<{ n: number }>(`SELECT COUNT(*) AS n FROM llm_calls WHERE job = 'ask'`))!.n).toBe(5);
   });
 
   it('health before any run is NOT_FOUND; queue lists the sample cases with status, type, need', async () => {
-    o = testOrch();
-    o.consent('SME1123', ALL_SCOPES, 'owner');
+    o = await testOrch();
+    await o.consent('SME1123', ALL_SCOPES, 'owner');
     expect(await codeOf(() => o.health('SME1123', 'owner'))).toBe('NOT_FOUND');
     await toPending(o, 'SME0119');
-    const q = CasesResponse.parse(o.queue()).cases;
+    const q = CasesResponse.parse(await o.queue()).cases;
     expect(q.map((c) => c.sme_id).sort()).toEqual(['SME0007', 'SME0009', 'SME0119', 'SME1091', 'SME1123', 'SME1136', 'SME1301']);
     expect(q.find((c) => c.sme_id === 'SME0119')).toMatchObject({ status: 'pending', type: 'none_thin', need: 0, hasFlag: false });
     expect(q.find((c) => c.sme_id === 'SME1123')).toMatchObject({ status: 'consented', type: null });

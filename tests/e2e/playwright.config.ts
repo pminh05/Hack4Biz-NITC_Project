@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { defineConfig } from '@playwright/test';
 
-// The app as `pnpm dev` runs it, on its own ports and a throwaway app.sqlite, LLM mocked:
+// The app as `pnpm dev` runs it, on its own ports and a throwaway PGlite store, LLM mocked:
 // API 8827, web 5213. A second API on 8828 runs the LLM "live" against a closed local port,
 // so every LLM call fails and the code-written sentences must take over. [ASM §Crit-MVP]
 export const PORTS = { api: 8827, web: 5213, brokenApi: 8828, closed: 8829 } as const;
@@ -18,7 +18,8 @@ const api = (port: number, db: string, extra: Record<string, string> = {}) => ({
   url: `http://localhost:${port}/api/v1/cases`,
   reuseExistingServer: false,
   timeout: 120_000,
-  env: { API_PORT: String(port), APP_DB_PATH: join(dir, db), LLM_MODE: 'mock', RUN_STEP_DELAY_MS: '50', LOG_LEVEL: 'warn', ...extra },
+  // APP_STORE=pglite: a throwaway local store even when .env points DATABASE_URL at Supabase.
+  env: { API_PORT: String(port), APP_STORE: 'pglite', APP_DB_PATH: join(dir, db), LLM_MODE: 'mock', RUN_STEP_DELAY_MS: '50', LOG_LEVEL: 'warn', ...extra },
 });
 
 export default defineConfig({
@@ -39,8 +40,8 @@ export default defineConfig({
   },
   projects: [{ name: 'chromium', use: { browserName: 'chromium' } }],
   webServer: [
-    api(PORTS.api, 'app.sqlite'),
-    api(PORTS.brokenApi, 'broken.sqlite', {
+    api(PORTS.api, 'app.pglite'),
+    api(PORTS.brokenApi, 'broken.pglite', {
       LLM_MODE: 'live',
       OPENROUTER_API_KEY: 'e2e-not-a-key',
       OPENROUTER_BASE_URL: `http://127.0.0.1:${PORTS.closed}/api/v1`,

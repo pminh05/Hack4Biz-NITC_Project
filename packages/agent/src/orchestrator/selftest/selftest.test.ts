@@ -10,7 +10,7 @@ afterEach(async () => {
 
 describe('selftest [ASM §Crit-MVP] [ASM §6.4] [ASM §7]', () => {
   it('13/13 in LLM mock mode, plus 50/50, 684/684 and 1350/1350 on the practice set', async () => {
-    o = testOrch();
+    o = await testOrch();
     const r = await o.selftest('ops');
     const failed = r.tests.filter((x) => !x.pass).map((x) => `${x.id}: ${x.detail}`);
     expect(failed).toEqual([]);
@@ -20,12 +20,12 @@ describe('selftest [ASM §Crit-MVP] [ASM §6.4] [ASM §7]', () => {
     expect(r.practice.map((x) => [x.id, `${x.passed}/${x.total}`, x.pass])).toEqual([
       ['practice-cashflow', '50/50', true], ['practice-eligibility', '684/684', true], ['practice-filematch', '1350/1350', true],
     ]);
-    expect(o.store.caseIds()).toEqual([]); // the live checks run on a scratch store
+    expect(await o.store.caseIds()).toEqual([]); // the live checks run on a scratch store
   }, 60_000);
 
   it('follows the current params: a submission date too late breaks S4', async () => {
-    o = testOrch();
-    o.setParams({ submitDate: '2026-12-28' }, 'ops');
+    o = await testOrch();
+    await o.setParams({ submitDate: '2026-12-28' }, 'ops');
     const r = await o.selftest('ops', { full: false });
     expect(r.tests.find((x) => x.id === '§7-S4')?.pass).toBe(false);
     expect(r.practice).toHaveLength(2);

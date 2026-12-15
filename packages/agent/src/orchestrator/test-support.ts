@@ -1,8 +1,5 @@
-// Test helpers: an orchestrator on a temporary app.sqlite file, LLM in mock mode (a fetch that throws, so
+// Test helpers: an orchestrator on an in-memory store (PGlite), LLM in mock mode (a fetch that throws, so
 // no test can reach the network), and a data reader that records which cases were read.
-import { mkdtempSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
 import type { CaseData } from '@biz/contracts';
 import { loadCase } from '@biz/data';
 import { llmConfig } from '../llm/index.ts';
@@ -14,21 +11,18 @@ export const MOCK_LLM = {
   fetch: (() => { throw new Error('network in a test'); }) as unknown as typeof fetch,
 };
 
-export type TestOrch = Orchestrator & { reads: string[]; path: string; dispose(): Promise<void> };
+export type TestOrch = Orchestrator & { reads: string[]; dispose(): Promise<void> };
 
-/** A fresh orchestrator on a temp file. `reads` lists every caseId passed to loadCase. */
-export function testOrch(o: OrchestratorOptions = {}): TestOrch {
-  const dir = mkdtempSync(join(tmpdir(), 'biz-p05-'));
-  const path = join(dir, 'app.sqlite');
+/** A fresh orchestrator on its own in-memory store. `reads` lists every caseId passed to loadCase. */
+export async function testOrch(o: OrchestratorOptions = {}): Promise<TestOrch> {
   const reads: string[] = [];
   const read = (id: string): CaseData => (reads.push(id), loadCase(id));
-  const orch = createOrchestrator({ dbPath: path, llm: MOCK_LLM, stepDelayMs: 0, loadCase: read, ...o });
+  const orch = await createOrchestrator({ dbPath: ':memory:', llm: MOCK_LLM, stepDelayMs: 0, loadCase: read, ...o });
   return Object.assign(orch, {
-    reads, path,
+    reads,
     async dispose() {
       await orch.idle();
-      orch.close();
-      rmSync(dir, { recursive: true, force: true });
+      await orch.close();
     },
   });
 }
@@ -45,8 +39,8 @@ export async function codeOf(f: () => unknown): Promise<string> {
 
 /** Consent, start a run, wait for it: the case is pending review. Returns the runId. */
 export async function toPending(o: Orchestrator, caseId: string): Promise<string> {
-  o.consent(caseId, ALL_SCOPES, 'owner');
-  const { runId } = o.startRun(caseId, {}, 'accountant');
+  await o.consent(caseId, ALL_SCOPES, 'owner');
+  const { runId } = await o.startRun(caseId, {}, 'accountant');
   await o.idle();
   return runId;
 }

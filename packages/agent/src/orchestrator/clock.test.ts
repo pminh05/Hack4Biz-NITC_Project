@@ -13,30 +13,30 @@ describe('demo clock [ASM §Crit-DOC]', () => {
   });
 
   it('consent, step 1 and step 10 show the assessment date; stored times stay real', async () => {
-    o = testOrch();
+    o = await testOrch();
     const id = 'SME0009';
-    const c = o.consent(id, ALL_SCOPES, 'owner');
+    const c = await o.consent(id, ALL_SCOPES, 'owner');
     expect(c.shownAt).toMatch(/^\d{2}:\d{2} 03\/12\/2026$/);
     expect(Math.abs(Date.parse(c.consentAt) - Date.now())).toBeLessThan(60_000); // stored as it happened
-    const { runId } = o.startRun(id, {}, 'accountant');
+    const { runId } = await o.startRun(id, {}, 'accountant');
     await o.idle();
-    o.review(id, { action: 'approve' }, 'rm');
-    const steps = o.runView(runId).steps;
+    await o.review(id, { action: 'approve' }, 'rm');
+    const steps = (await o.runView(runId)).steps;
     expect(steps[0]!.outputSummary).toContain(`Đồng ý lúc ${c.shownAt}`);
     expect(steps[9]!.outputSummary).toMatch(/duyệt lời tư vấn lúc \d{2}:\d{2} 03\/12\/2026$/);
   });
 
   it('audit lines and RM note edits carry their time on the demo clock (shownAt); `at` stays real', async () => {
-    o = testOrch();
+    o = await testOrch();
     const id = 'SME0009';
-    o.consent(id, ALL_SCOPES, 'owner');
-    o.startRun(id, {}, 'accountant');
+    await o.consent(id, ALL_SCOPES, 'owner');
+    await o.startRun(id, {}, 'accountant');
     await o.idle();
-    o.note(id, 'Ghi chú thử', 'rm');
-    const events = o.audit({ caseId: id }).events;
+    await o.note(id, 'Ghi chú thử', 'rm');
+    const events = (await o.audit({ caseId: id })).events;
     expect(events.length).toBeGreaterThan(2);
     for (const e of events) expect(e.shownAt).toBe(demoTime(e.at, '2026-12-03'));
-    const edits = o.caseView(id, 'rm').edits;
+    const edits = (await o.caseView(id, 'rm')).edits;
     expect(edits).toHaveLength(1);
     expect(edits[0]!.shownAt).toMatch(/^\d{2}:\d{2} 03\/12\/2026$/);
     expect(Math.abs(Date.parse(edits[0]!.at) - Date.now())).toBeLessThan(60_000);

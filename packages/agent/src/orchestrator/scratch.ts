@@ -1,4 +1,4 @@
-// Scratch orchestrators for atoms and selftest: in-memory app.sqlite, LLM in mock mode, no step delay.
+// Scratch orchestrators for atoms and selftest: in-memory store (PGlite), LLM in mock mode, no step delay.
 import type { CaseData, ParamsPatch } from '@biz/contracts';
 import { loadCase } from '@biz/data';
 import { llmConfig } from '../llm/index.ts';
@@ -8,12 +8,12 @@ import { createOrchestrator } from './index.ts';
 const mock = () => ({ config: { ...llmConfig(), mode: 'mock' as const } });
 
 /** A scratch orchestrator; `data` answers for its own case, any other case is read from the dataset. */
-export function scratch(data?: CaseData, patch: ParamsPatch = {}) {
-  const o = createOrchestrator({
+export async function scratch(data?: CaseData, patch: ParamsPatch = {}) {
+  const o = await createOrchestrator({
     dbPath: ':memory:', llm: mock(), stepDelayMs: 0,
     loadCase: (id) => (data && id === data.case.sme_id ? data : loadCase(id)),
   });
-  if (Object.keys(patch).length) o.setParams(patch, 'ops');
+  if (Object.keys(patch).length) await o.setParams(patch, 'ops');
   return o;
 }
 

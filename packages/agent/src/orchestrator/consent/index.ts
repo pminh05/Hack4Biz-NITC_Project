@@ -15,25 +15,25 @@ export function checkCase(ctx: Ctx, caseId: string): void {
   if (!ctx.exists(caseId)) fail('NOT_FOUND', `Không có hồ sơ ${caseId}`);
 }
 
-export function consent(ctx: Ctx, caseId: string, scopes: ConsentScopes, who: Who): Consent {
+export async function consent(ctx: Ctx, caseId: string, scopes: ConsentScopes, who: Who): Promise<Consent> {
   const a = allow('consent', who);
   checkCase(ctx, caseId);
-  const st = ctx.store.getCase(caseId);
+  const st = await ctx.store.getCase(caseId);
   if (st && st.status !== 'none') fail('INVALID_STATE', 'Hồ sơ đã có đồng ý dữ liệu');
   if (!scopes.cic || !scopes.acct || !scopes.inv) fail('INVALID_INPUT', 'Cần đồng ý đủ ba phạm vi: tra CIC, tài khoản, hóa đơn');
   const at = ctx.store.now();
   const clean = { cic: true, acct: true, inv: true };
-  ctx.store.tx(() => {
-    ctx.store.putCase(caseId, { status: 'consented', consentAt: at, scopes: clean });
-    ctx.store.audit({ actor: a.name, role: a.role, caseId, action: 'Đồng ý tra CIC và dùng dữ liệu (CIC, tài khoản, hóa đơn)' });
+  await ctx.store.tx(async () => {
+    await ctx.store.putCase(caseId, { status: 'consented', consentAt: at, scopes: clean });
+    await ctx.store.audit({ actor: a.name, role: a.role, caseId, action: 'Đồng ý tra CIC và dùng dữ liệu (CIC, tài khoản, hóa đơn)' });
   });
-  return { consentAt: at, scopes: clean, shownAt: demoTime(at, ctx.params().evalDate) };
+  return { consentAt: at, scopes: clean, shownAt: demoTime(at, (await ctx.params()).evalDate) };
 }
 
 /** Every data read starts here: no consent, no data [ASM §6.4-P3]. */
-export function requireConsent(ctx: Ctx, caseId: string): CaseState {
+export async function requireConsent(ctx: Ctx, caseId: string): Promise<CaseState> {
   checkCase(ctx, caseId);
-  const st = ctx.store.getCase(caseId);
+  const st = await ctx.store.getCase(caseId);
   if (!st || st.status === 'none' || !st.consentAt) fail('CONSENT_REQUIRED', 'Chưa có đồng ý dữ liệu của hồ sơ này');
   return st;
 }
@@ -43,18 +43,14 @@ export const atom: Atom = {
   name: 'consent',
   run: async ({ smeId, data }) => {
     const { scratch } = await import('../scratch.ts');
-    const o = scratch(data);
-    const first = o.consent(smeId, { cic: true, acct: true, inv: true }, 'owner');
-    const again = (() => {
-      try {
-        o.consent(smeId, { cic: true, acct: true, inv: true }, 'owner');
-        return 'accepted';
-      } catch (e) {
-        return (e as Error & { code?: string }).code ?? String(e);
-      }
-    })();
-    const out = { first, again, status: o.caseView(smeId, 'owner').status, audit: o.audit({ caseId: smeId }).events };
-    o.close();
+    const o = await scratch(data);
+    const first = await o.consent(smeId, { cic: true, acct: true, inv: true }, 'owner');
+    const again = await o.consent(smeId, { cic: true, acct: true, inv: true }, 'owner').then(
+      () => 'accepted',
+      (e: Error & { code?: string }) => e.code ?? String(e),
+    );
+    const out = { first, again, status: (await o.caseView(smeId, 'owner')).status, audit: (await o.audit({ caseId: smeId })).events };
+    await o.close();
     return out;
   },
 };

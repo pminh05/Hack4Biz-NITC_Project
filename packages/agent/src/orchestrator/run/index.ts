@@ -12,43 +12,58 @@ import { demoTime } from '../clock.ts';
 import { requireConsent } from '../consent/index.ts';
 import type { Ctx } from '../context.ts';
 import { AGENT, allow, fail, invalidParams, type Who } from '../errors.ts';
-import { failRun, finishRun, getRun, insertRun, setStep, staleRuns, steps, type Run } from './db.ts';
+import { failRun, finishRun, getRun, insertRun, setStep, type Run } from './db.ts';
+import { recoverSoon } from './recover.ts';
 import * as line from './summaries.ts';
 
+export { recoverRuns, recoverSoon } from './recover.ts';
 export type RunStarted = { runId: string; status: 'running' };
 
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
 /** Current params, with the case's submission date (A-08) on top. Out of range: INVALID_INPUT (422). */
-export function runParams(ctx: Ctx, submitDate: string): Params {
+export async function runParams(ctx: Ctx, submitDate: string): Promise<Params> {
+  const current = await ctx.params();
   try {
-    return resolveParams({ ...ctx.params(), submitDate });
+    return resolveParams({ ...current, submitDate });
   } catch (e) {
     return invalidParams(e);
   }
 }
 
-export function startRun(ctx: Ctx, caseId: string, body: { submitDate?: string }, who: Who | 'agent'): RunStarted {
+export async function startRun(ctx: Ctx, caseId: string, body: { submitDate?: string }, who: Who | 'agent'): Promise<RunStarted> {
   const a = who === 'agent' ? AGENT : allow('startRun', who);
-  const st = requireConsent(ctx, caseId);
+  await recoverSoon(ctx);
+  const st = await requireConsent(ctx, caseId);
   if (ctx.active.has(caseId) || st.status === 'running' || st.status === 'draft') fail('INVALID_STATE', 'Bizziz đang phân tích hồ sơ này');
   // [ASM §6.4-P1] A new run only from consent or after an RM return: never under review, never over an approved advice.
   if (st.status === 'pending') fail('INVALID_STATE', 'Hồ sơ đang chờ chuyên viên duyệt, chưa chạy lại được');
   if (st.status === 'approved') fail('INVALID_STATE', 'Lời tư vấn đã được chuyên viên xem lại, không chạy lại');
   const submitDate = body.submitDate ?? st.submitDate;
-  const params = runParams(ctx, submitDate);
+  const params = await runParams(ctx, submitDate);
   const runId = `r-${randomUUID()}`;
   const origin = who === 'agent' ? 'return' : 'start';
-  ctx.store.tx(() => {
-    insertRun(ctx.store, { runId, caseId, origin, prevStatus: st.status, params }, `Đồng ý lúc ${demoTime(st.consentAt!, params.evalDate)}`);
-    ctx.store.putCase(caseId, { status: 'running', runId, submitDate });
-    const audit = (action: string) => ctx.store.audit({ actor: a.name, role: a.role, caseId, action });
-    if (submitDate !== st.submitDate) audit(`Đổi ngày nộp hồ sơ thành ${submitDate || 'ngày đánh giá'}`);
-    audit(origin === 'return' ? 'Chạy lại theo lý do chuyên viên trả lại (Trả lại → Đang phân tích)' : 'Xác nhận số liệu, bắt đầu phân tích');
+  const s = ctx.store;
+  // Compare and set on the case status: of two starts (two instances), one wins, the other is INVALID_STATE.
+  const started = await s.tx(async () => {
+    if (!(await s.moveCase(caseId, { status: st.status }, { status: 'running', runId, submitDate }))) return false;
+    await insertRun(s, { runId, caseId, origin, prevStatus: st.status, params }, `Đồng ý lúc ${demoTime(st.consentAt!, params.evalDate)}`);
+    const audit = (action: string) => s.audit({ actor: a.name, role: a.role, caseId, action });
+    if (submitDate !== st.submitDate) await audit(`Đổi ngày nộp hồ sơ thành ${submitDate || 'ngày đánh giá'}`);
+    await audit(origin === 'return' ? 'Chạy lại theo lý do chuyên viên trả lại (Trả lại → Đang phân tích)' : 'Xác nhận số liệu, bắt đầu phân tích');
+    return true;
   });
-  const done = execute(ctx, getRun(ctx.store, runId)!).finally(() => ctx.active.delete(caseId));
-  ctx.active.set(caseId, done);
-  ctx.track(done);
+  if (!started) fail('INVALID_STATE', 'Bizziz đang phân tích hồ sơ này');
+  const run = (await getRun(s, runId))!;
+  // Answers now; the run goes on in the background (kept alive by ctx.defer on Vercel).
+  const done = ctx.background(async () => {
+    try {
+      await execute(ctx, run);
+    } finally {
+      ctx.active.delete(caseId);
+    }
+  });
+  ctx.active.set(caseId, done.then(() => undefined, () => undefined));
   return { runId, status: 'running' };
 }
 
@@ -60,19 +75,20 @@ async function execute(ctx: Ctx, run: Run): Promise<void> {
   let current = 2;
   const step = async <T>(n: number, fn: () => Step<T> | Promise<Step<T>>): Promise<T> => {
     current = n;
-    setStep(store, runId, n, { status: 'running' });
+    await setStep(store, runId, n, { status: 'running' });
     await sleep(ctx.stepDelayMs); // also yields, so status polls are served between steps
     const t0 = performance.now();
     const r = await fn();
-    setStep(store, runId, n, { status: 'done', ms: performance.now() - t0, input: r.input, output: r.output });
+    await setStep(store, runId, n, { status: 'done', ms: performance.now() - t0, input: r.input, output: r.output });
     return r.value;
   };
+  // One LLM client per job: the budget is synced from the store just before the call.
+  const job = async () => ({ ...(await ctx.llmFor(runId)), caseId, dict: ctx.dict(caseId) });
   try {
     await sleep(0);
     const data = ctx.loadCase(caseId); // [ASM §Crit-Penalty] this case only
     if (data.case.sme_id !== caseId) throw new Error('case data does not belong to this case');
     const c = data.case;
-    const job = { llm: ctx.llmFor(runId), caseId, dict: ctx.dict(caseId) };
     // [ASM §6.2-Analyze] step 2: position; the causes need the forecast window, so step 3 names them.
     const { cx, an } = await step(2, () => {
       const cx = caseContext(c, data), an = metrics(c, data, cx);
@@ -81,7 +97,7 @@ async function execute(ctx: Ctx, run: Run): Promise<void> {
     // [ASM §6.2-Forecast] [ASM §AppA-RefCash] step 3, then explainHealth [ASM §2-Q1] [ASM §2-Q2].
     const { cf, why, explained } = await step(3, async () => {
       const cf = forecast(c, ownRows(c, data.weekly), P), why = causes(c, cf, an, cx);
-      const explained = await safely(() => explainHealth({ cf, an, causes: why, P }, job));
+      const explained = await safely(job, (j) => explainHealth({ cf, an, causes: why, P }, j));
       return { value: { cf, why, explained }, ...line.forecastLine(cf, why, explained?.call ?? null) };
     });
     const elig = await step(4, () => {
@@ -107,7 +123,7 @@ async function execute(ctx: Ctx, run: Run): Promise<void> {
     const { reco, drafted } = await step(9, async () => {
       const reco = recommend(data, cf, an, cx, ranked, decision);
       const input = { cf, an, causes: why, P, ...ranked, gate: reasons, vpb, ...reco };
-      const drafted = await safely(() => draftDossier(input, job));
+      const drafted = await safely(job, (j) => draftDossier(input, j));
       return { value: { reco, drafted }, ...line.recommendLine(reco, drafted?.call ?? null) };
     });
     // Same keys as evaluate() in src/steps: the run is the engine, step by step.
@@ -116,49 +132,39 @@ async function execute(ctx: Ctx, run: Run): Promise<void> {
       nonLoan: reco.nonLoan, docs: reco.docs, causes: why, conditional: reco.conditional, remaining: reco.remaining,
     };
     const agent = (action: string) => store.audit({ actor: AGENT.name, role: AGENT.role, caseId, action });
-    const kept = store.tx(() => {
-      if (!finishRun(store, runId, { result, explanation: explained?.output ?? null, draft: drafted?.output ?? null })) return false;
-      store.putCase(caseId, { status: 'draft', doneRunId: runId });
-      agent('Soạn xong Hồ sơ tư vấn (Nháp)');
+    const kept = await store.tx(async () => {
+      if (!(await finishRun(store, runId, { result, explanation: explained?.output ?? null, draft: drafted?.output ?? null }))) return false;
+      await store.putCase(caseId, { status: 'draft', doneRunId: runId });
+      await agent('Soạn xong Hồ sơ tư vấn (Nháp)');
       return true;
     });
     if (!kept) return;
-    store.tx(() => {
-      setStep(store, runId, 10, { status: 'pending', ...line.REVIEW_WAIT });
-      store.putCase(caseId, { status: 'pending' });
-      agent('Gửi chuyên viên duyệt (Nháp → Chờ duyệt)');
+    await store.tx(async () => {
+      await setStep(store, runId, 10, { status: 'pending', ...line.REVIEW_WAIT });
+      await store.putCase(caseId, { status: 'pending' });
+      await agent('Gửi chuyên viên duyệt (Nháp → Chờ duyệt)');
     });
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
-    if (getRun(store, runId)?.status !== 'running') return;
-    store.tx(() => {
-      setStep(store, runId, current, { status: 'failed', output: 'Lỗi khi chạy bước này' });
-      failRun(store, runId, msg);
-      store.putCase(caseId, { status: run.prevStatus });
-      store.audit({ actor: AGENT.name, role: AGENT.role, caseId, action: `Chạy lỗi ở bước ${current}, hồ sơ giữ trạng thái cũ` });
+    await store.tx(async () => {
+      if (!(await failRun(store, runId, msg))) return; // already failed by recovery: nothing more to write
+      await setStep(store, runId, current, { status: 'failed', output: 'Lỗi khi chạy bước này' });
+      await store.putCase(caseId, { status: run.prevStatus });
+      await store.audit({ actor: AGENT.name, role: AGENT.role, caseId, action: `Chạy lỗi ở bước ${current}, hồ sơ giữ trạng thái cũ` });
     });
   }
 }
 
-/** Runs left "running" by a stopped process are failed and their case gets its status back. */
-export function recoverRuns(ctx: Ctx): void {
-  const { store } = ctx;
-  for (const run of staleRuns(store)) {
-    store.tx(() => {
-      for (const s of steps(store, run.runId)) if (s.status === 'running') setStep(store, run.runId, s.step, { status: 'failed', output: 'Tiến trình dừng giữa chừng' });
-      failRun(store, run.runId, 'process stopped during the run');
-      if (store.getCase(run.caseId)?.runId === run.runId) store.putCase(run.caseId, { status: run.prevStatus });
-      store.audit({ actor: AGENT.name, role: AGENT.role, caseId: run.caseId, action: 'Lượt chạy dừng giữa chừng, hồ sơ giữ trạng thái cũ' });
-    });
-  }
-}
-
+type Job = Awaited<ReturnType<Ctx['llmFor']>> & { caseId: string; dict: ReturnType<Ctx['dict']> };
 /** An LLM job never blocks the run: jobs fall back to code-written sentences, and a crash here is caught too. */
-async function safely<T>(fn: () => Promise<JobResult<T>>): Promise<{ output: T; call: LlmCall } | null> {
+async function safely<T>(job: () => Promise<Job>, fn: (j: Job) => Promise<JobResult<T>>): Promise<{ output: T; call: LlmCall } | null> {
+  const j = await job();
   try {
-    return await fn();
+    return await fn(j);
   } catch {
     return null;
+  } finally {
+    await j.flush(); // the LlmCall row is in the store before the step is marked done
   }
 }
 
@@ -167,12 +173,12 @@ export const atom: Atom = {
   name: 'run',
   run: async ({ smeId, data, params }) => {
     const { scratch } = await import('../scratch.ts');
-    const o = scratch(data, params);
-    o.consent(smeId, { cic: true, acct: true, inv: true }, 'owner');
-    const { runId } = o.startRun(smeId, {}, 'accountant');
+    const o = await scratch(data, params);
+    await o.consent(smeId, { cic: true, acct: true, inv: true }, 'owner');
+    const { runId } = await o.startRun(smeId, {}, 'accountant');
     await o.idle();
-    const t = o.runTrace(runId, smeId);
-    o.close();
+    const t = await o.runTrace(runId, smeId);
+    await o.close();
     return { status: t.status, steps: t.steps.map((s) => `${s.step}. ${s.name} [${s.status}, ${s.ms} ms] ${s.inputSummary} → ${s.outputSummary}`), llmCalls: t.llmCalls };
   },
 };

@@ -38,62 +38,69 @@ const toRun = (r: Row): Run => ({
   approvedBy: str(r.approved_by), rmNote: str(r.rm_note), type: str(r.type), need: r.need == null ? null : Number(r.need), topId: str(r.top_id),
 });
 
-export function insertRun(s: Store, r: Pick<Run, 'runId' | 'caseId' | 'origin' | 'prevStatus' | 'params'>, consentLine: string): void {
-  s.run(`INSERT INTO runs (run_id, case_id, status, origin, prev_status, params, created_at) VALUES (?, ?, 'running', ?, ?, ?, ?)`,
-    r.runId, r.caseId, r.origin, r.prevStatus, toJson(r.params), s.now());
-  STEP_NAMES.forEach((name, i) =>
-    s.run('INSERT INTO step_traces (run_id, step, name, status) VALUES (?, ?, ?, ?)', r.runId, i + 1, name, i === 0 ? 'done' : 'pending'));
-  setStep(s, r.runId, 1, { status: 'done', input: 'Phạm vi: CIC, tài khoản, hóa đơn', output: consentLine });
+export async function insertRun(s: Store, r: Pick<Run, 'runId' | 'caseId' | 'origin' | 'prevStatus' | 'params'>, consentLine: string): Promise<void> {
+  const at = s.now();
+  await s.run(`INSERT INTO runs (run_id, case_id, status, origin, prev_status, params, created_at) VALUES (?, ?, 'running', ?, ?, ?, ?)`,
+    r.runId, r.caseId, r.origin, r.prevStatus, toJson(r.params), at);
+  const rows = STEP_NAMES.map((_, i) => `(?, ${i + 1}, ?, '${i === 0 ? 'done' : 'pending'}', ?)`).join(', ');
+  await s.run(`INSERT INTO step_traces (run_id, step, name, status, at) VALUES ${rows}`, ...STEP_NAMES.flatMap((name) => [r.runId, name, at]));
+  await setStep(s, r.runId, 1, { status: 'done', input: 'Phạm vi: CIC, tài khoản, hóa đơn', output: consentLine });
 }
 
-export function getRun(s: Store, runId: string): Run | null {
-  const r = s.one('SELECT * FROM runs WHERE run_id = ?', runId);
+export async function getRun(s: Store, runId: string): Promise<Run | null> {
+  const r = await s.one('SELECT * FROM runs WHERE run_id = ?', runId);
   return r ? toRun(r) : null;
 }
 
 export type StepPatch = { status: StepTrace['status']; ms?: number; input?: string; output?: string };
-export function setStep(s: Store, runId: string, step: number, p: StepPatch): void {
-  s.run(`UPDATE step_traces SET status = ?, ms = COALESCE(?, ms), input_summary = COALESCE(?, input_summary),
-         output_summary = COALESCE(?, output_summary) WHERE run_id = ? AND step = ?`,
-    p.status, p.ms == null ? null : Math.max(0, Math.round(p.ms)), p.input ?? null, p.output ?? null, runId, step);
+/** Also stamps the step's time: a run whose steps stop moving is a stopped run (recovery). */
+export async function setStep(s: Store, runId: string, step: number, p: StepPatch): Promise<void> {
+  await s.run(`UPDATE step_traces SET status = ?, ms = COALESCE(?, ms), input_summary = COALESCE(?, input_summary),
+         output_summary = COALESCE(?, output_summary), at = ? WHERE run_id = ? AND step = ?`,
+    p.status, p.ms == null ? null : Math.max(0, Math.round(p.ms)), p.input ?? null, p.output ?? null, s.now(), runId, step);
 }
 
-export const steps = (s: Store, runId: string): StepTrace[] =>
-  s.all('SELECT * FROM step_traces WHERE run_id = ? ORDER BY step', runId).map((r) => ({
+export const steps = async (s: Store, runId: string): Promise<StepTrace[]> =>
+  (await s.all('SELECT * FROM step_traces WHERE run_id = ? ORDER BY step', runId)).map((r) => ({
     step: Number(r.step), name: r.name as StepTrace['name'], ms: Number(r.ms), inputSummary: String(r.input_summary),
     outputSummary: String(r.output_summary), status: r.status as StepTrace['status'],
   }));
 
-/** false when the run is no longer "running" (failed by a restarted process): nothing is written. */
-export function finishRun(s: Store, runId: string, o: Outputs): boolean {
-  return Number(s.run(`UPDATE runs SET status = 'done', result_json = ?, explanation_json = ?, draft_json = ?, type = ?, need = ?, top_id = ?,
+/** false when the run is no longer "running" (failed by recovery): nothing is written. */
+export async function finishRun(s: Store, runId: string, o: Outputs): Promise<boolean> {
+  const r = await s.run(`UPDATE runs SET status = 'done', result_json = ?, explanation_json = ?, draft_json = ?, type = ?, need = ?, top_id = ?,
          finished_at = ? WHERE run_id = ? AND status = 'running'`,
-    toJson(o.result), toJson(o.explanation), toJson(o.draft), o.result.type, o.result.cf.need, o.result.top?.id ?? null, s.now(), runId).changes) > 0;
+    toJson(o.result), toJson(o.explanation), toJson(o.draft), o.result.type, o.result.cf.need, o.result.top?.id ?? null, s.now(), runId);
+  return r.changes > 0;
 }
 
-export function failRun(s: Store, runId: string, error: string): void {
-  s.run(`UPDATE runs SET status = 'failed', error = ?, finished_at = ? WHERE run_id = ? AND status = 'running'`, error.slice(0, 500), s.now(), runId);
+/** false when the run is no longer "running" (finished, or failed by another instance). */
+export async function failRun(s: Store, runId: string, error: string): Promise<boolean> {
+  const r = await s.run(`UPDATE runs SET status = 'failed', error = ?, finished_at = ? WHERE run_id = ? AND status = 'running'`, error.slice(0, 500), s.now(), runId);
+  return r.changes > 0;
 }
 
 /** The stored outputs of a finished run. */
-export function outputs(s: Store, runId: string): Outputs | null {
-  const r = s.one('SELECT result_json, explanation_json, draft_json FROM runs WHERE run_id = ? AND status = ?', runId, 'done');
+export async function outputs(s: Store, runId: string): Promise<Outputs | null> {
+  const r = await s.one('SELECT result_json, explanation_json, draft_json FROM runs WHERE run_id = ? AND status = ?', runId, 'done');
   if (!r?.result_json) return null;
   return { result: fromJson(r.result_json), explanation: fromJson(r.explanation_json ?? 'null'), draft: fromJson(r.draft_json ?? 'null') };
 }
 
-/** Runs left "running" by a stopped process: failed, case restored. Called when the store opens. */
-export function staleRuns(s: Store): Run[] {
-  return s.all(`SELECT * FROM runs WHERE status = 'running'`).map(toRun);
+/** Runs still "running" whose last step (or start) is at or before `before`: their process stopped. */
+export async function staleRuns(s: Store, before: string): Promise<Run[]> {
+  return (await s.all(`SELECT r.* FROM runs r WHERE r.status = 'running'
+    AND COALESCE((SELECT MAX(t.at) FROM step_traces t WHERE t.run_id = r.run_id), r.created_at) <= ?`, before)).map(toRun);
 }
 
-export function addLlmCall(s: Store, runId: string | null, call: LlmCall): void {
-  s.run('INSERT INTO llm_calls (case_id, run_id, job, cost_usd, call_json, at) VALUES (?, ?, ?, ?, ?, ?)',
+export async function addLlmCall(s: Store, runId: string | null, call: LlmCall): Promise<void> {
+  await s.run('INSERT INTO llm_calls (case_id, run_id, job, cost_usd, call_json, at) VALUES (?, ?, ?, ?, ?, ?)',
     call.caseId, runId, call.job, call.costUsd, JSON.stringify(call), call.at);
 }
 
-export const llmCalls = (s: Store, runId: string): LlmCall[] =>
-  s.all('SELECT call_json FROM llm_calls WHERE run_id = ? ORDER BY id', runId).map((r) => JSON.parse(String(r.call_json)) as LlmCall);
+export const llmCalls = async (s: Store, runId: string): Promise<LlmCall[]> =>
+  (await s.all('SELECT call_json FROM llm_calls WHERE run_id = ? ORDER BY id', runId)).map((r) => JSON.parse(String(r.call_json)) as LlmCall);
 
-/** Spend already recorded, so the budget cap survives a restart. */
-export const spentUsd = (s: Store): number => Number(s.one('SELECT COALESCE(SUM(cost_usd), 0) AS n FROM llm_calls')?.n ?? 0);
+/** Spend recorded by every instance, so the budget cap is shared and survives a restart. */
+export const spentUsd = async (s: Store): Promise<number> =>
+  Number((await s.one<{ n: number }>('SELECT COALESCE(SUM(cost_usd), 0) AS n FROM llm_calls'))?.n ?? 0);

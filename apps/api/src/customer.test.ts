@@ -1,6 +1,6 @@
 // P12 finding 7: what the owner reads carries no internal code (SME id, order id, § rule, week code) and no
 // wording of a loan decision ("giải ngân" included), on the seven sample cases from consent to approval.
-// The RM keeps the raw engine strings. Temp app.sqlite, LLM mock. [ASM §6.4-P2]
+// The RM keeps the raw engine strings. In-memory store, LLM mock. [ASM §6.4-P2]
 import { findBanned, findCodes, RunStarted } from '@biz/contracts';
 import { SAMPLE_CASES } from '@biz/agent';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -28,7 +28,7 @@ function problems(where: string, body: unknown): string[] {
 
 describe('customer wording on the seven sample cases (finding 7)', () => {
   it('owner responses hold no internal code and no loan-decision wording, before and after approval', async () => {
-    t = testApp();
+    t = await testApp();
     const found: string[] = [];
     const read = async (method: 'GET' | 'POST', path: string, body?: unknown) => {
       const r = await t.api(method, path, 'owner', body);

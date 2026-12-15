@@ -14,6 +14,7 @@ Calls the engine of `src/steps` step by step, times each step and writes a plain
 - The step-1 line shows the consent time on the demo clock (`demoTime`: the run's `evalDate` with the real time of day).
 - The stored result equals `evaluate(data, params)`; params and the submission date are frozen in the run [ASM §6.4-P5](../../../../../docs/0.%20ASSIGNMENT.md:130).
 - An LLM failure never stops the run: code-written sentences, the error in `llm_calls`. An engine failure fails the run and gives the case its old status.
-- `RUN_STEP_DELAY_MS` paces the steps for the analyzing screen. A run left `running` by a stopped process is failed on the next start.
+- `RUN_STEP_DELAY_MS` paces the steps for the analyzing screen. A run left `running` by a stopped process is failed on the next start; on a shared Postgres only once its last step is older than `RUN_STALE_MS` (5 min), so a cold start never fails another instance's live run ([recover.ts](recover.ts)).
+- The run continues after `startRun` answers: `options.defer` (Vercel `waitUntil`) keeps the host alive until it settles.
 
 Run: `LLM_MODE=mock pnpm atom run --case SME1136`.

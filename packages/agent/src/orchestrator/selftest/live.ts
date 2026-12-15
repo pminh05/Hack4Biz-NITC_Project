@@ -7,9 +7,9 @@ import type { Ctx } from '../context.ts';
 export type Live = { pass: boolean; detail: string };
 const ALL = { cic: true, acct: true, inv: true };
 
-const codeOf = (f: () => unknown) => {
+const codeOf = async (f: () => Promise<unknown>) => {
   try {
-    f();
+    await f();
     return 'ok';
   } catch (e) {
     return (e as { code?: string }).code ?? 'error';
@@ -18,23 +18,23 @@ const codeOf = (f: () => unknown) => {
 
 export async function liveChecks(ctx: Ctx, id = 'SME0009', other = 'SME1091'): Promise<{ lock: Live; masked: Live; isolated: Live }> {
   const { scratchFrom } = await import('../scratch.ts');
-  const o = scratchFrom(ctx);
+  const o = await scratchFrom(ctx);
   try {
     const owner = () => codeOf(() => o.dossier(id, 'owner'));
     const seen: Record<string, string> = {};
-    o.consent(id, ALL, 'owner');
-    const { runId } = o.startRun(id, {}, 'accountant');
-    seen.running = owner();
+    await o.consent(id, ALL, 'owner');
+    const { runId } = await o.startRun(id, {}, 'accountant');
+    seen.running = await owner();
     await o.idle();
-    seen.pending = owner();
-    seen.accountant = codeOf(() => o.dossier(id, 'accountant'));
-    seen.rm = codeOf(() => o.dossier(id, 'rm'));
-    o.review(id, { action: 'return', reason: 'Xin xác nhận lại nguồn trả nợ' }, 'rm');
-    seen.rerun = owner();
+    seen.pending = await owner();
+    seen.accountant = await codeOf(() => o.dossier(id, 'accountant'));
+    seen.rm = await codeOf(() => o.dossier(id, 'rm'));
+    await o.review(id, { action: 'return', reason: 'Xin xác nhận lại nguồn trả nợ' }, 'rm');
+    seen.rerun = await owner();
     await o.idle();
-    seen.again = owner();
-    o.review(id, { action: 'approve' }, 'rm');
-    seen.approved = owner();
+    seen.again = await owner();
+    await o.review(id, { action: 'approve' }, 'rm');
+    seen.approved = await owner();
     const lock = {
       pass: seen.running !== 'ok' && seen.pending === 'AWAITING_RM' && seen.accountant === 'AWAITING_RM' && seen.rm === 'ok' &&
         seen.rerun === 'AWAITING_RM' && seen.again === 'AWAITING_RM' && seen.approved === 'ok',
@@ -44,24 +44,25 @@ export async function liveChecks(ctx: Ctx, id = 'SME0009', other = 'SME1091'): P
     // A note naming a real customer: the audit line and the LLM log carry its code only.
     const dict = ctx.dict(id);
     const [name, code] = Object.entries(dict).find(([, v]) => v.startsWith('KH-')) ?? [];
-    if (name) o.flag(id, `Số phải thu của ${name} lệch với sổ sách`, 'accountant');
+    if (name) await o.flag(id, `Số phải thu của ${name} lệch với sổ sách`, 'accountant');
     await o.idle();
-    const logs = JSON.stringify([o.audit({ caseId: id }).events, o.store.all('SELECT call_json FROM llm_calls')]);
+    const logs = JSON.stringify([(await o.audit({ caseId: id })).events, await o.store.all('SELECT call_json FROM llm_calls')]);
     const leaked = leaks(logs, dict);
     const masked = {
       pass: !!name && !!code && leaked.length === 0 && logs.includes(code),
       detail: name ? `ghi chú có tên khách thật: nhật ký và log LLM chỉ còn ${code}, ${leaked.length} tên lộ` : 'không tìm được tên khách để thử',
     };
 
-    const cross = codeOf(() => o.runView(runId, other));
-    const otherRead = codeOf(() => o.health(other, 'rm'));
-    const ids = new Set(JSON.stringify(o.caseView(id, 'rm')).match(/SME\d{4}/g) ?? []);
+    const cross = await codeOf(() => o.runView(runId, other));
+    const otherRead = await codeOf(() => o.health(other, 'rm'));
+    const ids = new Set(JSON.stringify(await o.caseView(id, 'rm')).match(/SME\d{4}/g) ?? []);
     const isolated = {
       pass: cross === 'NOT_FOUND' && otherRead === 'CONSENT_REQUIRED' && [...ids].every((x) => x === id),
       detail: `lượt chạy của ${id} đọc bằng ${other}: ${cross}; ${other} chưa đồng ý: ${otherRead}; màn ${id} chỉ chứa mã ${[...ids].join(', ')}`,
     };
     return { lock, masked, isolated };
   } finally {
-    o.close();
+    await o.idle();
+    await o.close();
   }
 }

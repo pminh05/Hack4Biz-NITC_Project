@@ -16,6 +16,8 @@ export function plainText(text: string, weeks: readonly WeekStart[]): string {
     return w ? `tuần ${dm(w.start)}` : 'tuần đó';
   };
   return text
+    // P12 finding 22: whether to borrow is the advice itself [ASM §6.4-P1]; the need formula keeps to the figures.
+    .replace(/, không đề xuất vay chỉ để lấp buffer/g, '; mức nên giữ tính riêng')
     .replace(/\s*\((?:§[^)]*|ĐỀ XUẤT)\)/g, '')
     .replace(/\s*§[\w.-]+/g, '')
     .replace(/\bAR-[\w-]+ của (KH-\d+)/g, 'Hóa đơn của khách $1')

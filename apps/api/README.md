@@ -8,6 +8,7 @@ Fastify server that exposes the orchestrator of `@biz/agent` over HTTP: the 13 e
 | [errors.ts](src/errors.ts) | Every error as `{ error: { code, message, trace_id } }`; `trace_id` is also the `X-Trace-Id` header |
 | [routes/](src/routes/index.ts) | `cases`, `runs`, `review`, `ops`: each handler only calls the orchestrator |
 | [app.ts](src/app.ts), [server.ts](src/server.ts) | `buildApp()` for tests, the server on `API_PORT` for `pnpm dev` |
+| [vercel.ts](src/vercel.ts), [vercel-url.ts](src/vercel-url.ts) | The same app as a Vercel Function (`pnpm build:vercel`, [DEPLOY.md](../../DEPLOY.md)): one app per instance, background runs kept alive by `waitUntil` |
 | [openapi.ts](src/openapi.ts) | Writes [openapi.json](openapi.json) from the zod schemas: raw material for the API spec [ASM §8-D7](../../docs/0.%20ASSIGNMENT.md:155) |
 
 Guards, enforced by the orchestrator and checked again by the tests here:
@@ -20,11 +21,11 @@ Guards, enforced by the orchestrator and checked again by the tests here:
 - Log lines carry method, path, role and error code, never a body, so typed names never reach the log [ASM §6.4-P4](../../docs/0.%20ASSIGNMENT.md:129). The audit of each state change is written by the orchestrator, once.
 - `POST /ask` answers with the code-written sentence and `fallback: true` when the LLM fails [ASM §2-Q3](../../docs/0.%20ASSIGNMENT.md:42).
 
-Settings from the root `.env`: `API_PORT` (8787), `APP_DB_PATH`, `LOG_LEVEL`, `LLM_MODE`, `RUN_STEP_DELAY_MS` (400 under `pnpm dev` when unset).
+Settings from the root `.env`: `API_PORT` (8787), `DATABASE_URL` (Supabase; else PGlite at `APP_DB_PATH`), `APP_STORE`, `LOG_LEVEL`, `LLM_MODE`, `RUN_STEP_DELAY_MS` (400 under `pnpm dev`, 150 on Vercel, when unset). With `DATABASE_URL` set the server refuses to start until the schema is migrated.
 
 ```sh
 pnpm dev                                   # API on :8787 and web on :5173 (Vite proxies /api)
 curl -H "X-Role: rm" localhost:5173/api/v1/cases
 pnpm --filter @biz/api openapi             # regenerate openapi.json after a contract change
-pnpm vitest run apps/api                   # fastify.inject tests: temp app.sqlite, LLM mock, no network
+pnpm vitest run apps/api                   # fastify.inject tests: in-memory PGlite, LLM mock, no network
 ```

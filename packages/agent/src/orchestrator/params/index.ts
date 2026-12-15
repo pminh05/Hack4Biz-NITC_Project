@@ -14,55 +14,59 @@ const KEYS = Object.keys(DEFAULTS) as Key[];
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
 /** DEFAULTS with the latest stored value of each key. */
-export function currentParams(store: Store): Params {
-  const rows = store.all<{ key: string; value: string }>('SELECT key, value FROM params WHERE id IN (SELECT MAX(id) FROM params GROUP BY key)');
+export async function currentParams(store: Store): Promise<Params> {
+  const rows = await store.all<{ key: string; value: string }>('SELECT key, value FROM params WHERE id IN (SELECT MAX(id) FROM params GROUP BY key)');
   const over = Object.fromEntries(rows.filter((r) => KEYS.includes(r.key as Key)).map((r) => [r.key, JSON.parse(r.value)]));
   return resolveParams(over);
 }
 
 /** Current values and the defaults, so the console never keeps its own copy [ASM §5.3]. */
-export const getParams = (ctx: Ctx, who: Who) => (allow('getParams', who), { params: ctx.params(), defaults: resolveParams({}) });
+export async function getParams(ctx: Ctx, who: Who) {
+  allow('getParams', who);
+  return { params: await ctx.params(), defaults: resolveParams({}) };
+}
 
 /** Every change, newest first: key, value, who, when. */
-export const paramsHistory = (store: Store) =>
-  store.all<{ key: string; value: string; changed_by: string; at: string }>('SELECT key, value, changed_by, at FROM params ORDER BY id DESC')
+export const paramsHistory = async (store: Store) =>
+  (await store.all<{ key: string; value: string; changed_by: string; at: string }>('SELECT key, value, changed_by, at FROM params ORDER BY id DESC'))
     .map((r) => ({ key: r.key, value: JSON.parse(r.value) as unknown, changedBy: r.changed_by, at: r.at }));
 
-export function setParams(ctx: Ctx, patch: Record<string, unknown>, who: Who): { params: Params; impact: ImpactRow[] } {
+export async function setParams(ctx: Ctx, patch: Record<string, unknown>, who: Who): Promise<{ params: Params; impact: ImpactRow[] }> {
   const a = allow('putParams', who);
   if (!patch || typeof patch !== 'object' || Array.isArray(patch)) fail('INVALID_INPUT', 'Tham số phải là một object');
   const unknown = Object.keys(patch).filter((k) => !KEYS.includes(k as Key));
   if (unknown.length) fail('INVALID_INPUT', `Không có tham số: ${unknown.join(', ')}`);
   const field = ParamsPatch.safeParse(patch);
   if (!field.success) invalidParams(field.error);
+  const current = await ctx.params();
   let next: Params;
   try {
-    next = resolveParams({ ...ctx.params(), ...field.data });
+    next = resolveParams({ ...current, ...field.data });
   } catch (e) {
     invalidParams(e);
   }
-  write(ctx, next, a);
-  return { params: next, impact: impact(ctx, next) };
+  await write(ctx, next, a);
+  return { params: next, impact: await impact(ctx, next) };
 }
 
 /** Stores each key of `next` that differs from the current params: one row and one audit line per key. */
-function write(ctx: Ctx, next: Params, a: Required<Actor>): Key[] {
-  const before = ctx.params();
-  const changed = KEYS.filter((k) => !same(before[k], next[k]));
-  ctx.store.tx(() => {
+async function write(ctx: Ctx, next: Params, a: Required<Actor>): Promise<Key[]> {
+  return ctx.store.tx(async () => {
+    const before = await ctx.params();
+    const changed = KEYS.filter((k) => !same(before[k], next[k]));
     for (const k of changed) {
-      ctx.store.run('INSERT INTO params (key, value, changed_by, at) VALUES (?, ?, ?, ?)', k, JSON.stringify(next[k]), a.name, ctx.store.now());
-      ctx.store.audit({ actor: a.name, role: a.role, caseId: null, action: `Đổi tham số ${k} thành ${JSON.stringify(next[k])}` });
+      await ctx.store.run('INSERT INTO params (key, value, changed_by, at) VALUES (?, ?, ?, ?)', k, JSON.stringify(next[k]), a.name, ctx.store.now());
+      await ctx.store.audit({ actor: a.name, role: a.role, caseId: null, action: `Đổi tham số ${k} thành ${JSON.stringify(next[k])}` });
     }
+    return changed;
   });
-  return changed;
 }
 
 /** Back to DEFAULTS, as one change per key that differs. */
 export const resetParams = (ctx: Ctx, who: Who) => setParams(ctx, { ...DEFAULTS }, who);
 
 /** The demo bar's reset of every case also puts the params back to DEFAULTS, whatever the role pressing it. */
-export const restoreDefaults = (ctx: Ctx, a: Required<Actor>): Key[] => write(ctx, resolveParams({}), a);
+export const restoreDefaults = (ctx: Ctx, a: Required<Actor>): Promise<Key[]> => write(ctx, resolveParams({}), a);
 
 const outcome = (data: CaseData, P: Params) => {
   const r = evaluate(data, P);
@@ -76,8 +80,9 @@ export function impactOf(caseId: string, data: CaseData, P: Params): ImpactRow {
 }
 
 /** The seven sample cases, each evaluated on its own data [ASM §Crit-Penalty]. Default P: current params. */
-export function impact(ctx: Ctx, P: Params = ctx.params()): ImpactRow[] {
-  return SAMPLE_CASES.map((id) => impactOf(id, ctx.loadCase(id), P));
+export async function impact(ctx: Ctx, P?: Params): Promise<ImpactRow[]> {
+  const p = P ?? (await ctx.params());
+  return SAMPLE_CASES.map((id) => impactOf(id, ctx.loadCase(id), p));
 }
 
 // `pnpm atom impact --case SME1136 --params '{"submitDate":"2026-12-15"}'`: that case, defaults vs the patch.

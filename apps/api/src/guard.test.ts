@@ -13,7 +13,7 @@ const sample = (path: string) => path.replace('{id}', 'SME0009').replace('{runId
 
 describe('guards', () => {
   it('serves exactly the 17 ENDPOINTS, and none disburses, signs or approves a loan [ASM §6.4-P2]', async () => {
-    t = testApp();
+    t = await testApp();
     const served: string[] = [];
     t.app.addHook('onRoute', (r) => void served.push(`${r.method} ${r.url}`));
     await t.app.ready();
@@ -24,7 +24,7 @@ describe('guards', () => {
   });
 
   it('every endpoint refuses a role outside its "Vai" column with 403, before reading anything', async () => {
-    t = testApp();
+    t = await testApp();
     for (const [name, e] of Object.entries(ENDPOINTS)) {
       const wrong = Role.options.filter((r) => !(e.roles as readonly string[]).includes(r));
       for (const role of [...wrong, null]) {
@@ -36,7 +36,7 @@ describe('guards', () => {
   });
 
   it('case A never reads case B [ASM §Crit-Penalty]', async () => {
-    t = testApp();
+    t = await testApp();
     await t.api('POST', '/cases/SME0009/consent', 'owner', { scopes: ALL_SCOPES });
     const { runId } = RunStarted.parse((await t.api('POST', '/cases/SME0009/runs', 'accountant', {})).body);
     await t.settle(runId);
@@ -54,7 +54,7 @@ describe('guards', () => {
 
   it('logs carry method, path and role, never the text people type [ASM §6.4-P4]', async () => {
     const logs: string[] = [];
-    t = testApp({ logs });
+    t = await testApp({ logs });
     await t.api('POST', '/cases/SME0009/consent', 'owner', { scopes: ALL_SCOPES });
     await t.api('POST', '/cases/SME0009/flags', 'accountant', { text: 'Công ty Hoa Sen Xanh trả chậm' });
     await t.api('POST', '/cases/SME0009/flags', 'accountant', { text: '' });
