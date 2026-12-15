@@ -16,7 +16,10 @@
     "llm:eval": "tsx packages/agent/src/llm/eval.ts",
     "db:migrate": "tsx tools/db.ts migrate",
     "db:check": "tsx tools/db.ts check",
-    "build:vercel": "tsx tools/build-vercel.ts"
+    "build:vercel": "tsx tools/build-vercel.ts",
+    "output": "tsx tools/output/cli.ts export",
+    "output:check": "tsx tools/output/cli.ts check",
+    "output:screens": "tsx tools/output/cli.ts screens"
   },
   "repository": {
     "type": "git",
@@ -32,7 +35,13 @@
     "@biz/data": "workspace:*",
     "@playwright/test": "^1.66.0",
     "@types/node": "^24.19.5",
+    "docx": "^9.16.2",
     "esbuild": "^0.28.2",
+    "exceljs": "^4.4.0",
+    "jszip": "^3.10.2",
+    "marked": "^18.4.2",
+    "mermaid": "^12.4.1",
+    "pptxgenjs": "^4.0.1",
     "tsx": "^4.23.16",
     "typescript": "~6.0.3",
     "vitest": "^5.1.2"

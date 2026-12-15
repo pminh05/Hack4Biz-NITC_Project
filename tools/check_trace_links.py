@@ -22,7 +22,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # Build output holds copies of the prompts (.vercel/output/functions/api.func/prompts) whose relative links
 # point nowhere from there: only the sources are checked.
 SKIP_DIRS = {".git", "node_modules", ".skills", "H4B S1_Round 2_Topic 1_dataset", "@raw",
-             ".vercel", "dist", "test-results", "playwright-report"}
+             ".vercel", "dist", "test-results", "playwright-report", "_export"}
 
 FENCE = re.compile(r"^\s*(```|~~~)")
 CODE_SPAN = re.compile(r"(`+)(.+?)\1")
