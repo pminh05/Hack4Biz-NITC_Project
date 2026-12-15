@@ -89,7 +89,7 @@ Mỗi lượt chạy một đợt. Hai plan trong đợt chạy song song, trừ
 | P09 | xong · 4 hồ sơ đi trọn, chat 6 câu mẫu | 0e151e2 |
 | P10 | xong · duyệt, trả lại, tham số, 13/13, dấu vết agent | a20ecfd |
 | P11 | xong · 18/18 test Playwright đạt | b7209b0 |
-| P12 | xong · 2 nghiêm trọng, 6 quan trọng, 11 nhỏ; đã sửa trừ 4 mục web | 6698589, 0b2a755 |
+| P12 | xong · 2 nghiêm trọng, 6 quan trọng, 11 nhỏ; đã sửa hết | 6698589, 0b2a755, 3b14b13 |
 
 ## Ghi chú giữa các đợt
 
@@ -105,3 +105,4 @@ Mỗi lượt chạy một đợt. Hai plan trong đợt chạy song song, trừ
 - Sau P10: web đang giữ bản sao trần chi tiêu LLM và tham số mặc định vì API chưa trả hai thứ này; hàm định dạng có 4 bản (steps, llm, web lib, console) cần gộp. Kiểm thử chạy theo tham số hiện tại: đặt ngày nộp 15/12 thì §7-S4 trượt (12/13) là đúng.
 - Sau khi sửa theo P12 (0b2a755): còn mở #10 hàm định dạng lặp ở web (`lib/plain.ts`, `screens/console/format.ts`; server đã làm sạch chữ cho khách nên phần web giờ thừa), #15 lịch chọn ngày tiếng Anh, #16 gói JS 1,86 MB, #19 `vi.ts` dài. Chạy lại phân tích chỉ khi hồ sơ `consented` hoặc `returned`.
 - Sau P11: cả 12 plan đã xong và commit. Còn một lượt dọn web (gộp hàm định dạng, lịch tiếng Việt, tách gói JS, tách `vi.ts`, giờ demo ở Nhật ký, cột Chi tiết ở Kiểm thử, đặt lại demo kèm tham số), rồi chạy lại `pnpm e2e`.
+- Xong lượt dọn web (695c391, 3b14b13): `pnpm test` 342/342, `pnpm e2e` 18/18. Việc tiếp theo nằm ngoài 12 plan: đưa lên cloud (Vercel và Supabase, xem bộ nhớ quyết định) và việc của nhóm ở [6. TEAM_TODO](../6.%20TEAM_TODO.md).
