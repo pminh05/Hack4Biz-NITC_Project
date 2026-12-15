@@ -13,6 +13,7 @@ import { CircleCheck, FileText, Info, Landmark, Search, ShieldCheck } from 'luci
 import { useEffect, useState } from 'react';
 import { vi } from '../../copy/vi.ts';
 import { useDemo } from '../../demo/state.ts';
+import { vnTime } from '../../lib/format.ts';
 import { bestScreen, useLanding, useStatus } from '../../lib/landing.ts';
 import { usePersona } from '../../lib/persona.ts';
 import { fill } from '../../lib/tpl.tsx';
@@ -30,13 +31,6 @@ const SOURCES = [
   ['cic', Search],
 ] as const;
 type Scope = (typeof SOURCES)[number][0];
-
-/** 2026-12-15T02:09:46Z → "09:09 15/12" in the browser's time. */
-const clock = (iso: string) => {
-  const d = new Date(iso);
-  const p = (n: number) => String(n).padStart(2, '0');
-  return `${p(d.getHours())}:${p(d.getMinutes())} ${p(d.getDate())}/${p(d.getMonth() + 1)}`;
-};
 
 /** Kết nối dữ liệu: one switch per source, read only; nothing is read before consent [ASM §6.4-P3]. */
 export function Connect() {
@@ -59,7 +53,7 @@ export function Connect() {
   const give = async () => {
     try {
       const res = await act('consent', { params: { id: caseId }, body: { scopes: { cic: scopes.cic, acct: scopes.acct, inv: scopes.inv } } });
-      setAt(res.shownAt ?? clock(res.consentAt));
+      setAt(res.shownAt ?? vnTime(res.consentAt));
     } catch (e) {
       notify.error(e);
     }

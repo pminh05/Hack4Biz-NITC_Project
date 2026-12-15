@@ -1,28 +1,14 @@
 import type { Role } from '@biz/contracts';
-import type { ComponentType } from 'react';
+import { lazy, type ComponentType } from 'react';
 import {
   Activity, FileText, House, Inbox, Layers, MessageSquare, ScrollText, ShieldCheck, SlidersHorizontal, TrendingUp, type LucideIcon,
 } from 'lucide-react';
 import { vi, type AppScreen, type ConsoleScreen } from './copy/vi.ts';
 import { Building } from './screens/Building.tsx';
-import { LogScreen } from './screens/console/LogScreen.tsx';
-import { ParamsScreen } from './screens/console/params/ParamsScreen.tsx';
-import { QueueScreen } from './screens/console/QueueScreen.tsx';
-import { ReviewScreen } from './screens/console/review/ReviewScreen.tsx';
-import { TestsScreen } from './screens/console/TestsScreen.tsx';
-import { TraceScreen } from './screens/console/trace/TraceScreen.tsx';
-import { Analyzing } from './screens/customer/Analyzing.tsx';
-import { Ask } from './screens/customer/Ask.tsx';
-import { Cash } from './screens/customer/Cash.tsx';
-import { Check } from './screens/customer/Check.tsx';
-import { Connect } from './screens/customer/Connect.tsx';
-import { Docs } from './screens/customer/Docs.tsx';
-import { Home } from './screens/customer/Home.tsx';
-import { Plan } from './screens/customer/Plan.tsx';
-import { Welcome } from './screens/customer/Welcome.tsx';
 
 // One path per screen. P08–P10 plug a screen in by passing its component as the last
-// argument of app(…) or con(…) below; until then it shows "Đang xây".
+// argument of app(…) or con(…) below; until then it shows "Đang xây". Each screen is its own chunk, loaded
+// on first visit (the shells wrap it in Suspense): the customer app never downloads the console.
 
 export type AppTab = 'home' | 'cash' | 'plan' | 'ask';
 type Base = { path: string; title: string; roles: readonly Role[]; Component: ComponentType };
@@ -34,6 +20,10 @@ export type ScreenDef = AppScreenDef | ConsoleScreenDef;
 
 const SME = ['owner', 'accountant'] as const;
 
+/** A screen's named export, loaded on first visit. */
+const page = <K extends string>(load: () => Promise<{ [P in K]: ComponentType }>, name: K): ComponentType =>
+  lazy(async (): Promise<{ default: ComponentType }> => ({ default: (await load())[name] }));
+
 const app = (key: AppScreen, tab?: AppTab, Component: ComponentType = Building): AppScreenDef => ({
   shell: 'app', key, tab, Component, path: `/app/${key}`, title: vi.app.screens[key], roles: SME,
 });
@@ -43,21 +33,21 @@ const con = (key: ConsoleScreen, roles: readonly Role[], icon: LucideIcon, Compo
 });
 
 export const SCREENS: readonly ScreenDef[] = [
-  app('welcome', undefined, Welcome),
-  app('connect', undefined, Connect),
-  app('check', undefined, Check),
-  app('analyzing', undefined, Analyzing),
-  app('home', 'home', Home),
-  app('cash', 'cash', Cash),
-  app('plan', 'plan', Plan),
-  app('docs', 'plan', Docs),
-  app('ask', 'ask', Ask),
-  con('queue', ['rm'], Inbox, QueueScreen),
-  con('case', ['rm'], FileText, ReviewScreen),
-  con('params', ['ops'], SlidersHorizontal, ParamsScreen),
-  con('tests', ['ops'], ShieldCheck, TestsScreen),
-  con('trace', ['ops'], Activity, TraceScreen),
-  con('log', ['ops', 'rm'], ScrollText, LogScreen),
+  app('welcome', undefined, page(() => import('./screens/customer/Welcome.tsx'), 'Welcome')),
+  app('connect', undefined, page(() => import('./screens/customer/Connect.tsx'), 'Connect')),
+  app('check', undefined, page(() => import('./screens/customer/Check.tsx'), 'Check')),
+  app('analyzing', undefined, page(() => import('./screens/customer/Analyzing.tsx'), 'Analyzing')),
+  app('home', 'home', page(() => import('./screens/customer/Home.tsx'), 'Home')),
+  app('cash', 'cash', page(() => import('./screens/customer/Cash.tsx'), 'Cash')),
+  app('plan', 'plan', page(() => import('./screens/customer/Plan.tsx'), 'Plan')),
+  app('docs', 'plan', page(() => import('./screens/customer/Docs.tsx'), 'Docs')),
+  app('ask', 'ask', page(() => import('./screens/customer/Ask.tsx'), 'Ask')),
+  con('queue', ['rm'], Inbox, page(() => import('./screens/console/QueueScreen.tsx'), 'QueueScreen')),
+  con('case', ['rm'], FileText, page(() => import('./screens/console/review/ReviewScreen.tsx'), 'ReviewScreen')),
+  con('params', ['ops'], SlidersHorizontal, page(() => import('./screens/console/params/ParamsScreen.tsx'), 'ParamsScreen')),
+  con('tests', ['ops'], ShieldCheck, page(() => import('./screens/console/TestsScreen.tsx'), 'TestsScreen')),
+  con('trace', ['ops'], Activity, page(() => import('./screens/console/trace/TraceScreen.tsx'), 'TraceScreen')),
+  con('log', ['ops', 'rm'], ScrollText, page(() => import('./screens/console/LogScreen.tsx'), 'LogScreen')),
 ];
 
 /** Where each role lands, and where an unknown or forbidden path sends it. */

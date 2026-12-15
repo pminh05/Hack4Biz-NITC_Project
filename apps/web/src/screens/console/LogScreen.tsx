@@ -15,7 +15,7 @@ import type { z } from 'zod';
 import { vi } from '../../copy/vi.ts';
 import { PHONE_QUERY } from '../../demo/state.ts';
 import { useApiData, useCase } from '../../useCase.tsx';
-import { vnTime } from './format.ts';
+import { clock } from '../../lib/format.ts';
 
 // Nhật ký (ops and RM): the append-only audit log, filtered by case and by time on the server (GET /audit).
 // Names are masked before they are written (KH-01, NCC-01) [ASM §6.4-P4]; who did what, when [ASM §6.4-P1].
@@ -35,11 +35,14 @@ function fromOf(range: Range, now = Date.now()): string | undefined {
   return new Date(now - (range === '15m' ? 15 : 60) * 60_000).toISOString();
 }
 
+/** When, on the demo clock: the dataset's assessment date with the real time of day (shownAt, from the API). */
+const when = (e: Event) => e.shownAt ?? clock(e.at);
+
 /** The actor as logged; the role only when the name does not already say it. */
 const who = (e: Event) => (e.actor.includes(T.roles[e.role]) || e.role === 'agent' ? e.actor : `${e.actor} · ${T.roles[e.role]}`);
 
 const columns = [
-  { key: 'at', header: T.cols.at, width: pixel(150), renderCell: (e: Event) => <Text type="code">{vnTime(e.at, true)}</Text> },
+  { key: 'at', header: T.cols.at, width: pixel(180), renderCell: (e: Event) => <Text type="code">{when(e)}</Text> },
   { key: 'caseId', header: T.cols.case, width: pixel(110), renderCell: (e: Event) => <Text type="code">{e.caseId ?? T.system}</Text> },
   { key: 'actor', header: T.cols.who, width: pixel(240), renderCell: who },
   { key: 'action', header: T.cols.what },
@@ -76,7 +79,7 @@ export function LogScreen() {
           <List hasDividers>
             {events.map((e) => (
               <ListItem key={keyOf(e)} label={<Text>{e.action}</Text>}
-                description={<Text type="supporting" color="secondary">{`${vnTime(e.at, true)} · ${e.caseId ?? T.system} · ${who(e)}`}</Text>} />
+                description={<Text type="supporting" color="secondary">{`${when(e)} · ${e.caseId ?? T.system} · ${who(e)}`}</Text>} />
             ))}
           </List>
         ) : <EmptyState title={T.empty} isCompact />

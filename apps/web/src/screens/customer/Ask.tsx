@@ -14,7 +14,7 @@ import { vi } from '../../copy/vi.ts';
 import { useDemo } from '../../demo/state.ts';
 import { useLanding } from '../../lib/landing.ts';
 import { usePersona } from '../../lib/persona.ts';
-import { forCustomer } from '../../lib/plain.ts';
+import { plainTrace } from '../../lib/plain.ts';
 import { fill } from '../../lib/tpl.tsx';
 import { Bizziz, stateFor } from '../../parts/Bizziz.ts';
 import { Num } from '../../parts/Num.tsx';
@@ -78,7 +78,7 @@ export function Ask() {
   if (lock) return <Locked />;
   const items: TracedItem[] = [
     ...(view?.kpis ?? []),
-    ...(view && dossier ? dossier.kpis.map((k) => ({ ...k, value: forCustomer(k.value, view.plain, vi.app.caseRows) })) : []),
+    ...(view && dossier ? dossier.kpis.map((k) => ({ ...k, value: plainTrace(k.value, vi.app.caseRows) })) : []),
   ];
   return (
     <HStack justify="center">

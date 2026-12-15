@@ -13,7 +13,8 @@ import type { z } from 'zod';
 import type { Res } from '../../../api.ts';
 import { vi } from '../../../copy/vi.ts';
 import { PHONE_QUERY } from '../../../demo/state.ts';
-import { dmy, noCodes, short } from '../format.ts';
+import { dmy, short } from '../../../lib/format.ts';
+import { noCodes } from '../../../lib/plain.ts';
 
 // RM › Duyệt › Giấy tờ (or Kế hoạch when the advice is not to borrow): the checklist with who gets each
 // document [ASM §AppC-N6], the draft plan for using the funds, and the non-loan options [ASM §5.1].

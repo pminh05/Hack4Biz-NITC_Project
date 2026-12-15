@@ -1,6 +1,6 @@
 import { PARAM_RANGES, type Params, type Weights } from '@biz/contracts';
 import { vi } from '../../../copy/vi.ts';
-import { pct, short } from '../format.ts';
+import { pct, short } from '../../../lib/format.ts';
 
 // The preset buttons of Ops › Tham số, as in ref/prototype/main_logic.js (opsP). The defaults ("mặc định",
 // "Khôi phục mặc định") come from GET /params (`defaults`), never from a copy here [ASM §5.3].

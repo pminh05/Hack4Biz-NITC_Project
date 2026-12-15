@@ -7,11 +7,12 @@ import { VStack } from '@astryxdesign/core/VStack';
 import type { Res } from '../../../api.ts';
 import { vi } from '../../../copy/vi.ts';
 import { useDemo } from '../../../demo/state.ts';
-import { customerSafe, plain, short } from '../format.ts';
+import { short } from '../../../lib/format.ts';
+import { customerSafe, preview } from '../../../lib/plain.ts';
 import { TypeToken } from '../Tokens.tsx';
 
 // "Khách sẽ thấy": the advice in the customer's words, as the app shows it after approval. Engine strings
-// go through `plain` (no T-weeks, no § codes, short amounts) and any line still unsafe is left out
+// go through `preview` (no T-weeks, no § codes, short amounts) and any line still unsafe is left out
 // [ASM §6.4-P2].
 
 const T = vi.console.review.preview;
@@ -25,7 +26,7 @@ export function customerLine(d: Dossier): string {
 
 export function Preview({ d, weeks }: { d: Dossier; weeks: readonly { k: number; start: string }[] }) {
   const { set } = useDemo();
-  const say = (t: string | undefined) => (t ? plain(t, weeks) : '');
+  const say = (t: string | undefined) => (t ? preview(t, weeks) : '');
   const line = say(customerLine(d));
   const body = [say(d.draft?.rationale)].filter((x) => x && customerSafe(x));
   const note = say(d.rmNote);

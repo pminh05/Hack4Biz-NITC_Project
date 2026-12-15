@@ -10,7 +10,7 @@ import { useMediaQuery } from '@astryxdesign/core/hooks';
 import type { ComponentProps } from 'react';
 import { vi } from '../../../copy/vi.ts';
 import { PHONE_QUERY } from '../../../demo/state.ts';
-import { dur } from '../format.ts';
+import { dur } from '../../../lib/format.ts';
 
 // The 10 steps of one run as a timeline: name and plan code, how long it took (bar against the slowest
 // step), the masked in/out summary and the status [ASM §6.4-P1], [ASM §6.4-P4].

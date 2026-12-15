@@ -1,7 +1,7 @@
 import type { TracedItem, TracedNumber } from '@biz/contracts';
 import { vi } from '../../copy/vi.ts';
 import { dmy, short } from '../../lib/format.ts';
-import { forCustomer, plainFor } from '../../lib/plain.ts';
+import { plainTrace } from '../../lib/plain.ts';
 import { fill } from '../../lib/tpl.tsx';
 
 // GET /snapshot items → the seven rows of the prototype's check screen, in plain words.
@@ -22,7 +22,6 @@ export function assessDate(items: readonly TracedItem[]): string | null {
 }
 
 export function checkRows(items: readonly TracedItem[], h: string, H: string): CheckRow[] {
-  const plain = plainFor([], h);
   const byKey = new Map(items.map((i) => [i.key, i]));
   const date = assessDate(items);
   const subOf = (key: Key, item: TracedItem): string => {
@@ -43,7 +42,7 @@ export function checkRows(items: readonly TracedItem[], h: string, H: string): C
   return ORDER.flatMap((key) => {
     const item = byKey.get(key);
     if (!item) return [];
-    const value = forCustomer(item.value, plain, vi.app.caseRows);
+    const value = plainTrace(item.value, vi.app.caseRows);
     // "Nhóm 1 · không nợ quá hạn": the group is the figure, the rest goes under the label.
     const shown = key === 'cic' ? { ...value, display: value.display.split(' · ')[0]! } : value;
     return [{ key, label: fill(vi.app.check.rows[key][0], { h, H }), sub: subOf(key, item), value: shown }];

@@ -8,6 +8,7 @@ import { Text } from '@astryxdesign/core/Text';
 import { Token } from '@astryxdesign/core/Token';
 import { VStack } from '@astryxdesign/core/VStack';
 import { useMediaQuery } from '@astryxdesign/core/hooks';
+import { Suspense } from 'react';
 import { vi } from '../copy/vi.ts';
 import { DemoBar } from '../demo/DemoBar.tsx';
 import { PHONE_QUERY, useDemo } from '../demo/state.ts';
@@ -17,6 +18,7 @@ import { PageHeader } from '../parts/PageHeader.tsx';
 import { ServerBanner } from '../parts/ServerBanner.tsx';
 import { SCREENS, type ConsoleScreenDef } from '../routes.ts';
 import { ScreenContext } from '../screens/context.ts';
+import { Loading } from '../screens/customer/States.tsx';
 import { useCase } from '../useCase.tsx';
 
 /** The five protections, always in view for the RM and operations [ASM §6.4]. */
@@ -88,7 +90,9 @@ export function ConsoleShell({ screen }: { screen: ConsoleScreenDef }) {
         <VStack gap={6} maxWidth={1240}>
           <ServerBanner />
           <PageHeader {...vi.console.heads[screen.key]} />
-          <screen.Component />
+          <Suspense fallback={<Loading />}>
+            <screen.Component />
+          </Suspense>
           <Disclaimer />
         </VStack>
       </AppShell>

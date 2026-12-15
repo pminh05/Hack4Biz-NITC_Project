@@ -15,7 +15,7 @@ import type { z } from 'zod';
 import { vi } from '../../copy/vi.ts';
 import { PHONE_QUERY } from '../../demo/state.ts';
 import { useApiData, useCase } from '../../useCase.tsx';
-import { vnTime } from './format.ts';
+import { clock } from '../../lib/format.ts';
 import { PassToken } from './Tokens.tsx';
 
 // Ops › Kiểm thử: the 13 tests run on the engine in use (4 scenarios, edge cases, the five protections),
@@ -25,10 +25,12 @@ import { PassToken } from './Tokens.tsx';
 const T = vi.console.tests;
 type Test = z.infer<typeof SelfTest>;
 
+// A column's floor scales up the whole table (floor × 7 / its share): the narrow result column keeps a small
+// floor so the table fits the card at 1440 instead of overflowing past "Chi tiết".
 const columns = [
   { key: 'id', header: T.cols.code, width: proportional(1.1), renderCell: (t: Test) => <Text type="code">{t.id}</Text> },
   { key: 'label', header: T.cols.name, width: proportional(2.6) },
-  { key: 'pass', header: T.cols.result, width: proportional(0.7), renderCell: (t: Test) => <PassToken pass={t.pass} /> },
+  { key: 'pass', header: T.cols.result, width: proportional(0.7, { minWidth: 80 }), renderCell: (t: Test) => <PassToken pass={t.pass} /> },
   { key: 'detail', header: T.cols.detail, width: proportional(2.6), renderCell: (t: Test) => <Text type="supporting" color="secondary">{t.detail}</Text> },
 ];
 
@@ -51,7 +53,7 @@ export function TestsScreen() {
   const tests = run.data?.tests ?? [];
   const passed = tests.filter((t) => t.pass).length;
   const failed = tests.filter((t) => !t.pass);
-  const at = useMemo(() => (run.data ? vnTime(new Date().toISOString(), true) : null), [run.data]);
+  const at = useMemo(() => (run.data ? clock(new Date().toISOString(), true) : null), [run.data]); // time of day only: the demo date is the dataset's
 
   return (
     <VStack gap={5}>

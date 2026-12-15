@@ -14,7 +14,8 @@ import type { Res } from '../../../api.ts';
 import { vi } from '../../../copy/vi.ts';
 import { PHONE_QUERY } from '../../../demo/state.ts';
 import { Num } from '../../../parts/Num.tsx';
-import { clean, dmy, noCodes, pct, short } from '../format.ts';
+import { dmy, pct, short } from '../../../lib/format.ts';
+import { clean, noCodes } from '../../../lib/plain.ts';
 import { TypeToken } from '../Tokens.tsx';
 import { OptionsSection } from './OptionsSection.tsx';
 

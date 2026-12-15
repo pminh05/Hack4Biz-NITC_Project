@@ -12,7 +12,8 @@ import type { Res } from '../../../api.ts';
 import { vi } from '../../../copy/vi.ts';
 import { Num } from '../../../parts/Num.tsx';
 import { WeekBars } from '../../../parts/WeekBars.tsx';
-import { clean, dmy, noCodes, pct, short, vnd } from '../format.ts';
+import { dmy, pct, short, vnd } from '../../../lib/format.ts';
+import { clean, noCodes } from '../../../lib/plain.ts';
 
 // RM › Duyệt › Dòng tiền: what Bizziz read and computed, each figure with its rows and formula [ASM §6.4-P5],
 // [ASM §6.2-Forecast]. The RM reads; there is no way to edit a number here.

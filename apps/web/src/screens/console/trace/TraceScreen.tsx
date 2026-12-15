@@ -13,7 +13,7 @@ import { VStack } from '@astryxdesign/core/VStack';
 import { useState } from 'react';
 import { vi } from '../../../copy/vi.ts';
 import { useApiData, useCase } from '../../../useCase.tsx';
-import { dur, usd, vnTime } from '../format.ts';
+import { dur, usd, vnTime } from '../../../lib/format.ts';
 import { usePoll } from '../Tokens.tsx';
 import { LlmCalls } from './LlmCalls.tsx';
 import { Steps } from './Steps.tsx';

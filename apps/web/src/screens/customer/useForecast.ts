@@ -5,7 +5,7 @@ import { vi } from '../../copy/vi.ts';
 import { dm, short, vnd } from '../../lib/format.ts';
 import { lockOf, useStatus } from '../../lib/landing.ts';
 import { usePersona } from '../../lib/persona.ts';
-import { forCustomer, plainFor } from '../../lib/plain.ts';
+import { plainFor, plainTrace } from '../../lib/plain.ts';
 import { fill } from '../../lib/tpl.tsx';
 import { useApiData, useCase } from '../../useCase.tsx';
 
@@ -21,7 +21,7 @@ export function viewOf(data: Health, h: string) {
   const plain = plainFor(f.weeks, h);
   const num = (k: Key): TracedNumber | null => {
     const n = f.traced?.[k];
-    return n ? forCustomer(n, plain, vi.app.caseRows) : null;
+    return n ? plainTrace(n, vi.app.caseRows) : null;
   };
   /** A week's closing balance, with the sum behind it [ASM §AppA-RefCash]. */
   const weekNum = (w: Week): TracedNumber => {
@@ -38,7 +38,7 @@ export function viewOf(data: Health, h: string) {
     /** Step 2 indicators: margins, concentration (the plan's reasons and risks). */
     an: data.metrics,
     /** Labelled traced figures by key (b0, minB, need …), cleaned for the customer. */
-    kpis: data.kpis.map((k) => ({ ...k, value: forCustomer(k.value, plain, vi.app.caseRows) })),
+    kpis: data.kpis.map((k) => ({ ...k, value: plainTrace(k.value, vi.app.caseRows) })),
     plain,
     num,
     weekNum,

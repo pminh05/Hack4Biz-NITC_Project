@@ -12,7 +12,7 @@ import { vi } from '../../copy/vi.ts';
 import { useDemo } from '../../demo/state.ts';
 import { useLanding } from '../../lib/landing.ts';
 import { usePersona } from '../../lib/persona.ts';
-import { noDisburse, plainWho } from '../../lib/plain.ts';
+import { plainWho } from '../../lib/plain.ts';
 import { fill, tpl } from '../../lib/tpl.tsx';
 import { Bizziz, stateFor } from '../../parts/Bizziz.ts';
 import { Num } from '../../parts/Num.tsx';
@@ -63,7 +63,7 @@ function DocsList({ d, v }: { d: Dossier; v: ForecastView }) {
   const notify = useNotify();
   const offer = offerOf(d, v);
   const closest = d.ranking.find((e) => !e.feasible);
-  const sub = offer ? `${offer.name} · ${offer.provider}` : closest ? fill(copy.closest, { name: `${noDisburse(closest.name)} · ${closest.provider}` }) : '';
+  const sub = offer ? `${offer.name} · ${offer.provider}` : closest ? fill(copy.closest, { name: `${closest.name} · ${closest.provider}` }) : '';
   const right = (
     <VStack gap={4}>
       {offer && (

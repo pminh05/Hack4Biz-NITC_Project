@@ -10,7 +10,7 @@ import { useMediaQuery } from '@astryxdesign/core/hooks';
 import type { z } from 'zod';
 import { vi } from '../../../copy/vi.ts';
 import { PHONE_QUERY } from '../../../demo/state.ts';
-import { short } from '../format.ts';
+import { short } from '../../../lib/format.ts';
 import { TypeToken } from '../Tokens.tsx';
 
 // How the 7 sample cases' advice moves from the defaults to the current parameters, each case evaluated on

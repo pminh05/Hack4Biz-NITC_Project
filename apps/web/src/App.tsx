@@ -1,4 +1,6 @@
+import { InternationalizationProvider } from '@astryxdesign/core/i18n';
 import { LayerProvider } from '@astryxdesign/core/Layer';
+import viVN from '@astryxdesign/core/locales/vi-VN.generated.js';
 import { LinkProvider } from '@astryxdesign/core/Link';
 import { Theme } from '@astryxdesign/core/theme';
 import { useEffect } from 'react';
@@ -21,16 +23,21 @@ function Screens() {
   return screen.shell === 'app' ? <CustomerShell screen={screen} /> : <ConsoleShell screen={screen} />;
 }
 
+/** Astryx's own words (the date picker's months and days, pagination, close buttons) in Vietnamese. */
+const MESSAGES = { 'vi-VN': viVN };
+
 export function App() {
   return (
-    <Theme theme={themes[defaultThemeSlug]} mode="light">
-      <LinkProvider component={RouterLink}>
-        <LayerProvider>
-          <CaseProvider>
-            <Screens />
-          </CaseProvider>
-        </LayerProvider>
-      </LinkProvider>
-    </Theme>
+    <InternationalizationProvider locale="vi-VN" messages={MESSAGES}>
+      <Theme theme={themes[defaultThemeSlug]} mode="light">
+        <LinkProvider component={RouterLink}>
+          <LayerProvider>
+            <CaseProvider>
+              <Screens />
+            </CaseProvider>
+          </LayerProvider>
+        </LinkProvider>
+      </Theme>
+    </InternationalizationProvider>
   );
 }

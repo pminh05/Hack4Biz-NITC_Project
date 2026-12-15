@@ -2,13 +2,14 @@ import type { DossierResponse, RecoType, TracedNumber } from '@biz/contracts';
 import type { z } from 'zod';
 import { vi } from '../../copy/vi.ts';
 import { dm, dmy, pct, short } from '../../lib/format.ts';
-import { forCustomer, noDisburse } from '../../lib/plain.ts';
+import { plainTrace } from '../../lib/plain.ts';
 import { fill } from '../../lib/tpl.tsx';
 import type { ForecastView } from './useForecast.ts';
 
 // The approved advice in the customer's words: the plan, offer, others and docs blocks of
 // ref/prototype/main_logic.js. Every figure keeps its source [ASM §6.4-P5]; no internal code,
-// record id or loan word reaches the screen [ASM §6.4-P2].
+// record id or loan word reaches the screen [ASM §6.4-P2]: the server cleans every string, this adds short
+// amounts and the customer's voice (src/lib/plain.ts).
 
 export type Dossier = z.infer<typeof DossierResponse>;
 export type Product = Dossier['ranking'][number];
@@ -27,7 +28,7 @@ const tn = (value: TracedNumber['value'], display: string, source: TracedNumber[
 
 /** An engine figure as the customer sees it, or null when the engine has none. */
 export const figure = (v: ForecastView, n: TracedNumber | undefined): TracedNumber | null =>
-  n ? forCustomer(n, v.plain, vi.app.caseRows) : null;
+  n ? plainTrace(n, vi.app.caseRows) : null;
 
 /** [ASM §6.2-Recommend] what could go wrong with one option, in plain words. */
 export const riskOf = (e: Product, v: ForecastView): string =>
@@ -42,7 +43,7 @@ export function offerOf(d: Dossier, v: ForecastView) {
   const repay = top.src.repay;
   const critical = f.critical ? dmy(f.critical) : '';
   const speedFrom = { table: 'financing_products' as const, column: 'so_ngay_giai_ngan', rows: top.id };
-  const clean = (n: TracedNumber) => forCustomer(n, plain, vi.app.caseRows);
+  const clean = (n: TracedNumber) => plainTrace(n, vi.app.caseRows);
   const repayText = !repay
     ? copy.repayGeneral
     : /hồi phục/.test(repay.name)
@@ -55,7 +56,7 @@ export function offerOf(d: Dossier, v: ForecastView) {
       ? fill(copy.cheaper, { x: short(second.cost - top.cost) })
       : second.amount < top.amount ? copy.more : copy.fits;
   return {
-    name: noDisburse(top.name),
+    name: top.name,
     provider: top.provider,
     amount: figure(v, t.amount),
     cover: fill(copy.cover, { pct: percent(top.cover), need: short(f.need) }),
@@ -77,7 +78,7 @@ export function offerOf(d: Dossier, v: ForecastView) {
     why: [
       fill(copy.whyCover, { pct: percent(top.cover), cost: top.cost == null ? '—' : short(top.cost) }),
       fill(copy.whyTime, { disb: dmy(top.disb), crit: critical ? fill(copy.whyCrit, { date: critical }) : '' }),
-      ...(second ? [fill(copy.whyVs, { name: noDisburse(second.name), provider: second.provider, diff })] : []),
+      ...(second ? [fill(copy.whyVs, { name: second.name, provider: second.provider, diff })] : []),
     ],
     risks: [
       riskOf(top, v) + '.',
@@ -103,7 +104,7 @@ export const othersOf = (d: Dossier, v: ForecastView) =>
     ? []
     : d.ranking.filter((e) => e.id !== d.top?.id).slice(0, 5).map((e) => ({
         id: e.id,
-        name: noDisburse(e.name),
+        name: e.name,
         provider: e.provider,
         isOk: e.feasible,
         amount: figure(v, e.traced?.amount),
@@ -150,7 +151,7 @@ export const gatesOf = (d: Dossier, v: ForecastView) =>
 
 /** Product codes in an engine sentence become product names. */
 function named(d: Dossier) {
-  const names = new Map([...d.ranking, ...d.excluded].map((e) => [e.id, noDisburse(e.name)]));
+  const names = new Map([...d.ranking, ...d.excluded].map((e) => [e.id, e.name]));
   return (t: string) => t.replace(/\bP-[A-Z0-9]+(?:-[A-Z0-9]+)*/g, (id) => names.get(id) ?? id);
 }
 
@@ -159,7 +160,7 @@ export const condsOf = (d: Dossier, v: ForecastView) => d.conditional.map((c) =>
 
 /** Options ruled out by the ten conditions, with their reasons (codes dropped). */
 export const excludedOf = (d: Dossier, v: ForecastView) =>
-  d.excluded.map((e) => ({ id: e.id, name: noDisburse(e.name), provider: e.provider, why: unique(e.fails.map((x) => v.plain.say(x.text))).join('; ') }));
+  d.excluded.map((e) => ({ id: e.id, name: e.name, provider: e.provider, why: unique(e.fails.map((x) => v.plain.say(x.text))).join('; ') }));
 
 /** no_borrow: options still open later. */
-export const stillOf = (d: Dossier) => d.ranking.slice(0, 3).map((e) => `${noDisburse(e.name)} (${e.provider})`).join('; ');
+export const stillOf = (d: Dossier) => d.ranking.slice(0, 3).map((e) => `${e.name} (${e.provider})`).join('; ');

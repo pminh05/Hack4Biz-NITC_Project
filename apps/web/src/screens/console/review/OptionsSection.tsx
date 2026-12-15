@@ -12,7 +12,8 @@ import type { z } from 'zod';
 import type { Res } from '../../../api.ts';
 import { vi } from '../../../copy/vi.ts';
 import { PHONE_QUERY } from '../../../demo/state.ts';
-import { noCodes, short } from '../format.ts';
+import { short } from '../../../lib/format.ts';
+import { noCodes } from '../../../lib/plain.ts';
 
 // RM › Duyệt › Khuyến nghị, second half: the closest VPBank option [ASM §6.3], the gate that blocks a loan
 // [ASM §2-Q4], what would make the case eligible, and each excluded product with its reason [ASM §AppA].

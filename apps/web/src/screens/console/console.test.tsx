@@ -3,7 +3,7 @@ import { beforeEach, expect, test, vi } from 'vitest';
 import { ApiFailure, type Res } from '../../api.ts';
 import { vi as copy } from '../../copy/vi.ts';
 import { renderApp } from '../../test/render.tsx';
-import { customerSafe } from './format.ts';
+import { customerSafe } from '../../lib/plain.ts';
 import { CustomValue } from './params/CustomValue.tsx';
 import { DecisionCard } from './review/DecisionCard.tsx';
 import { Preview } from './review/Preview.tsx';
