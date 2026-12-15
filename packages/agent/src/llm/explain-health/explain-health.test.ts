@@ -46,6 +46,23 @@ describe('explainHealth [ASM §2-Q1] [ASM §2-Q2]', () => {
     expect(calls).toHaveLength(1);
   });
 
+  // [ASM §6.4-P1] The owner reads health before the RM approves: whether to borrow is the advice, not health.
+  it('live: a sentence about borrowing or the rate falls back to the template', async () => {
+    for (const s of ['Anh/chị nên vay khoảng 4,04 tỷ để bù phần thiếu.', 'Có thể đi vay ngân hàng để qua 8 tuần âm.', 'Lãi suất hiện nay đang thấp.']) {
+      const { llm } = liveLlm(() => completion({ title: 'Thiếu tiền', sentences: [s, 'Số dư âm 8 tuần.'] }));
+      const r = await explainHealth(evalCase('SME1091'), { llm, caseId: 'SME1091' });
+      expect([s, r.call.usedTemplate]).toEqual([s, true]);
+      expect(r.call.guard.failures.map((f) => f.check)).toContain('schema');
+    }
+  });
+
+  it('SME0119 (weeks under the buffer): the template states the facts, not whether to borrow', async () => {
+    const { llm } = mockLlm();
+    const r = await explainHealth(evalCase('SME0119'), { llm, caseId: 'SME0119' });
+    expect([r.output.title, ...r.output.sentences].join(' ')).not.toMatch(/vay/);
+    expect(r.call.guard.pass).toBe(true);
+  });
+
   it('live: a reply that is not the schema falls back to the template', async () => {
     const { llm } = liveLlm(() => completion('Dạ, số dư sẽ âm.'));
     const r = await explainHealth(evalCase('SME1136'), { llm, caseId: 'SME1136' });

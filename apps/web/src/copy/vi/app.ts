@@ -157,7 +157,7 @@ export const app = {
     },
     noNeed: 'Không cần',
     noNeedSub: 'Không tuần nào âm',
-    noNeedTrace: 'Không tuần nào âm: không vay chỉ để lấp mức nên giữ',
+    noNeedTrace: 'Không tuần nào âm; mức nên giữ tính riêng, không phải khoản thiếu thật',
     legend: ['Số dư cuối tuần', 'Mức nên giữ', 'Thiếu tiền'],
     chartAria: 'Số dư cuối tuần 26 tuần tới: thấp nhất {low} vào tuần {range}; mức nên giữ {buffer}',
     minLabel: 'Thấp nhất {low}',

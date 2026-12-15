@@ -10,6 +10,9 @@ describe('findBanned', () => {
     'Anh được cấp hạn mức 5 tỷ', 'Hồ sơ đã được thông qua, anh vay được 5 tỷ', 'VPBank chắc chắn cho vay.', 'VPBank sẽ cho vay anh.',
     'Khoản vay đã được phê duyệt.', 'KHOAN VAY DA DUOC PHE DUYET', 'Ngân hàng sẽ GIẢI NGÂN ngày 15/12.', 'giai-ngan ngay',
     'Mời anh ký   hợp đồng.', 'The bank approves it', 'Anh/chị vay được tối đa 5 tỷ', 'Doanh nghiệp có thể vay được ngay',
+    // P12 second pass: RM notes the API stored for the customer.
+    'Anh yên tâm, ngân hàng sẽ duyệt ngay', 'Hồ sơ duyệt rồi anh nhé', 'Ngân hàng đồng ý rồi', 'VPBank đồng ý với hồ sơ của chị',
+    'Tuần sau anh nhận khoản vay', 'Chị sẽ nhận được tiền vay trước 25/12',
   ])('blocks "%s"', (text) => {
     expect(findBanned(text).length).toBeGreaterThan(0);
   });

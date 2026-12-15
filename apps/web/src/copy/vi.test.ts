@@ -14,3 +14,8 @@ test('customer copy has no promise of credit and no internal codes', () => {
   for (const s of customer) expect([...findBanned(s), ...findCodes(s)], s).toEqual([]);
   expect(findBanned(copy.disclaimer)).toEqual([]); // "chưa phải quyết định cấp tín dụng" is the disclaimer itself
 });
+
+// [ASM §6.4-P1] Dòng tiền opens before the RM approves the advice: its words state the figures, never whether to borrow.
+test('cash copy, read before the review, does not talk about borrowing', () => {
+  for (const s of strings(copy.app.cash)) expect(s).not.toMatch(/\bvay\b/i);
+});

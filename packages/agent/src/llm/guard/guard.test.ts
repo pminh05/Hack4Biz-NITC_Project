@@ -77,6 +77,8 @@ describe('checkNumbers [ASM §6.4-P5]', () => {
     expect(checkNumbers('Anh cần năm tỷ ba trăm triệu.', given)).toEqual(['năm tỷ', 'trăm triệu']);
     expect(checkNumbers('Lãi khoảng mười phần trăm, phí hai triệu.', given)).toEqual(['mười phần trăm', 'hai triệu']);
     expect(checkNumbers('Tỷ lệ thu nợ trong năm tỷ lệ thuận với doanh thu, lãi 10,4%/năm.', given)).toEqual([]);
+    // P12 second pass: vague amounts are figures with no source too.
+    expect(checkNumbers('Anh cần vài tỷ, khoảng mấy trăm triệu, hay vài chục triệu.', given)).toEqual(['vài tỷ', 'trăm triệu', 'chục triệu']);
   });
 
   it('accepts a figure only at the precision of its display or finer', () => {

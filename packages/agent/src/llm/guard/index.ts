@@ -65,6 +65,12 @@ export function guardText(text: string, o: GuardOptions, extra: Failure[] = []):
   return { pass: failures.length === 0, failures };
 }
 
+/**
+ * [ASM §6.4-P1] Customer text that talks about borrowing or the rate. Before the RM approves, whether to borrow is
+ * the advice: health text and chat answers that say "vay" or "lãi suất" fall back to the code-written sentence.
+ */
+export const talksLoan = (text: string) => /\bvay\b|\blai suat\b/.test(fold(text));
+
 /** Code appends the disclaimer, so the LLM never has to. */
 export const withDisclaimer = (text: string) =>
   fold(text).includes(fold(DISCLAIMER)) ? text : `${text.trim()} ${DISCLAIMER}`;

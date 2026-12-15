@@ -2,12 +2,13 @@ import { HealthExplanation, type Atom } from '@biz/contracts';
 import { createLlm } from '../client/index.ts';
 import { brief, healthFacts, lookup, type Fact, type HealthInput } from '../facts.ts';
 import { lower } from '../format.ts';
-import { maskDict } from '../guard/index.ts';
+import { maskDict, talksLoan } from '../guard/index.ts';
 import { runJob, type JobContext, type JobResult } from '../job.ts';
 import { prototypeEvaluate } from '../prototype.ts';
 
 // [ASM §2-Q1] [ASM §2-Q2] After steps 2–3: a title and 2–4 plain sentences, is cash short, from
-// which week, how much, for how long, why. Numbers only, no loan advice (that waits for the RM).
+// which week, how much, for how long, why. Numbers only: whether to borrow waits for the RM [ASM §6.4-P1], so a
+// sentence about borrowing or the rate falls back to the template.
 
 export async function explainHealth(input: HealthInput, ctx: JobContext): Promise<JobResult<HealthExplanation>> {
   const facts = healthFacts(input);
@@ -20,6 +21,7 @@ export async function explainHealth(input: HealthInput, ctx: JobContext): Promis
     customer: true,
     text: (o) => [o.title, ...o.sentences].join('\n'),
     template: () => healthTemplate(input, facts),
+    check: (o) => (talksLoan([o.title, ...o.sentences].join(' ')) ? [{ check: 'schema' as const, detail: 'talks about borrowing: that is the advice, after RM review' }] : []),
   });
 }
 
@@ -34,7 +36,7 @@ export function healthTemplate({ cf }: HealthInput, facts: Fact[]): HealthExplan
       sentences: [
         'Số dư không âm tuần nào trong 26 tuần tới.',
         `Có ${d('thinWeeks')} số dư dưới mức nên giữ ${d('buffer')}, thấp nhất ${d('minB')} vào tuần ${d('minWeek')}.`,
-        'Em không khuyên vay chỉ để lấp phần này.',
+        'Mức nên giữ tính riêng, không phải khoản thiếu thật.',
       ],
     };
   const sameWeek = cf.minWeek === cf.firstNeg;

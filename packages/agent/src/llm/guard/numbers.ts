@@ -12,8 +12,8 @@ const DATE = /\b(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?\b|\b(\d{4})-(\d{2})-(\d{2})\b
 const CODE = /\b[A-Za-z]{1,5}(?:-[A-Za-z0-9]+)*-\d+\b|\bSME\d+\b|\bT\d{1,2}\b|\bB\(\w+\)/g; // KH-01, SME0009, T4, B(k): ids, not figures
 const NUM = /(\d+(?:[.,]\d+)*)(\s*(?:tỷ|tỉ|triệu|nghìn|ngàn|tr|k|%)(?![\p{L}\p{N}]))?/giu;
 const SCALE: Record<string, number> = { tỷ: 1e9, tỉ: 1e9, triệu: 1e6, tr: 1e6, nghìn: 1e3, ngàn: 1e3, k: 1e3, '%': 0.01 };
-// "năm tỷ", "ba trăm triệu", "mười phần trăm"; not "tỷ lệ", "tỷ trọng", "tỷ suất", "tỷ giá", "đầu tư".
-const WORDS = /(?<![\p{L}\p{N}])(?<!đầu\s)(?:một|hai|ba|bốn|tư|năm|lăm|sáu|bảy|tám|chín|mười|mươi|mốt|trăm|nghìn|ngàn|rưỡi)\s+(?:tỷ|tỉ|triệu|nghìn|ngàn|phần\s+trăm|%)(?![\p{L}\p{N}])(?!\s+(?:lệ|trọng|suất|giá))/giu;
+// "năm tỷ", "ba trăm triệu", "mười phần trăm", "vài tỷ", "chục triệu"; not "tỷ lệ", "tỷ trọng", "tỷ suất", "tỷ giá", "đầu tư".
+const WORDS = /(?<![\p{L}\p{N}])(?<!đầu\s)(?:một|hai|ba|bốn|tư|năm|lăm|sáu|bảy|tám|chín|mười|mươi|mốt|trăm|nghìn|ngàn|rưỡi|chục|vài|mấy)\s+(?:tỷ|tỉ|triệu|nghìn|ngàn|phần\s+trăm|%)(?![\p{L}\p{N}])(?!\s+(?:lệ|trọng|suất|giá))/giu;
 
 const pad = (s: string) => s.padStart(2, '0');
 

@@ -1,20 +1,10 @@
-// Display helpers for code-written sentences. vnd/short/dmy/pct copy ref/prototype/engine_body.js and
-// plain() copies plainNum/plainNL of ref/prototype/main_logic.js, so the LLM layer does not import
-// src/steps while P03 ports it. Swap for src/steps/format.ts once it lands.
+// Display helpers for code-written sentences: the money and date formats are the engine's (src/steps/format.ts),
+// so a figure reads the same in a step line, a fact and a template. plain() is plainNum/plainNL of
+// ref/prototype/main_logic.js: the wording the LLM and the templates see.
+import { dm, short } from '../steps/format.ts';
 
-export function short(x: number | null | undefined): string {
-  if (x == null || Number.isNaN(x)) return 'N/A';
-  const a = Math.abs(x);
-  const sg = x < 0 ? '−' : '';
-  if (a < 500) return '0';
-  if (a >= 1e9) return sg + (Math.round(a / 1e7) / 100).toString().replace('.', ',') + ' tỷ';
-  if (a >= 1e6) return sg + Math.round(a / 1e6) + ' tr';
-  return sg + Math.round(a / 1e3) + ' nghìn';
-}
+export { dm, dmy, pct, short } from '../steps/format.ts';
 
-export const dmy = (s?: string | null) => (s ? `${s.slice(8, 10)}/${s.slice(5, 7)}/${s.slice(0, 4)}` : '—');
-export const dm = (s?: string | null) => (s ? dmy(s).slice(0, 5) : '—');
-export const pct = (x: number) => (Math.round(x * 1000) / 10).toString().replace('.', ',') + '%';
 export const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 export const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 

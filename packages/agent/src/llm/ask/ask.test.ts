@@ -36,6 +36,14 @@ describe('ask in mock mode', () => {
     expect(r.output.answer.endsWith(DISCLAIMER)).toBe(true);
   });
 
+  it('before review: a case with weeks under the buffer hears the facts, not whether to borrow [ASM §6.4-P1]', async () => {
+    const { llm } = mockLlm();
+    const r = await ask({ ev: evalCase('SME0119'), status: 'pending', question: 'Công ty có thiếu tiền không?' }, { llm, caseId: 'SME0119' });
+    expect(r.output.answer).toMatch(/^Dạ không tuần nào âm/);
+    expect(r.output.answer).not.toMatch(/vay/);
+    expect(r.call.guard.pass).toBe(true);
+  });
+
   it('before review: cash questions are answered, with the ids of the figures used', async () => {
     const { llm } = mockLlm();
     const r = await ask({ ev, status: 'pending', question: 'Công ty có thiếu tiền không?' }, { llm, caseId: 'SME0009' });
@@ -86,6 +94,8 @@ describe('ask live, with a fake model calling tools', () => {
     const leaking = [
       'Anh nên vay khoảng 5,31 tỷ để kịp ngày 25/12/2026.', 'Dạ, chưa nên vay lúc này.', 'Dạ, phương án P-MB-WC phù hợp nhất.',
       `Dạ, ${ev.top!.name} hợp với anh.`, 'Dạ, lãi suất sẽ thấp.', 'Dạ, khoản vay 5,31 tỷ là đủ.',
+      // P12 second pass: the verdict without the words "nên vay" or the amount.
+      'Dạ, anh/chị nên đi vay ngân hàng để bù phần thiếu.', 'Dạ, em khuyên anh/chị vay vốn lưu động.', 'Dạ, anh/chị không cần vay.',
     ];
     for (const answer of leaking) {
       const r = await ask({ ev, status: 'pending', question: 'Tôi có nên vay 5,31 tỷ không?' }, { llm: health(answer).llm, caseId: 'SME0009' });

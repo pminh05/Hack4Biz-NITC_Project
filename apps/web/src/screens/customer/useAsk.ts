@@ -10,14 +10,17 @@ import { useCase } from '../../useCase.tsx';
 
 export type Turn = { q: string; a: string; ids: string[]; isTemplate: boolean; isError?: boolean };
 
-/** The conversation for this case and run (kept for the tab), the question in flight, and ask(). */
-export function useAsk() {
+/**
+ * The conversation for this case, run and status (kept for the tab), the question in flight, and ask(). runId is
+ * the analysis the answers come from (GET /health): a demo reset or a rerun starts a clean chat; null waits for it.
+ */
+export function useAsk(runId: string | null) {
   const { caseId, role, item } = useCase();
-  const [turns, setTurns] = useStored<Turn[]>(`biz.ask.${caseId}.${role}.${item?.status}`, []);
+  const [turns, setTurns] = useStored<Turn[]>(`biz.ask.${caseId}.${role}.${runId}.${item?.status}`, []);
   const [pending, setPending] = useState<string | null>(null);
   const ask = async (q: string) => {
     const question = q.trim();
-    if (!question || pending) return;
+    if (!question || pending || !runId) return;
     setPending(question);
     try {
       const r = await call('ask', { role, params: { id: caseId }, body: { question } });

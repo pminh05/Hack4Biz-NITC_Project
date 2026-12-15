@@ -1,4 +1,4 @@
-import { STEP_NAMES, type CaseStatus } from '@biz/contracts';
+import { findBanned, findCodes, STEP_NAMES, type CaseStatus } from '@biz/contracts';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, expect, test, vi } from 'vitest';
 import { App } from '../../App.tsx';
@@ -12,7 +12,6 @@ import health9 from './sme0009.health.json';
 // Phương án, Giấy tờ and Hỏi Bizziz on a stubbed API with real responses (SME0009 borrow,
 // SME0007 no_borrow): the wait before the RM approves, the offer, the no-loan plan, the chat.
 
-const FORBIDDEN = [/phê duyệt/i, /được vay/i, /giải ngân/i, /SME\d{4}/, /\bT\d{1,2}\b/, /§/];
 const LEAD = 'Vay vốn lưu động ngắn hạn có bảo đảm';
 
 const item = (id: string, status: CaseStatus) => ({
@@ -51,7 +50,8 @@ function follow(label: string, path: string) {
   expect(href.startsWith(`${path}?`)).toBe(true);
   act(() => navigate(href));
 }
-const plainOnly = () => FORBIDDEN.forEach((r) => expect(text()).not.toMatch(r));
+// [ASM §6.4-P2] no loan-decision wording and no internal code: the one list of @biz/contracts.
+const plainOnly = () => expect([findBanned(text()), findCodes(text())]).toEqual([[], []]);
 
 beforeEach(() => {
   resetLanding();
@@ -118,4 +118,19 @@ test('Hỏi Bizziz: a chip from Tổng quan asks once, a template answer says so
   expect(await screen.findByText('Câu này mở sau khi chuyên viên VPBank xem lại lời tư vấn.')).toBeTruthy();
   expect(fetch.mock.calls.filter(([u]) => String(u).endsWith('/ask'))).toHaveLength(1);
   plainOnly();
+});
+
+test('Hỏi Bizziz: a new analysis of the case (demo reset, rerun after a return) starts a clean chat', async () => {
+  const said = 'Dạ có. Số dư thấp nhất −4,96 tỷ.';
+  const answer = { answer: `${said} Đây là tư vấn, chưa phải quyết định cấp tín dụng.`, numberIds: ['minB'], fallback: true };
+  api('SME0009', 'pending', health9, (p) => (p === '/cases/SME0009/ask' ? { body: answer } : undefined));
+  const first = open('/app/ask', 'SME0009', '&q=1');
+  expect(await screen.findByText(said)).toBeTruthy();
+  first.unmount();
+  resetLanding();
+  const fetch = api('SME0009', 'pending', { ...health9, runId: 'r-new' });
+  open('/app/ask', 'SME0009');
+  await waitFor(() => expect(fetch.mock.calls.some(([u]) => String(u).endsWith('/health'))).toBe(true));
+  await act(async () => {});
+  expect(screen.queryByText(said)).toBeNull();
 });

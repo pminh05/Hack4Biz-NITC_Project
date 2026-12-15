@@ -7,7 +7,7 @@ Khách hỏi bằng lời của mình, Bizziz trả lời từ kết quả code 
 - Ra: `{ output: AskAnswer, call: LlmCall, awaitingRm }`; code thêm câu "Đây là tư vấn, chưa phải quyết định cấp tín dụng." vào cuối câu trả lời.
 - Công cụ chỉ đọc ([tools.ts](tools.ts)): `getHealth`, `getDossier`, `explainNumber`. Chưa duyệt thì `getDossier` trả `AWAITING_RM`, và câu trả lời phải nói đang chờ chuyên viên xem lại, nếu không guard trượt [ASM §6.4-P1](../../../../../docs/0.%20ASSIGNMENT.md:126).
 - Câu hỏi về công ty mà model trả lời không gọi công cụ nào bị coi là đoán: dùng câu mẫu.
-- Chưa duyệt mà câu trả lời nhắc tới khuyến nghị (nên vay, chưa nên vay, lãi suất, mã hoặc tên sản phẩm, số tiền cần kèm chữ vay) và không nói đang chờ chuyên viên: dùng câu mẫu, dù model đã gọi công cụ nào [ASM §6.4-P1](../../../../../docs/0.%20ASSIGNMENT.md:126).
+- Chưa duyệt mà câu trả lời nhắc tới khuyến nghị (chữ "vay" hay "lãi suất" theo `talksLoan`, mã hoặc tên sản phẩm) và không nói đang chờ chuyên viên: dùng câu mẫu, dù model đã gọi công cụ nào [ASM §6.4-P1](../../../../../docs/0.%20ASSIGNMENT.md:126).
 - Câu hỏi là dữ liệu không tin cậy: che tên, cắt 500 ký tự, gửi dạng JSON; câu ngoài phạm vi vốn lưu động được từ chối lịch sự [ASM §6.4-P4](../../../../../docs/0.%20ASSIGNMENT.md:129).
 - Câu mẫu ([template.ts](template.ts)): chọn ý q1–q6 theo từ khóa, giọng như prototype.
 

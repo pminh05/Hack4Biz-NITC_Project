@@ -1,4 +1,4 @@
-import { STEP_NAMES, type CaseStatus } from '@biz/contracts';
+import { findBanned, findCodes, STEP_NAMES, type CaseStatus } from '@biz/contracts';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, expect, test, vi } from 'vitest';
 import { App } from '../../App.tsx';
@@ -8,7 +8,8 @@ import health119 from './sme0119.health.json';
 // The customer screens on a stubbed API: tabs locked before consent, a running analysis,
 // a case with no shortfall (SME0119, a real health response) and a server error.
 
-const FORBIDDEN = [/phê duyệt/i, /được vay/i, /giải ngân/i, /SME\d{4}/, /\bT\d{1,2}\b/, /§/];
+// [ASM §6.4-P2] no loan-decision wording and no internal code: the one list of @biz/contracts.
+const plainOnly = (t: string) => expect([findBanned(t), findCodes(t)]).toEqual([[], []]);
 
 const item = (id: string, status: CaseStatus, runId: string | null = null) => ({
   case_id: id, sme_id: id, loai_hinh: 'CP', ma_nganh: 'dich_vu_b2b', nganh: 'Dịch vụ doanh nghiệp', tinh_thanh: 'Hà Nội',
@@ -82,14 +83,14 @@ test('no shortfall (SME0119): no warning to borrow, the buffer kept apart, plain
   const { unmount } = open('/app/home?role=owner&case=SME0119&frame=web');
   expect(await screen.findByText('Không thiếu tiền, nhưng có tuần sát đáy')).toBeTruthy();
   expect(screen.queryByText(/Có thể thiếu tiền/)).toBeNull();
-  for (const re of FORBIDDEN) expect(pageText()).not.toMatch(re);
+  plainOnly(pageText());
   unmount();
   open('/app/cash?role=owner&case=SME0119&frame=web');
   expect(await screen.findByRole('heading', { name: 'Dòng tiền' })).toBeTruthy();
   expect(screen.getAllByText('Không cần').length).toBeGreaterThan(0);
   expect(screen.getAllByText('Không tuần nào âm').length).toBeGreaterThan(0);
   expect(screen.getByText('4 tuần dưới mức nên giữ')).toBeTruthy();
-  for (const re of FORBIDDEN) expect(pageText()).not.toMatch(re);
+  plainOnly(pageText());
 });
 
 test('server error: Dòng tiền says what failed and loads again on retry', async () => {

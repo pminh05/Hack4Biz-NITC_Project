@@ -12,7 +12,8 @@ Trace: [ASM §2-Q3](../../../docs/0.%20ASSIGNMENT.md:42), [§6.4-P1](../../../do
 [§6.4-P5](../../../docs/0.%20ASSIGNMENT.md:130), [§Crit-Penalty](../../../docs/0.%20ASSIGNMENT.md:193).
 Vào: {"question": lời khách gõ, đã che tên, tối đa 500 ký tự}. Công cụ chỉ đọc: getHealth, getDossier, explainNumber.
 Ra: AskAnswer {answer, numberIds}. Code kiểm numberIds, kiểm câu trả lời có nói "chờ chuyên viên" khi
-getDossier trả AWAITING_RM, rồi tự thêm câu "Đây là tư vấn, chưa phải quyết định cấp tín dụng.".
+getDossier trả AWAITING_RM; trước khi chuyên viên xem lại, câu nào nói tới vay, lãi suất hay tên sản phẩm mà không
+nói chờ chuyên viên cũng rơi về câu mẫu. Rồi code tự thêm câu "Đây là tư vấn, chưa phải quyết định cấp tín dụng.".
 Ví dụ 1 lấy từ SME1091, ví dụ 2 từ SME0009 khi chuyên viên chưa xem lại, số đúng như engine tính.
 -->
 

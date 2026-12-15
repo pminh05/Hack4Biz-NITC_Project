@@ -17,9 +17,11 @@ export const BANNED_PHRASES = [
   'phe duyet', 'da duyet', 'duoc duyet', 'duyet vay', 'duyet khoan vay', 'duyet cho vay',
   'duoc thong qua', 'da thong qua', 'thong qua khoan vay', 'thong qua ho so vay',
   'chap thuan', 'dong y cho vay', 'cam ket cho vay', 'chac chan cho vay', 'se cho vay',
+  'ngan hang se duyet', 'vpbank se duyet', 'duyet ngay', 'duyet roi', 'ngan hang dong y', 'vpbank dong y',
   // granted
   'duoc vay', 'vay duoc #', 'anh vay duoc', 'chi vay duoc', 'nghiep vay duoc', 'co the vay duoc', 'se vay duoc',
   'cho anh vay', 'cho chi vay', 'cho anh chi vay', 'cap von', 'duoc cap tin dung', 'duoc cap han muc', 'se cap han muc',
+  'nhan khoan vay', 'nhan duoc khoan vay', 'nhan tien vay', 'nhan duoc tien vay',
   // disbursed, signed
   'giai ngan', 'ky hop dong', 'ky ket hop dong',
   // English

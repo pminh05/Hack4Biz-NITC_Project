@@ -1,7 +1,7 @@
 import { AskAnswer, CaseStatus, type Atom } from '@biz/contracts';
 import { createLlm } from '../client/index.ts';
-import { idsIn, type Fact } from '../facts.ts';
-import { fold, maskDict, withDisclaimer } from '../guard/index.ts';
+import { idsIn } from '../facts.ts';
+import { fold, maskDict, talksLoan, withDisclaimer } from '../guard/index.ts';
 import { runJob, type JobContext, type JobResult } from '../job.ts';
 import { prototypeEvaluate } from '../prototype.ts';
 import { answerText, intentOf, NEEDS_RM } from './template.ts';
@@ -38,7 +38,7 @@ export async function ask(input: AskInput, ctx: JobContext): Promise<AskResult> 
       ...(state.awaitingRm && !fold(o.answer).includes('chuyen vien')
         ? [{ check: 'schema' as const, detail: 'advice is awaiting RM review but the answer does not say so' }]
         : []),
-      ...(input.status !== 'approved' && hintsAdvice(o.answer, input, visible) && !waits(o.answer)
+      ...(input.status !== 'approved' && hintsAdvice(o.answer, input) && !waits(o.answer)
         ? [{ check: 'schema' as const, detail: 'advice before RM approval, whatever tools were read' }]
         : []),
     ],
@@ -52,13 +52,11 @@ export async function ask(input: AskInput, ctx: JobContext): Promise<AskResult> 
   return { ...r, awaitingRm };
 }
 
-/** [ASM §6.4-P1] The answer carries the recommendation: a verdict, a product, a rate, or the need as a loan. */
-function hintsAdvice(answer: string, { ev }: AskView, visible: Fact[]): boolean {
+/** [ASM §6.4-P1] The answer touches the recommendation: borrowing at all ("nên đi vay", "không cần vay"), a rate, a product. */
+function hintsAdvice(answer: string, { ev }: AskView): boolean {
   const t = fold(answer);
   const products = [...ev.eligible, ...(ev.vpb ? [ev.vpb.e] : [])];
-  const need = ev.cf.need > 0 ? visible.find((x) => x.id === 'need')?.display : undefined;
-  return /\bnen vay\b|\blai suat\b/.test(t) || products.some((p) => t.includes(fold(p.id)) || t.includes(fold(p.name))) ||
-    (!!need && answer.includes(need) && /\bvay\b/.test(t));
+  return talksLoan(answer) || products.some((p) => t.includes(fold(p.id)) || t.includes(fold(p.name)));
 }
 
 /** The answer says the advice waits for the specialist. */

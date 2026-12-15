@@ -56,9 +56,9 @@ export function Ask() {
   const { href } = useDemo();
   const { h, H } = usePersona();
   const notify = useNotify();
-  const { status, lock, view } = useForecast();
+  const { status, lock, view, runId } = useForecast();
   const dossier = useApprovedDossier(status);
-  const { turns, pending, ask } = useAsk();
+  const { turns, pending, ask } = useAsk(runId);
   const isOpen = status === 'approved';
   const pick = (i: number) => (i < 3 || isOpen ? void ask(copy.questions[i]!) : notify.info(copy.lockedToast));
   // A chip on Tổng quan or Phương án opens this screen with ?q=1…6: ask it once, then drop it from the URL.
@@ -70,11 +70,11 @@ export function Ask() {
   }, [turns.length, pending]);
   const q = Number(new URLSearchParams(search).get('q'));
   useEffect(() => {
-    if (!status || lockOrRunning(status) || !(q >= 1 && q <= 6) || asked.current === search) return;
+    if (!status || !runId || lockOrRunning(status) || !(q >= 1 && q <= 6) || asked.current === search) return;
     asked.current = search;
     navigate(href('/app/ask'), { replace: true });
     pick(q - 1);
-  }, [q, status]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [q, status, runId]); // eslint-disable-line react-hooks/exhaustive-deps
   if (lock) return <Locked />;
   const items: TracedItem[] = [
     ...(view?.kpis ?? []),
@@ -142,7 +142,7 @@ export function Ask() {
           </HStack>
           {!isOpen && <Text type="supporting" color="secondary">{copy.lockedNote}</Text>}
         </VStack>
-        <ChatComposer density="compact" onSubmit={(v) => void ask(v)} placeholder={copy.placeholder} isDisabled={!!pending} />
+        <ChatComposer density="compact" onSubmit={(v) => void ask(v)} placeholder={copy.placeholder} isDisabled={!!pending || !runId} />
         <Text type="supporting" color="secondary" justify="center">{copy.foot}</Text>
       </VStack>
     </HStack>

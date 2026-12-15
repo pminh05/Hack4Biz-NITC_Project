@@ -41,7 +41,7 @@ export function answerText(intent: Intent, { ev, status }: AskView, facts: Fact[
         return `Dạ có. Số dư dự kiến xuống âm từ tuần ${d('firstNeg')}` +
           (cf.minWeek === cf.firstNeg ? ` và thấp nhất ngay tuần đó, ${d('minB')}.` : `, thấp nhất ${d('minB')} vào tuần ${d('minWeek')}.`) +
           ` Cộng mức nên giữ ${d('buffer')}, anh/chị cần chuẩn bị khoảng ${d('need')}.`;
-      if (cf.status === 'thin') return `Dạ không tuần nào âm. Nhưng có ${d('thinWeeks')} số dư dưới mức nên giữ ${d('buffer')}. Em không khuyên vay chỉ để lấp phần này.`;
+      if (cf.status === 'thin') return `Dạ không tuần nào âm. Nhưng có ${d('thinWeeks')} số dư dưới mức nên giữ ${d('buffer')}. Mức nên giữ tính riêng, không phải khoản thiếu thật.`;
       return 'Dạ không. Số dư luôn trên mức nên giữ trong 26 tuần tới.';
     case 'q2':
       if (!cf.firstNeg) return 'Dạ, không có tuần nào số dư âm trong 26 tuần tới.';

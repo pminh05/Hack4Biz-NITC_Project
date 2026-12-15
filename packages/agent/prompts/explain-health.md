@@ -12,7 +12,8 @@ Trace: [ASM §2-Q1](../../../docs/0.%20ASSIGNMENT.md:40), [§2-Q2](../../../docs
 [§6.4-P5](../../../docs/0.%20ASSIGNMENT.md:130), [§Crit-SD](../../../docs/0.%20ASSIGNMENT.md:189).
 Vào: {"status": "deficit" | "thin" | "ok", "facts": [{id, label, display}]}, do code tính ở bước 2–3, đã che tên.
 Ra: HealthExplanation {title, sentences[2..4]} trong packages/contracts/src/llm.ts.
-Guard: số không có trong facts, từ cấm, mã nội bộ, tên thật -> dùng câu mẫu do code soạn.
+Guard: số không có trong facts, từ cấm, mã nội bộ, tên thật, chữ "vay" hay "lãi suất" (nên vay hay không là lời
+tư vấn, chờ chuyên viên) -> dùng câu mẫu do code soạn.
 Ví dụ 1 lấy từ SME0009, ví dụ 2 từ SME0007, số đúng như engine tính.
 -->
 
