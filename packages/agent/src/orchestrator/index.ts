@@ -3,11 +3,12 @@
 // outside; P07 maps each method to one endpoint and each OrchestratorError to ERROR_STATUS[code].
 import type { ParamsPatch } from '@biz/contracts';
 import { resolveParams } from '../../params.ts';
+import { demoTime } from './clock.ts';
 import { consent } from './consent/index.ts';
 import { createContext, type Ctx, type OrchestratorOptions } from './context.ts';
 import { actorOf, allow, fail, invalidParams, type Who } from './errors.ts';
 import { flag } from './flag/index.ts';
-import { currentParams, getParams, impact, paramsHistory, resetParams, setParams } from './params/index.ts';
+import { currentParams, getParams, impact, paramsHistory, resetParams, restoreDefaults, setParams } from './params/index.ts';
 import { note, review, type ReviewBody } from './review/index.ts';
 import { recoverRuns, startRun } from './run/index.ts';
 import { selftest } from './selftest/index.ts';
@@ -28,16 +29,28 @@ export { seesAdvice } from './view/index.ts';
 export { demoTime } from './clock.ts';
 export { SAMPLE_CASES } from './types.ts';
 
-/** Demo bar: one case (or every case with a state) starts over. Runs, reviews and audit stay. */
+/**
+ * Demo bar: one case (or every case with a state) starts over; resetting every case also puts the params back
+ * to their defaults, so a demo or a test run starts clean. Runs, reviews and audit stay.
+ */
 function reset(ctx: Ctx, caseId: string | undefined, who: Who) {
   const a = allow('demoReset', who);
   const ids = caseId ? [caseId] : ctx.store.caseIds();
   if (ids.some((id) => ctx.active.has(id))) fail('INVALID_STATE', 'Đang có hồ sơ chạy phân tích, chờ xong rồi đặt lại');
-  ctx.store.tx(() => ids.forEach((id) => {
-    ctx.store.dropCase(id);
-    ctx.store.audit({ actor: a.name, role: a.role, caseId: id, action: 'Đặt lại hồ sơ cho demo' });
-  }));
+  ctx.store.tx(() => {
+    ids.forEach((id) => {
+      ctx.store.dropCase(id);
+      ctx.store.audit({ actor: a.name, role: a.role, caseId: id, action: 'Đặt lại hồ sơ cho demo' });
+    });
+    if (!caseId) restoreDefaults(ctx, a);
+  });
   return { reset: ids };
+}
+
+/** GET /audit: newest first, each time also on the demo clock (shownAt) [ASM §Crit-DOC]. */
+function audit(ctx: Ctx, q: AuditQuery) {
+  const day = ctx.params().evalDate;
+  return { events: ctx.store.auditEvents(q).map((e) => ({ ...e, shownAt: demoTime(e.at, day) })) };
 }
 
 export function createOrchestrator(options: OrchestratorOptions = {}) {
@@ -70,7 +83,7 @@ export function createOrchestrator(options: OrchestratorOptions = {}) {
         return invalidParams(e);
       }
     },
-    audit: (q: AuditQuery = {}, who?: Who) => (who && allow('audit', who), { events: ctx.store.auditEvents(q) }),
+    audit: (q: AuditQuery = {}, who?: Who) => (who && allow('audit', who), audit(ctx, q)),
     selftest: (who?: Who, opts?: { full?: boolean }) => selftest(ctx, who, opts),
     caseView: (caseId: string, who: Who) => caseView(ctx, caseId, who),
     /** GET /cases as `who` sees it: the SME side gets no advice type, need or finished run id before approval. */

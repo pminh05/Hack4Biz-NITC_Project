@@ -48,6 +48,18 @@ describe('params [ASM §5.3]', () => {
     expect(await codeOf(() => o.impact({ bufferDays: -1 }))).toBe('INVALID_INPUT');
   });
 
+  it('the demo reset of every case puts the params back to DEFAULTS; one case leaves them as they are', async () => {
+    o = testOrch();
+    o.setParams({ bufferDays: 21, submitDate: '2026-12-15' }, 'ops');
+    o.reset('SME0009', 'owner');
+    expect(o.getParams().params).toMatchObject({ bufferDays: 21, submitDate: '2026-12-15' });
+    o.reset(undefined, 'owner'); // the demo bar, any role
+    expect(o.getParams().params).toEqual(DEFAULTS);
+    expect(o.paramsHistory().slice(0, 2).map((h) => [h.key, h.changedBy]).sort()).toEqual([['bufferDays', 'Chủ SME'], ['submitDate', 'Chủ SME']]);
+    o.reset(undefined, 'ops');
+    expect(o.paramsHistory()).toHaveLength(4); // already the defaults: nothing written
+  });
+
   it('atom: one case, defaults vs the patch', async () => {
     const r = await atom.run({ smeId: 'SME1136', data: loadCase('SME1136'), params: { submitDate: '2026-12-22' } });
     expect(r.caseId).toBe('SME1136');

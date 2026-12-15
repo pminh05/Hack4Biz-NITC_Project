@@ -99,6 +99,7 @@ describe('SME0009 end to end over /api/v1', () => {
     expect(after.defaults).toMatchObject({ bufferDays: before.bufferDays, evalDate: '2026-12-03' }); // P12 finding 9: no copy in the console
     const audit = AuditResponse.parse((await t.api('GET', '/audit', 'rm')).body).events;
     expect(audit.map((e) => [e.role, e.action])).toEqual([['ops', `Đổi tham số bufferDays thành ${before.bufferDays + 5}`]]);
+    expect(audit[0]!.shownAt).toMatch(/^\d{2}:\d{2} 03\/12\/2026$/); // the demo clock, next to the demo dates
     const st = SelfTestResponse.parse((await t.api('GET', '/selftest', 'ops')).body);
     expect(st.tests.filter((x) => x.pass)).toHaveLength(13);
     expect(st.practice?.every((p) => p.pass)).toBe(true);
@@ -110,5 +111,10 @@ describe('SME0009 end to end over /api/v1', () => {
     const reset = await t.api('POST', '/demo/reset', 'owner', { caseId: 'SME0007' });
     expect(reset.body).toEqual({ reset: ['SME0007'] });
     expect(await statusOf('SME0007')).toBe('none');
+    // Without a case: every case, and the params back to their defaults
+    await t.api('PUT', '/params', 'ops', { bufferDays: 21 });
+    expect((await t.api('POST', '/demo/reset', 'ops', {})).status).toBe(200);
+    const p = ParamsResponse.parse((await t.api('GET', '/params', 'ops')).body);
+    expect(p.params).toEqual(p.defaults);
   });
 });

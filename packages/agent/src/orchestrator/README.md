@@ -12,9 +12,9 @@ Runs the 10 steps in order, writes one trace line per step, snapshots every run 
 | [params](params/README.md) | Read and write with history, 422 out of range, impact on the 7 sample cases |
 | [selftest](selftest/README.md) | The 13 tests of Ops › Tests plus the practice-set tiles |
 | [view](view/README.md) | `caseView(caseId, role)`, health, dossier, trace, queue, ask; customer wording (`customer.ts`) |
-| [clock.ts](clock.ts) | `demoTime(iso, evalDate)`: a shown time takes the dataset's assessment date (03/12/2026) and the real time of day [ASM §Crit-DOC](../../../../docs/0.%20ASSIGNMENT.md:191) |
+| [clock.ts](clock.ts) | `demoTime(iso, evalDate)`: a shown time takes the dataset's assessment date (03/12/2026) and the real time of day; consent, audit lines and RM note edits carry it as `shownAt` [ASM §Crit-DOC](../../../../docs/0.%20ASSIGNMENT.md:191) |
 
-`createOrchestrator(options)` in [index.ts](index.ts) wires them and returns one object; P07 maps each method to one endpoint of `@biz/contracts` `ENDPOINTS` and each `OrchestratorError` to `ERROR_STATUS[code]` ([errors.ts](errors.ts)).
+`createOrchestrator(options)` in [index.ts](index.ts) wires them and returns one object (with `reset(caseId?)` for the demo bar: without a case, every case starts over and the params go back to their defaults); P07 maps each method to one endpoint of `@biz/contracts` `ENDPOINTS` and each `OrchestratorError` to `ERROR_STATUS[code]` ([errors.ts](errors.ts)).
 
 Five protections in code, not only on screen:
 

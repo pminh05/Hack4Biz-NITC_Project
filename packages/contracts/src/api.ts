@@ -102,6 +102,7 @@ export const ReviewResponse = z.object({ status: CaseStatus, runId: z.string().o
 
 // PATCH /cases/{id}/note: every RM edit is logged [ASM §6.4-P1]
 export const NoteBody = z.object({ note: z.string() });
+// shownAt (here and on AuditEvent): `at` on the demo clock, the dataset's assessment date with the real time of day.
 export const Edit = z.object({
   caseId,
   field: z.string(),
@@ -109,6 +110,7 @@ export const Edit = z.object({
   after: z.string(),
   by: z.string(),
   at: z.iso.datetime(),
+  shownAt: z.string().optional(),
 });
 
 // POST /cases/{id}/ask
@@ -133,6 +135,7 @@ export const AuditEvent = z.object({
   role: z.union([Role, z.literal('agent')]),
   caseId: caseId.nullable(),
   action: z.string(),
+  shownAt: z.string().optional(),
 });
 export const AuditResponse = z.object({ events: z.array(AuditEvent) });
 

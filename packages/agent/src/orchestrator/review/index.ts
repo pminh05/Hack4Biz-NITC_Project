@@ -73,6 +73,7 @@ export function note(ctx: Ctx, caseId: string, text: string, who: Who): Edit {
 export const editsOf = (ctx: Ctx, caseId: string, since: string): Edit[] =>
   ctx.store.all('SELECT * FROM edits WHERE case_id = ? AND at >= ? ORDER BY id DESC', caseId, since).map((r) => ({
     caseId, field: String(r.field), before: String(r.before_text), after: String(r.after_text), by: String(r.actor), at: String(r.at),
+    shownAt: demoTime(String(r.at), ctx.params().evalDate),
   }));
 
 /** The last RM decision on this case since `since`, or null. */

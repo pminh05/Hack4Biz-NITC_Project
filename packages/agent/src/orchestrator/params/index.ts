@@ -5,7 +5,7 @@ import { ParamsPatch, type Atom, type CaseData, type Params } from '@biz/contrac
 import { DEFAULTS, resolveParams } from '../../../params.ts';
 import { evaluate } from '../../steps/index.ts';
 import type { Ctx } from '../context.ts';
-import { allow, fail, invalidParams, type Who } from '../errors.ts';
+import { allow, fail, invalidParams, type Actor, type Who } from '../errors.ts';
 import type { Store } from '../store/index.ts';
 import { SAMPLE_CASES, type ImpactRow } from '../types.ts';
 
@@ -35,13 +35,19 @@ export function setParams(ctx: Ctx, patch: Record<string, unknown>, who: Who): {
   if (unknown.length) fail('INVALID_INPUT', `Không có tham số: ${unknown.join(', ')}`);
   const field = ParamsPatch.safeParse(patch);
   if (!field.success) invalidParams(field.error);
-  const before = ctx.params();
   let next: Params;
   try {
-    next = resolveParams({ ...before, ...field.data });
+    next = resolveParams({ ...ctx.params(), ...field.data });
   } catch (e) {
     invalidParams(e);
   }
+  write(ctx, next, a);
+  return { params: next, impact: impact(ctx, next) };
+}
+
+/** Stores each key of `next` that differs from the current params: one row and one audit line per key. */
+function write(ctx: Ctx, next: Params, a: Required<Actor>): Key[] {
+  const before = ctx.params();
   const changed = KEYS.filter((k) => !same(before[k], next[k]));
   ctx.store.tx(() => {
     for (const k of changed) {
@@ -49,11 +55,14 @@ export function setParams(ctx: Ctx, patch: Record<string, unknown>, who: Who): {
       ctx.store.audit({ actor: a.name, role: a.role, caseId: null, action: `Đổi tham số ${k} thành ${JSON.stringify(next[k])}` });
     }
   });
-  return { params: next, impact: impact(ctx, next) };
+  return changed;
 }
 
 /** Back to DEFAULTS, as one change per key that differs. */
 export const resetParams = (ctx: Ctx, who: Who) => setParams(ctx, { ...DEFAULTS }, who);
+
+/** The demo bar's reset of every case also puts the params back to DEFAULTS, whatever the role pressing it. */
+export const restoreDefaults = (ctx: Ctx, a: Required<Actor>): Key[] => write(ctx, resolveParams({}), a);
 
 const outcome = (data: CaseData, P: Params) => {
   const r = evaluate(data, P);

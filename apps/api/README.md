@@ -1,6 +1,6 @@
 # api · /api/v1 over the orchestrator (P07)
 
-Fastify server that exposes the orchestrator of `@biz/agent` over HTTP: the 13 endpoints of the [Contract](../../ref/prototype/canvas/Contract.dc.html) plus `GET /cases`, `GET /runs/{runId}/trace` and `POST /demo/reset` for the demo. One route per entry of `ENDPOINTS` in [@biz/contracts](../../packages/contracts/src/api.ts). No route disburses, signs or approves a loan [ASM §6.4-P2](../../docs/0.%20ASSIGNMENT.md:127).
+Fastify server that exposes the orchestrator of `@biz/agent` over HTTP: the 13 endpoints of the [Contract](../../ref/prototype/canvas/Contract.dc.html) plus `GET /cases`, `GET /runs/{runId}/trace` and `POST /demo/reset` for the demo (without a `caseId` it resets every case and the params). One route per entry of `ENDPOINTS` in [@biz/contracts](../../packages/contracts/src/api.ts). No route disburses, signs or approves a loan [ASM §6.4-P2](../../docs/0.%20ASSIGNMENT.md:127).
 
 | File | Does |
 | --- | --- |

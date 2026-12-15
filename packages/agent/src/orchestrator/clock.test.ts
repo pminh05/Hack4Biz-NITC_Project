@@ -25,4 +25,20 @@ describe('demo clock [ASM §Crit-DOC]', () => {
     expect(steps[0]!.outputSummary).toContain(`Đồng ý lúc ${c.shownAt}`);
     expect(steps[9]!.outputSummary).toMatch(/duyệt lời tư vấn lúc \d{2}:\d{2} 03\/12\/2026$/);
   });
+
+  it('audit lines and RM note edits carry their time on the demo clock (shownAt); `at` stays real', async () => {
+    o = testOrch();
+    const id = 'SME0009';
+    o.consent(id, ALL_SCOPES, 'owner');
+    o.startRun(id, {}, 'accountant');
+    await o.idle();
+    o.note(id, 'Ghi chú thử', 'rm');
+    const events = o.audit({ caseId: id }).events;
+    expect(events.length).toBeGreaterThan(2);
+    for (const e of events) expect(e.shownAt).toBe(demoTime(e.at, '2026-12-03'));
+    const edits = o.caseView(id, 'rm').edits;
+    expect(edits).toHaveLength(1);
+    expect(edits[0]!.shownAt).toMatch(/^\d{2}:\d{2} 03\/12\/2026$/);
+    expect(Math.abs(Date.parse(edits[0]!.at) - Date.now())).toBeLessThan(60_000);
+  });
 });
