@@ -48,6 +48,15 @@ describe('view [ASM §6.4-P1] [ASM §6.4-P5]', () => {
     expect(h.assumptions.join(' ')).toContain('tạm lấy ngày đầu tuần âm đầu tiên'); // SME0007 has no critical date
   });
 
+  it('the late-payment scenario reaches the RM only [ASM §6.2-Forecast]', async () => {
+    o = await testOrch();
+    await toPending(o, 'SME0009');
+    const rm = await o.health('SME0009', 'rm');
+    expect(rm.late?.extraDays.value).toBe(3);
+    expect(rm.forecast.minB).toBeGreaterThan(rm.late!.minB.value as number); // the reference stays B(k)
+    for (const role of ['owner', 'accountant'] as const) expect((await o.health('SME0009', role)).late).toBeNull();
+  });
+
   // P12 finding 22, engine half: the need formula of a case without a deficit said "không đề xuất vay", and
   // whether to borrow is the advice itself [ASM §6.4-P1]. The RM keeps the engine's words.
   it('the owner\'s health before approval says nothing of a loan', async () => {

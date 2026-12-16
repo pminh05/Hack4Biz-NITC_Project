@@ -16,6 +16,7 @@ import type { CaseState } from '../store/index.ts';
 import { SAMPLE_CASES, type Cases, type Consent, type Dossier, type Edit, type Health, type RunTrace, type RunView, type Snapshot } from '../types.ts';
 import { forCustomer, isSme, neutralSteps } from './customer.ts';
 import { bufferDays, cheaperBy, nonLoanTotal } from './figures.ts';
+import { lateScenario } from './late.ts';
 import { assumptions, dossierKpis, healthKpis, snapshotItems } from './kpis.ts';
 
 /** [ASM §6.4-P1] The RM sees the draft to review it; the SME side sees it only once approved. */
@@ -76,7 +77,8 @@ async function healthOf(ctx: Ctx, st: CaseState, role: Role): Promise<Health | n
   if (!o) return null;
   const r = o.result;
   const out = { caseId: st.caseId, runId: st.doneRunId!, forecast: r.cf, metrics: r.an, causes: r.causes, kpis: healthKpis(r), bufferDays: bufferDays(r), assumptions: assumptions(r), explanation: o.explanation };
-  return isSme(role) ? forCustomer(out, r.cf.weeks) : out;
+  // The late-payment scenario is the RM's risk reading, not the customer's figures.
+  return isSme(role) ? forCustomer({ ...out, late: null }, r.cf.weeks) : { ...out, late: lateScenario(r) };
 }
 
 async function dossierOf(ctx: Ctx, st: CaseState, role: Role): Promise<Dossier | null> {

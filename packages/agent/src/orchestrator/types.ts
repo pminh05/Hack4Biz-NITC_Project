@@ -3,6 +3,7 @@
 import type {
   AuditEvent as AuditEventSchema, CasesResponse as CasesSchema, ConsentResponse as ConsentSchema,
   DossierResponse as DossierSchema, Edit as EditSchema, HealthResponse as HealthSchema, ImpactRow as ImpactSchema,
+  LateScenario as LateSchema,
   QueueItem as QueueSchema, RunTrace as RunTraceSchema, RunView as RunViewSchema, SelfTest as SelfTestSchema,
   SnapshotResponse as SnapshotSchema, StepTrace as StepTraceSchema,
 } from '@biz/contracts';
@@ -16,6 +17,7 @@ export type StepTrace = Out<typeof StepTraceSchema>;
 export type RunView = Out<typeof RunViewSchema>;
 export type RunTrace = Out<typeof RunTraceSchema>;
 export type Health = Out<typeof HealthSchema>;
+export type Late = Out<typeof LateSchema>;
 export type Dossier = Out<typeof DossierSchema>;
 export type Edit = Out<typeof EditSchema>;
 export type AuditEvent = Out<typeof AuditEventSchema>;

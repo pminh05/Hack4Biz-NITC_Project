@@ -2151,6 +2151,16 @@
               }
             ]
           },
+          "late": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LateScenario"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "assumptions": {
             "type": "array",
             "items": {
@@ -2202,6 +2212,91 @@
           "before",
           "after",
           "changed"
+        ],
+        "additionalProperties": false
+      },
+      "LateScenario": {
+        "type": "object",
+        "properties": {
+          "extraDays": {
+            "$ref": "#/components/schemas/TracedNumber"
+          },
+          "minB": {
+            "$ref": "#/components/schemas/TracedNumber"
+          },
+          "minWeek": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lower": {
+            "$ref": "#/components/schemas/TracedNumber"
+          },
+          "firstNeg": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "recoverWeek": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "weeks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "k": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "thu": {
+                  "type": "number"
+                },
+                "b": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "k",
+                "thu",
+                "b"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "extraDays",
+          "minB",
+          "minWeek",
+          "lower",
+          "firstNeg",
+          "recoverWeek",
+          "weeks"
         ],
         "additionalProperties": false
       },

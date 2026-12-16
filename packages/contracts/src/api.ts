@@ -62,6 +62,25 @@ export const RunView = z.object({
   steps: z.array(StepTrace),
 });
 
+/**
+ * [ASM §6.2-Forecast] [ASM §6.2-Recommend] A risk the RM reads, never the reference: customers pay as late as the
+ * slowest tenth of this business's paid invoices, so part of each week's inflow slips into later weeks. The factual
+ * deficit, the buffer and the need stay those of B(k) [ASM §AppA-RefCash].
+ */
+export const LateScenario = z.object({
+  /** Days later than usual: slowest tenth of paid invoices minus their mean delay. */
+  extraDays: TracedNumber,
+  /** Lowest end-of-week balance with the late inflows, and its week. */
+  minB: TracedNumber,
+  minWeek: z.number().int().nullable(),
+  /** How much lower than the reference lowest balance (0 or more). */
+  lower: TracedNumber,
+  firstNeg: z.number().int().nullable(),
+  /** First week after the lowest one back at the buffer, as the reference counts it; null if none in 26 weeks. */
+  recoverWeek: z.number().int().nullable(),
+  weeks: z.array(z.object({ k: z.number().int(), thu: z.number(), b: z.number() })),
+});
+
 // GET /cases/{id}/health: B(k) for 26 weeks, KPIs, causes, assumptions [ASM §6.2-Forecast]
 export const HealthResponse = z.object({
   caseId,
@@ -72,6 +91,8 @@ export const HealthResponse = z.object({
   kpis: z.array(TracedItem),
   /** Days of monthly operating cost the buffer covers; null without operating cost (P12 finding 27). */
   bufferDays: TracedNumber.nullable().optional(),
+  /** RM only: what late customer payments would do; null for the SME side or without a paid-invoice history. */
+  late: LateScenario.nullable().optional(),
   assumptions: z.array(z.string()),
   explanation: HealthExplanation.nullable(),
 });
