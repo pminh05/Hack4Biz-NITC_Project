@@ -5,9 +5,11 @@ import { NumberInput } from '@astryxdesign/core/NumberInput';
 import { Selector } from '@astryxdesign/core/Selector';
 import { Text } from '@astryxdesign/core/Text';
 import { VStack } from '@astryxdesign/core/VStack';
+import { useMediaQuery } from '@astryxdesign/core/hooks';
 import { useState } from 'react';
 import { ApiFailure } from '../../../api.ts';
 import { vi } from '../../../copy/vi.ts';
+import { PHONE_QUERY } from '../../../demo/state.ts';
 import { NUMERIC, outOfRange } from './options.ts';
 
 // A value outside the presets. Checked here against PARAM_RANGES before sending; the API checks again and
@@ -22,6 +24,7 @@ export function CustomValue({ apply, isBusy }: { apply: (k: NumKey, v: number) =
   const [value, setValue] = useState<number | null>(null);
   const [error, setError] = useState<string>();
   const r: { min: number; max: number } = PARAM_RANGES[key];
+  const isPhone = useMediaQuery(PHONE_QUERY);
 
   async function submit() {
     if (value == null) return setError(T.empty);
@@ -35,8 +38,11 @@ export function CustomValue({ apply, isBusy }: { apply: (k: NumKey, v: number) =
   }
 
   return (
-    <VStack gap={2}>
-      <Text weight="semibold">{T.title}</Text>
+    <VStack gap={3}>
+      <VStack gap={0.5}>
+        <Text weight="medium">{T.title}</Text>
+        <Text type="supporting" color="secondary">{T.lead}</Text>
+      </VStack>
       <HStack gap={3} wrap="wrap" vAlign="start">
         <Selector
           label={T.param}
@@ -46,7 +52,7 @@ export function CustomValue({ apply, isBusy }: { apply: (k: NumKey, v: number) =
             setKey(v as NumKey);
             setError(undefined);
           }}
-          width={300}
+          width={isPhone ? '100%' : 320}
         />
         <NumberInput
           label={T.value}
@@ -58,7 +64,7 @@ export function CustomValue({ apply, isBusy }: { apply: (k: NumKey, v: number) =
           description={T.range(r.min, r.max)}
           status={error ? { type: 'error', message: error } : undefined}
           step={null}
-          width={220}
+          width={isPhone ? '100%' : 220}
         />
       </HStack>
       <HStack>

@@ -47,13 +47,13 @@ export function Lead({ title, sub, isCentered }: { title: string; sub: string; i
 }
 
 /**
- * Frame of the four onboarding screens: plain on a phone, a centred card on the web
- * (ref/prototype/kh_screens.html, max 560 wide).
+ * Frame of the four onboarding screens: plain on a phone, a centred card on the web (max 560 wide).
+ * `gap` is the prototype's space between blocks: 16 px on Chào mừng, 20 px elsewhere.
  */
-export function Onboarding({ step, back, children }: { step?: 1 | 2 | 3; back?: AppScreen; children: ReactNode }) {
+export function Onboarding({ step, back, gap = 5, children }: { step?: 1 | 2 | 3; back?: AppScreen; gap?: 4 | 5; children: ReactNode }) {
   const isPhone = usePhoneApp();
   const body = (
-    <VStack gap={5}>
+    <VStack gap={gap}>
       {step && <Steps step={step} back={back} />}
       {children}
     </VStack>

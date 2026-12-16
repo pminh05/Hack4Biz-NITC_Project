@@ -25,18 +25,18 @@ const copy = vi.app.docs;
  * partner; the owner marks what is done. Bizziz contacts no one [ASM §6.2-Evaluate] [ASM §5.1].
  */
 export function CashPlan({ d, v }: { d: Dossier; v: ForecastView }) {
-  const { h } = usePersona();
+  const { h, H } = usePersona();
   const acts = actsOf(d, v);
   const [isDone, toggle] = useTicks(`biz.acts.${d.caseId}.${d.runId}`);
   const isKeep = d.type !== 'no_borrow';
   const done = acts.filter((a) => isDone(a.key)).length;
   const label = fill(copy.done, { n: done, total: acts.length });
   return (
-    <VStack gap={5}>
+    <VStack gap={4}>
       <BackToPlan />
-      <VStack gap={1}>
+      <VStack gap={0.5}>
         <Heading level={1}>{isKeep ? vi.app.plan.keepTitle : vi.app.plan.nlTitle}</Heading>
-        <Text color="secondary">{isKeep ? copy.keepSub : copy.planSub}</Text>
+        <Text color="secondary" textWrap="pretty">{isKeep ? copy.keepSub : fill(copy.planSub, { h })}</Text>
       </VStack>
       {acts.length === 0 ? (
         <Card padding={5}>
@@ -50,7 +50,7 @@ export function CashPlan({ d, v }: { d: Dossier; v: ForecastView }) {
               <ProgressBar label={label} isLabelHidden value={done} max={acts.length} variant="success" />
             </VStack>
           </Card>
-          <Grid columns={{ minWidth: 280, repeat: 'fill' }} gap={3}>
+          <Grid columns={{ minWidth: 300, repeat: 'fit' }} gap={3}>
             {acts.map((a) => (
               <Card key={a.key} padding={5}>
                 <VStack gap={2}>
@@ -58,7 +58,7 @@ export function CashPlan({ d, v }: { d: Dossier; v: ForecastView }) {
                     <Text weight="semibold" textWrap="pretty">{a.title}</Text>
                     {isDone(a.key) && <Pill tone="success">{copy.doneTag}</Pill>}
                   </HStack>
-                  <Text type="display-3" hasTabularNumbers>
+                  <Text type="display-3" size="xl" hasTabularNumbers>
                     {a.amount ? tpl(vi.app.plan.about, { x: <Num value={a.amount} label={a.title} /> }) : vi.app.plan.noNumber}
                   </Text>
                   <Text color="secondary" textWrap="pretty">{a.detail}</Text>
@@ -72,7 +72,7 @@ export function CashPlan({ d, v }: { d: Dossier; v: ForecastView }) {
         </>
       )}
       <Callout tone="info" icon={<Icon icon={Info} size="md" />}>
-        <Text color="inherit" textWrap="pretty">{fill(copy.selfNote, { h })}</Text>
+        <Text color="inherit" textWrap="pretty">{fill(copy.selfNote, { h, H })}</Text>
       </Callout>
     </VStack>
   );

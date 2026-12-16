@@ -7,12 +7,14 @@ import { consoleCopy } from './vi/console.ts';
 import { demo } from './vi/demo.ts';
 import { review } from './vi/review.ts';
 import { shared } from './vi/shared.ts';
+import { shell } from './vi/shell.ts';
 
 export type { CaseCopy } from './vi/demo.ts';
 
 export const vi = {
   ...shared,
   demo,
+  shell,
   app: { ...app, ...advice },
   console: { ...consoleCopy, review },
 } as const;

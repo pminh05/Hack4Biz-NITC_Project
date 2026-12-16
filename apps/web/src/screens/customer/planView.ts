@@ -23,6 +23,11 @@ export const kindOf = (t: RecoType): Kind => (t === 'no_borrow' ? 'no' : t === '
 const unique = (xs: string[]) => [...new Set(xs)];
 const lower1 = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 const percent = (x: number) => `${Math.round(x * 100)}%`;
+/** The lead option meets the whole need (the prototype rounds from 99.5%). */
+const isFull = (cover: number) => cover >= 0.995;
+
+/** "Vay vốn lưu động tuần hoàn của VPBank"; a name that already holds its provider stays as it is. */
+export const pn = (e: { name: string; provider: string }) => (e.name.includes(e.provider) ? e.name : fill(copy.pn, e));
 const tn = (value: TracedNumber['value'], display: string, source: TracedNumber['source'], formula: string): TracedNumber =>
   ({ value, display, source, formula });
 
@@ -54,7 +59,7 @@ export function offerOf(d: Dossier, v: ForecastView) {
     name: top.name,
     provider: top.provider,
     amount: figure(v, t.amount),
-    cover: fill(copy.cover, { pct: percent(top.cover), need: short(f.need) }),
+    cover: fill(isFull(top.cover) ? copy.coverFull : copy.cover, { pct: percent(top.cover), need: short(f.need) }),
     tiles: [
       { k: copy.tiles.disb, n: clean(tn(top.disb, dmy(top.disb), speedFrom, fill(copy.disbFormula, { speed: top.speed }))) },
       { k: copy.tiles.cost, n: figure(v, t.cost) },
@@ -71,23 +76,23 @@ export function offerOf(d: Dossier, v: ForecastView) {
     deadline: top.latestSubmit ? fill(copy.deadline, { late: dmy(top.latestSubmit), critical }) : copy.noRush,
     partial: d.type === 'partial' ? fill(copy.partial, { rest: short(d.remaining) }) : '',
     why: [
-      fill(copy.whyCover, { pct: percent(top.cover), cost: top.cost == null ? '—' : short(top.cost) }),
+      fill(isFull(top.cover) ? copy.whyCoverFull : copy.whyCover, { pct: percent(top.cover), cost: top.cost == null ? '—' : short(top.cost) }),
       fill(copy.whyTime, { disb: dmy(top.disb), crit: critical ? fill(copy.whyCrit, { date: critical }) : '' }),
     ],
     /** The next feasible option: how much cheaper the lead one is (the server's figure), else more money or a better fit. */
     vs: second
-      ? { name: second.name, provider: second.provider, cheaperBy: d.cheaperBy ? clean(d.cheaperBy) : null, other: second.amount < top.amount ? copy.more : copy.fits }
+      ? { name: pn(second), cheaperBy: d.cheaperBy ? clean(d.cheaperBy) : null, other: fill(second.amount < top.amount ? copy.more : copy.fits, { name: pn(second) }) }
       : null,
     risks: [
       riskOf(top, v) + '.',
-      ...(an.topShare > 0.4 && an.topCust ? [fill(copy.riskConc, { who: an.topCust, pct: pct(an.topShare) })] : []),
+      ...(an.topShare > 0.4 && an.topCust ? [fill(copy.riskConc, { who: plain.plainNum(an.topCust), pct: pct(an.topShare) })] : []),
       fill(copy.riskRate, { basis: copy.basis[top.rateBasis] ?? top.rateBasis, rate: pct(top.rate) }),
     ],
     /** "Phương án dùng vốn" for the documents screen. */
     use: [
       top.group === 'tai_tro_don_hang'
         ? fill(docsCopy.purposeOrder, { what: repay ? lower1(plain.say(repay.name)) : docsCopy.order })
-        : fill(docsCopy.purposeGap, { from: dm(v.wk(f.firstNeg)?.start), to: dm(v.wk(f.lastNeg ?? f.firstNeg)?.end) }),
+        : fill(docsCopy.purposeGap, { from: dm(v.wk(f.firstNeg)?.start), to: dm(v.wk(f.lastNeg ?? f.firstNeg)?.start) }),
       fill(docsCopy.useAmount, { amount: short(top.amount), need: short(f.need) }),
       fill(docsCopy.useDays, { days: top.useDays == null ? '—' : fill(copy.days, { n: top.useDays }), date: dmy(top.disb) }),
       fill(docsCopy.useRepay, { repay: repayText }),
@@ -162,4 +167,4 @@ export const excludedOf = (d: Dossier, v: ForecastView) =>
   d.excluded.map((e) => ({ id: e.id, name: e.name, provider: e.provider, why: unique(e.fails.map((x) => v.plain.say(x.text))).join('; ') }));
 
 /** no_borrow: options still open later. */
-export const stillOf = (d: Dossier) => d.ranking.slice(0, 3).map((e) => `${e.name} (${e.provider})`).join('; ');
+export const stillOf = (d: Dossier) => d.ranking.slice(0, 3).map(pn).join('; ');

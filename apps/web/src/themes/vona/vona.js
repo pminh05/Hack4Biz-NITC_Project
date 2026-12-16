@@ -204,8 +204,8 @@ export const vonaTheme = {
     "--color-text-gray": "light-dark(#1b1b1b, #d4d4d4)",
     "--radius-none": "0px",
     "--radius-inner": "6px",
-    "--radius-element": "10px",
-    "--radius-container": "14px",
+    "--radius-element": "12px",
+    "--radius-container": "16px",
     "--radius-page": "20px",
     "--radius-chat": "28px",
     "--radius-full": "9999px",
@@ -231,6 +231,10 @@ export const vonaTheme = {
     "--vona-bg-deep": "light-dark(#E8E5DE, #1E1D1B)",
     "--vona-saffron": "#F4BF4F",
     "--vona-iris-subtle": "light-dark(#ECE9FB, rgba(173, 162, 245, 0.14))",
+    "--vona-raised": "light-dark(#FFFFFF, #3A3936)",
+    "--vona-nav-ink": "light-dark(#46433E, #D9D5CC)",
+    "--vona-nav-quiet": "light-dark(#6C6861, #A09C93)",
+    "--vona-table-head": "light-dark(#F7F5F0, #34332F)",
     "--vona-bezel": "#23221F",
     "--vona-chart-inflow": "light-dark(#3D3B37, #B5B1A8)",
     "--vona-chart-outflow": "light-dark(#C66A56, #C9735F)",
@@ -247,6 +251,10 @@ export const vonaTheme = {
     "--vona-bg-deep": "vona",
     "--vona-saffron": "vona",
     "--vona-iris-subtle": "vona",
+    "--vona-raised": "vona",
+    "--vona-nav-ink": "vona",
+    "--vona-nav-quiet": "vona",
+    "--vona-table-head": "vona",
     "--vona-bezel": "vona",
     "--vona-chart-inflow": "vona",
     "--vona-chart-outflow": "vona",
@@ -351,6 +359,20 @@ export const vonaTheme = {
         "fontFamily": "var(--font-family-heading)",
         "fontSize": "var(--text-display-3-size)",
         "lineHeight": "var(--text-display-3-leading)"
+      },
+      "type:overline": {
+        "fontFamily": "var(--font-family-code)",
+        "fontSize": "11px",
+        "lineHeight": "16px",
+        "letterSpacing": "0.8px",
+        "textTransform": "uppercase",
+        "color": "var(--color-text-secondary)"
+      },
+      "type:figure": {
+        "fontFamily": "var(--font-family-code)",
+        "fontSize": "22px",
+        "lineHeight": "28px",
+        "fontWeight": "500"
       }
     },
     "item": {
@@ -377,6 +399,64 @@ export const vonaTheme = {
       "variant:destructive": {
         "backgroundColor": "var(--color-error-muted)",
         "color": "var(--color-on-error-muted)"
+      },
+      "variant:secondary": {
+        "backgroundColor": "var(--vona-raised)",
+        "color": "var(--color-text-primary)",
+        "borderWidth": "1px",
+        "borderStyle": "solid",
+        "borderColor": "var(--color-border)",
+        "boxShadow": "0 1px 0 rgba(35, 34, 31, 0.08), 0 3px 8px rgba(35, 34, 31, 0.07)"
+      },
+      "variant:pill": {
+        "minHeight": "40px",
+        "paddingInline": "14px",
+        "fontSize": "14px",
+        "fontWeight": "500",
+        "backgroundColor": "transparent",
+        "color": "var(--color-text-primary)",
+        "borderRadius": "var(--radius-full)",
+        "borderWidth": "1px",
+        "borderStyle": "solid",
+        "borderColor": "var(--color-border)"
+      },
+      "variant:chip": {
+        "flexShrink": "0",
+        "backgroundColor": "transparent",
+        "color": "var(--vona-nav-ink)",
+        "fontSize": "14px",
+        "fontWeight": "600",
+        "borderRadius": "var(--radius-full)",
+        "borderWidth": "1px",
+        "borderStyle": "solid",
+        "borderColor": "transparent"
+      },
+      "variant:chip-on": {
+        "flexShrink": "0",
+        "backgroundColor": "var(--vona-raised)",
+        "color": "var(--color-text-primary)",
+        "fontSize": "14px",
+        "fontWeight": "600",
+        "borderRadius": "var(--radius-full)",
+        "borderWidth": "1px",
+        "borderStyle": "solid",
+        "borderColor": "var(--color-border)"
+      },
+      "variant:figure-lg": {
+        "backgroundColor": "transparent",
+        "color": "inherit",
+        "fontFamily": "var(--font-family-code)",
+        "fontSize": "22px",
+        "lineHeight": "28px",
+        "fontWeight": "500",
+        "height": "auto",
+        "minHeight": "0",
+        "padding": "0",
+        "borderWidth": "0",
+        "textDecorationLine": "underline",
+        "textDecorationStyle": "dotted",
+        "textDecorationColor": "var(--color-border-control)",
+        "textUnderlineOffset": "5px"
       },
       "variant:figure": {
         "backgroundColor": "transparent",
@@ -462,7 +542,12 @@ export const vonaTheme = {
     },
     "switch": {
       "base": {
-        "--color-background-gray": "var(--color-border-emphasized)"
+        "--color-background-gray": "var(--color-border-emphasized)",
+        "width": "48px",
+        "height": "28px"
+      },
+      "checked": {
+        "backgroundColor": "var(--color-success)"
       }
     },
     "progress-bar": {
@@ -529,6 +614,115 @@ export const vonaTheme = {
     "app-shell-sidenav": {
       "base": {
         "backgroundColor": "var(--vona-bg-deep)"
+      }
+    },
+    "side-nav": {
+      "base": {
+        "width": "256px",
+        "paddingBlock": "14px",
+        "paddingInline": "6px"
+      }
+    },
+    "side-nav-section": {
+      "base": {
+        "paddingBlockStart": "6px"
+      }
+    },
+    "side-nav-item": {
+      "base": {
+        "minHeight": "40px",
+        "marginBlockEnd": "2px",
+        "paddingInline": "12px",
+        "gap": "10px",
+        "fontSize": "14px",
+        "fontWeight": "500",
+        "borderRadius": "10px",
+        "borderWidth": "1px",
+        "borderStyle": "solid",
+        "borderColor": "transparent",
+        "color": "var(--vona-nav-ink)"
+      },
+      "selected": {
+        "backgroundColor": "var(--vona-raised)",
+        "borderColor": "var(--color-border)",
+        "color": "var(--color-text-primary)"
+      }
+    },
+    "top-nav": {
+      "base": {
+        "minHeight": "64px",
+        "paddingBlock": "0px",
+        "paddingInline": "32px",
+        "backgroundColor": "var(--color-background-surface)",
+        "borderBottomWidth": "1px",
+        "borderBottomStyle": "solid",
+        "borderBottomColor": "var(--color-border)"
+      }
+    },
+    "top-nav-item": {
+      "base": {
+        "minHeight": "63px",
+        "paddingBlock": "0px",
+        "paddingInline": "4px",
+        "fontSize": "14px",
+        "backgroundColor": "transparent",
+        "borderRadius": "0px",
+        "color": "var(--vona-nav-quiet)",
+        "fontWeight": "500",
+        "borderBottomWidth": "2px",
+        "borderBottomStyle": "solid",
+        "borderBottomColor": "transparent"
+      },
+      "selected": {
+        "backgroundColor": "transparent",
+        "color": "var(--color-text-primary)",
+        "fontWeight": "600",
+        "borderBottomColor": "var(--vona-primary)"
+      }
+    },
+    "toggle-button": {
+      "base": {
+        "minHeight": "36px",
+        "paddingInline": "14px",
+        "fontSize": "14px",
+        "fontWeight": "500",
+        "borderRadius": "var(--radius-full)",
+        "borderWidth": "1px",
+        "borderStyle": "solid",
+        "borderColor": "var(--color-border)",
+        "backgroundColor": "var(--vona-raised)",
+        "color": "var(--color-text-primary)"
+      },
+      "isPressed:true": {
+        "backgroundColor": "var(--vona-primary)",
+        "borderColor": "var(--vona-primary)",
+        "color": "var(--vona-on-primary)"
+      }
+    },
+    "table-header-cell": {
+      "base": {
+        "fontFamily": "var(--font-family-code)",
+        "fontSize": "11px",
+        "lineHeight": "16px",
+        "letterSpacing": "0.6px",
+        "textTransform": "uppercase",
+        "fontWeight": "500",
+        "color": "var(--color-text-secondary)",
+        "backgroundColor": "var(--vona-table-head)"
+      }
+    },
+    "token": {
+      "color:ink": {
+        "backgroundColor": "var(--vona-primary)",
+        "color": "var(--vona-on-primary)"
+      }
+    },
+    "avatar-fallback": {
+      "base": {
+        "backgroundColor": "var(--vona-iris-subtle)",
+        "color": "var(--color-text-accent)",
+        "fontFamily": "var(--font-family-heading)",
+        "fontWeight": "400"
       }
     }
   },

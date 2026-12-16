@@ -10,6 +10,7 @@ import { themes } from '../../astryx-themes.ts';
 import { vi } from '../../copy/vi.ts';
 import { useDemo } from '../../demo/state.ts';
 import { daysBetween, dm } from '../../lib/format.ts';
+import { usePersona } from '../../lib/persona.ts';
 import { fill, tpl } from '../../lib/tpl.tsx';
 import { Num } from '../../parts/Num.tsx';
 import { Callout, Ink } from './bits.tsx';
@@ -47,7 +48,7 @@ export function BalanceCard({ view }: { view: ForecastView }) {
         <VStack gap={2}>
           <Text type="supporting" color="secondary">{copy.balance}</Text>
           {b0 && (
-            <Text type="display-3" hasTabularNumbers>
+            <Text type="display-2" hasTabularNumbers>
               <Num value={b0} label={copy.balance} />
             </Text>
           )}
@@ -82,6 +83,7 @@ export function BalanceCard({ view }: { view: ForecastView }) {
 /** "Có thể thiếu tiền từ tuần 24/12": when, how low, how much to prepare [ASM §2-Q1]. */
 export function AlertCard({ view }: { view: ForecastView }) {
   const { href } = useDemo();
+  const { H } = usePersona();
   const { f, plain, num } = view;
   const low = num('minB') && <Num value={num('minB')!} label={copy.lowNeg} />;
   const buffer = num('buffer') && <Num value={num('buffer')!} label={vi.app.cash.tiles.buffer[0]} />;
@@ -95,7 +97,7 @@ export function AlertCard({ view }: { view: ForecastView }) {
     tone = 'error';
     title = fill(copy.deficitTitle, { date: dm(first?.start) });
     const lead = days > 0 ? fill(copy.daysLeft, { n: days }) : copy.thisWeek;
-    body = tpl(lead + copy.deficitText, { low, range, need: num('need') && <Num value={num('need')!} label={vi.app.cash.tiles.need[0]} /> });
+    body = tpl(lead + copy.deficitText, { H, low, range, need: num('need') && <Num value={num('need')!} label={vi.app.cash.tiles.need[0]} /> });
   } else if (f.status === 'thin') {
     tone = 'info';
     title = copy.thinTitle;
@@ -104,8 +106,8 @@ export function AlertCard({ view }: { view: ForecastView }) {
   const icon = tone === 'error' ? TriangleAlert : tone === 'info' ? Info : CircleCheck;
   return (
     <Callout tone={tone} icon={<Icon icon={icon} size="md" />}>
-      <Text weight="semibold" size="lg" color="inherit">{title}</Text>
-      <Text>{body}</Text>
+      <Text weight="semibold" color="inherit">{title}</Text>
+      <Text textWrap="pretty">{body}</Text>
       <HStack>
         <Link href={href('/app/cash')} color="primary" hasUnderline weight="medium">
           <HStack as="span" gap={1} vAlign="center">

@@ -124,17 +124,17 @@ test('the plan\'s "cheaper by" and non-loan total are the server\'s figures, wit
   api('SME0009', 'approved', health9, (p) => (p === '/cases/SME0009/dossier' ? { body: dossier9 } : undefined));
   const borrow = open('/app/plan', 'SME0009');
   expect(await screen.findByText(LEAD)).toBeTruthy();
-  expect(seen()).toContain('So với Vay vốn lưu động tuần hoàn (VPBank): rẻ hơn khoảng 38 tr.');
+  expect(seen()).toContain('Rẻ hơn gói Vay vốn lưu động tuần hoàn của VPBank khoảng 38 tr.');
   expect(await sourceOf('38 tr')).toContain('285.768.077 ₫ − chi phí Vay vốn lưu động ngắn hạn có bảo đảm 247.268.322 ₫');
-  expect(seen()).toContain('Gộp lại được khoảng 7,58 tỷ, nếu đối tác đồng ý.');
+  expect(seen()).toContain('Cộng lại được khoảng 7,58 tỷ nếu đối tác đồng ý.');
   expect(await sourceOf('7,58 tỷ')).toContain('= 7.584.529.000 ₫');
   borrow.unmount();
   resetLanding();
   api('SME0007', 'approved', health7, (p) => (p === '/cases/SME0007/dossier' ? { body: dossier7 } : undefined));
   open('/app/plan', 'SME0007');
   expect(await screen.findByRole('heading', { name: 'Chưa nên vay lúc này' })).toBeTruthy();
-  expect(seen()).toContain('Gộp lại được khoảng 1,65 tỷ, nếu đối tác đồng ý.');
-  expect(await sourceOf('1,65 tỷ')).toContain('con_lai_vnd');
+  expect(seen()).toContain('Cộng lại được khoảng 1,65 tỷ nếu đối tác đồng ý.');
+  expect(await sourceOf('1,65 tỷ')).toContain('Sổ phải thu: số tiền còn lại');
   plainOnly();
 });
 
@@ -146,8 +146,11 @@ test('Hỏi Bizziz: a chip from Tổng quan asks once, a template answer says so
   expect(screen.getByText('Câu trả lời mẫu')).toBeTruthy();
   expect(fetch.mock.calls.filter(([u]) => String(u).endsWith('/ask'))).toHaveLength(1);
   await waitFor(() => expect(window.location.search).not.toContain('q=1'));
-  fireEvent.click(screen.getByRole('button', { name: /Vì sao chọn phương án này/ }));
-  expect(await screen.findByText('Câu này mở sau khi chuyên viên VPBank xem lại lời tư vấn.')).toBeTruthy();
+  // The question is both in "Hỏi nhanh" and in the chips under the chat: each one waits for the review.
+  const locked = screen.getAllByRole('button', { name: /Vì sao chọn phương án này/ });
+  expect(locked.length).toBeGreaterThan(0);
+  for (const b of locked) fireEvent.click(b);
+  expect((await screen.findAllByText('Câu này sẽ mở khi chuyên viên VPBank duyệt xong lời tư vấn.')).length).toBeGreaterThan(0);
   expect(fetch.mock.calls.filter(([u]) => String(u).endsWith('/ask'))).toHaveLength(1);
   plainOnly();
 });

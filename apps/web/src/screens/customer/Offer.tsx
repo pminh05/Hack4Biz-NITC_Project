@@ -15,7 +15,7 @@ import { fill, tpl } from '../../lib/tpl.tsx';
 import { Num } from '../../parts/Num.tsx';
 import { Callout, Pill } from './bits.tsx';
 import { ActsCard, NotEligibleCard, RmNote } from './NoLoan.tsx';
-import { AdviceCard, Bullets, SideCard, Stat, TwoCol } from './PlanParts.tsx';
+import { AdviceCard, Bullets, Excluded, SideCard, Stat, TwoCol } from './PlanParts.tsx';
 import { actsOf, nonLoanTotalOf, offerOf, othersOf, vpbLines, type Dossier, type Offer } from './planView.ts';
 import { useDocTicks } from './usePlan.ts';
 import type { ForecastView } from './useForecast.ts';
@@ -29,25 +29,25 @@ function OfferCard({ d, offer }: { d: Dossier; offer: Offer }) {
   return (
     <AdviceCard strip="warning" tone={d.type === 'partial' ? 'warning' : 'success'} over={copy.suggest} type={vi.app.home.types[d.type]}>
       <VStack gap={0.5}>
-        <Text size="xl" weight="semibold" textWrap="balance">{offer.name}</Text>
-        <Text color="secondary">{offer.provider}</Text>
+        <Text size="lg" weight="semibold" textWrap="balance">{offer.name}</Text>
+        <Text type="supporting" color="secondary">{offer.provider}</Text>
       </VStack>
       <Card variant="muted" padding={4}>
-        <VStack gap={1}>
+        <VStack gap={0.5}>
           <Text type="supporting" color="secondary">{copy.amount}</Text>
           <Text type="display-2" hasTabularNumbers>{offer.amount ? <Num value={offer.amount} label={copy.amount} /> : '—'}</Text>
           <Text type="supporting" color="secondary">{offer.cover}</Text>
         </VStack>
       </Card>
-      <Grid columns={2} gap={4}>
+      <Grid columns={2} gap={3}>
         {offer.tiles.map((t) => <Stat key={t.k} label={t.k} n={t.n} />)}
       </Grid>
       <Divider />
       <VStack gap={0.5}>
         <Text type="supporting" color="secondary">{copy.repayBy}</Text>
-        <Text>{offer.repay}</Text>
+        <Text textWrap="pretty">{offer.repay}</Text>
       </VStack>
-      <Callout tone="warning" icon={<Icon icon={Clock} size="md" />}>
+      <Callout tone="warning" isCompact icon={<Icon icon={Clock} size="md" />}>
         <Text color="inherit">{offer.deadline}</Text>
       </Callout>
       <Button variant="primary" size="lg" width="100%" label={missing ? fill(copy.docsBtn, { n: missing }) : copy.docsDone} href={href('/app/docs')} />
@@ -58,12 +58,12 @@ function OfferCard({ d, offer }: { d: Dossier; offer: Offer }) {
   );
 }
 
-/** Why this option, the comparison with the next one last: "rẻ hơn khoảng X" is a traced figure [ASM §6.4-P5]. */
+/** Why this option, the comparison with the next one last: "rẻ hơn … khoảng X" is a traced figure [ASM §6.4-P5]. */
 function whyOf(offer: Offer) {
   const vs = offer.vs;
   if (!vs) return offer.why;
-  const diff = vs.cheaperBy ? tpl(copy.cheaper, { x: <Num value={vs.cheaperBy} label={fill(copy.cheaperLabel, { name: vs.name })} /> }) : vs.other;
-  return [...offer.why, tpl(copy.whyVs, { name: vs.name, provider: vs.provider, diff })];
+  const diff = vs.cheaperBy ? tpl(copy.cheaper, { name: vs.name, x: <Num value={vs.cheaperBy} label={fill(copy.cheaperLabel, { name: vs.name })} /> }) : vs.other;
+  return [...offer.why, diff];
 }
 
 /** Other eligible options with amount, cost and how soon the cash comes; each with a verdict. */
@@ -72,7 +72,7 @@ function Others({ d, v }: { d: Dossier; v: ForecastView }) {
   if (!rows.length) return null;
   return (
     <SideCard title={copy.others}>
-      <VStack gap={3}>
+      <VStack gap={3} paddingBlockStart={1}>
         {rows.map((o, i) => (
           <Fragment key={o.id}>
             {i > 0 && <Divider />}
@@ -107,18 +107,20 @@ export function OfferView({ d, v }: { d: Dossier; v: ForecastView }) {
     <VStack gap={4}>
       {offer ? <OfferCard d={d} offer={offer} /> : <NotEligibleCard d={d} v={v} />}
       {offer?.partial && (
-        <Callout tone="warning" icon={<Icon icon={Clock} size="md" />}>
-          <Text color="inherit">{offer.partial}</Text>
+        <Callout tone="warning" isCompact icon={null}>
+          <Text color="inherit" textWrap="pretty">{offer.partial}</Text>
         </Callout>
       )}
       <RmNote note={d.rmNote} />
       {offer && (
         <Card padding={5}>
-          <VStack gap={3}>
+          <VStack gap={2}>
             <Text size="lg" weight="semibold">{copy.why}</Text>
             <Bullets items={whyOf(offer)} />
-            <Text size="lg" weight="semibold">{copy.risks}</Text>
-            <Bullets items={offer.risks} />
+            <VStack gap={2} paddingBlockStart={2}>
+              <Text size="lg" weight="semibold">{copy.risks}</Text>
+              <Bullets items={offer.risks} />
+            </VStack>
           </VStack>
         </Card>
       )}
@@ -133,6 +135,7 @@ export function OfferView({ d, v }: { d: Dossier; v: ForecastView }) {
           <Bullets items={vpb} />
         </SideCard>
       )}
+      <Excluded d={d} v={v} />
     </VStack>
   );
   return <TwoCol left={left} right={right} />;

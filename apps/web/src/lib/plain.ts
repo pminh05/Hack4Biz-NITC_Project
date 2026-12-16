@@ -9,12 +9,17 @@ import { dm, short } from './format.ts';
 
 export type WeekSpan = { start: string; end: string };
 
-/** Short amounts and plain words: "5.306.000.000 ₫" → "5,31 tỷ", "TSBĐ", "buffer". */
+/** KH-01 → "A": the masked partners are letters to the customer, as the connect screen promises. */
+const letter = (n: string) => String.fromCharCode(64 + Math.max(1, Number(n)));
+
+/** Short amounts and plain words: "5.306.000.000 ₫" → "5,31 tỷ", "TSBĐ", "buffer", KH-01 → "khách hàng A". */
 export const plainNum = (t: string | null | undefined): string =>
   String(t || '')
     .replace(/(\d{1,3}(?:\.\d{3})+) ₫/g, (_, n: string) => short(Number(n.replace(/\./g, ''))))
     .replace(/TSBĐ/g, 'tài sản bảo đảm')
-    .replace(/buffer/g, 'mức nên giữ');
+    .replace(/buffer/g, 'mức nên giữ')
+    .replace(/(?:khách(?: hàng)? )?\bKH-0*(\d+)/g, (_, n: string) => `khách hàng ${letter(n)}`)
+    .replace(/(?:nhà cung cấp )?\bNCC-0*(\d+)/g, (_, n: string) => `nhà cung cấp ${letter(n)}`);
 
 /** An engine sentence in the customer's voice ("Đòi …" → "Liên hệ đòi …"), for honorific h ("anh", "chị"). */
 export const plainNL = (t: string | null | undefined, h: string): string =>

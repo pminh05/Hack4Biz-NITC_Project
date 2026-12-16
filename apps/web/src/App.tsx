@@ -5,6 +5,7 @@ import { LinkProvider } from '@astryxdesign/core/Link';
 import { Theme } from '@astryxdesign/core/theme';
 import { useEffect } from 'react';
 import { defaultThemeSlug, themes } from './astryx-themes.ts';
+import { DemoFab } from './demo/DemoFab.tsx';
 import { useDemo } from './demo/state.ts';
 import { HOME_PATH, screenFor } from './routes.ts';
 import { RouterLink } from './router.tsx';
@@ -20,7 +21,12 @@ function Screens() {
     if (!screen) demo.set({}, HOME_PATH[demo.role]);
   });
   if (!screen) return null;
-  return screen.shell === 'app' ? <CustomerShell screen={screen} /> : <ConsoleShell screen={screen} />;
+  return (
+    <>
+      {screen.shell === 'app' ? <CustomerShell screen={screen} /> : <ConsoleShell screen={screen} />}
+      <DemoFab />
+    </>
+  );
 }
 
 /** Astryx's own words (the date picker's months and days, pagination, close buttons) in Vietnamese. */

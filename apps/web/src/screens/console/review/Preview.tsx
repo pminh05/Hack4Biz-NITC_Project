@@ -34,7 +34,7 @@ export function Preview({ d, weeks }: { d: Dossier; weeks: readonly WeekStart[] 
   return (
     <Card>
       <VStack gap={3}>
-        <Text type="code" color="secondary">{T.title}</Text>
+        <Text type="overline">{T.title}</Text>
         <HStack>
           <TypeToken type={d.type} customer />
         </HStack>
@@ -47,7 +47,9 @@ export function Preview({ d, weeks }: { d: Dossier; weeks: readonly WeekStart[] 
           </VStack>
         )}
         <Text type="supporting" color="secondary">{d.status === 'approved' ? T.visible : T.locked}</Text>
-        <Button label={T.open} variant="ghost" size="sm" onClick={() => set({ role: 'owner' }, '/app/plan')} />
+        <HStack>
+          <Button label={T.open} variant="ghost" size="sm" onClick={() => set({ role: 'owner' }, '/app/plan')} />
+        </HStack>
       </VStack>
     </Card>
   );

@@ -15,16 +15,19 @@ import { vi } from '../../../copy/vi.ts';
 import { useNotify } from '../../../parts/Toast.tsx';
 import { useCase } from '../../../useCase.tsx';
 import { StatusToken } from '../Tokens.tsx';
+import { personaIn } from '../../../lib/words.ts';
 import { History } from './History.tsx';
 
 // Step 10, the RM's decision [ASM §6.4-P1]: approve the advice (never a loan [ASM §6.4-P2]) or return it to
-// Bizziz with a reason (required: the client refuses an empty one, the server answers REASON_REQUIRED).
+// Bizziz with a reason (required: the client refuses one under 5 characters, the server answers REASON_REQUIRED).
 // The note to the customer is the only thing the RM writes; every edit is logged. No number can be edited.
 // Both decisions name the run on screen: if Bizziz has run again since, the server refuses (INVALID_STATE).
 
 const T = vi.console.review.decision;
 type Props = { runId: string; status: CaseStatus; rmNote: string; suggestion?: string; hasFlag: boolean };
 type Busy = 'approve' | 'return' | 'note' | null;
+/** The shortest reason the design asks for ("ít nhất 5 ký tự"). */
+const MIN_REASON = 5;
 
 /** A refusal the RM can fix in the field (banned phrase, missing reason), or null for a toast. */
 const fieldError = (e: unknown) =>
@@ -58,17 +61,17 @@ export function DecisionCard({ runId, status, rmNote, suggestion, hasFlag }: Pro
 
   const approve = () => run('approve', async () => {
     await act('review', { params: { id: caseId }, body: { action: 'approve', runId } });
-    notify.info(T.approvedToast(caseId));
+    notify.info(T.approvedToast(personaIn(caseId)));
   }, (m) => notify.info(m));
 
   function sendBack() {
     const text = reason.trim();
-    if (!text) return setReasonError(T.reasonRequired);
+    if (text.length < MIN_REASON) return setReasonError(T.reasonRequired);
     void run('return', async () => {
       await act('review', { params: { id: caseId }, body: { action: 'return', reason: text, runId } });
       setReturning(false);
       setReason('');
-      notify.info(T.returnedToast(caseId));
+      notify.info(T.returnedToast(personaIn(caseId)));
     }, setReasonError);
   }
 
@@ -82,7 +85,7 @@ export function DecisionCard({ runId, status, rmNote, suggestion, hasFlag }: Pro
     <Card elevation="low">
       <VStack gap={4}>
         <HStack justify="between" vAlign="center" gap={2} wrap="wrap">
-          <Text type="code" color="secondary">{T.title}</Text>
+          <Text type="overline">{T.title}</Text>
           <StatusToken status={status} />
         </HStack>
         <Text type="supporting">{T.explain}</Text>
@@ -136,14 +139,14 @@ export function DecisionCard({ runId, status, rmNote, suggestion, hasFlag }: Pro
           {canAct && suggestion && !note && (
             <Card variant="muted" padding={3}>
               <VStack gap={1}>
-                <Text type="code" color="secondary">{T.suggestion}</Text>
+                <Text type="overline">{T.suggestion}</Text>
                 <Text type="supporting">{suggestion}</Text>
                 <Button label={T.useSuggestion} size="sm" variant="ghost" onClick={() => setNote(suggestion)} />
               </VStack>
             </Card>
           )}
           {canAct && (
-            <Button label={T.saveNote} isDisabled={note.trim() === rmNote.trim() || !!busy} isLoading={busy === 'note'} onClick={saveNote} />
+            <Button label={T.saveNote} isDisabled={note.trim() === rmNote.trim() || !!busy} isLoading={busy === 'note'} onClick={saveNote} width="100%" />
           )}
         </VStack>
         <History edits={edits} />

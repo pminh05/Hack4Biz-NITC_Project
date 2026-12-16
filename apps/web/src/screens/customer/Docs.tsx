@@ -39,7 +39,7 @@ function Checklist({ d }: { d: Dossier }) {
       <VStack gap={3}>
         <Text size="lg" weight="semibold">{label}</Text>
         <ProgressBar label={label} isLabelHidden value={have} max={d.docs.length || 1} variant="success" />
-        <List hasDividers edge="flush">
+        <List hasDividers edge="flush" density="spacious">
           {d.docs.map((x) => (
             <ListItem
               key={x.name}
@@ -68,9 +68,9 @@ function DocsList({ d, v }: { d: Dossier; v: ForecastView }) {
     <VStack gap={4}>
       {offer && (
         <Card padding={5}>
-          <VStack gap={3}>
-            <HStack gap={3} vAlign="center">
-              <Bizziz {...stateFor('overview')} size={36} />
+          <VStack gap={2}>
+            <HStack gap={2} vAlign="center">
+              <Bizziz {...stateFor('overview')} size={32} />
               <Text size="lg" weight="semibold">{copy.usePlan}</Text>
             </HStack>
             <Bullets items={offer.use} />
@@ -82,15 +82,15 @@ function DocsList({ d, v }: { d: Dossier; v: ForecastView }) {
     </VStack>
   );
   return (
-    <VStack gap={5}>
+    <VStack gap={4}>
       <BackToPlan />
-      <VStack gap={1}>
+      <VStack gap={0.5}>
         <Heading level={1}>{copy.title}</Heading>
         {sub && <Text color="secondary">{sub}</Text>}
       </VStack>
       {offer?.late && (
         <Callout tone="warning" icon={<Icon icon={Clock} size="lg" />}>
-          <Text size="lg" weight="semibold" color="inherit">{tpl(copy.lateLead, { late: <Num value={offer.late} label={copy.lateLabel} /> })}</Text>
+          <Text weight="semibold" color="inherit">{tpl(copy.lateLead, { late: <Num value={offer.late} label={copy.lateLabel} /> })}</Text>
           <Text>{fill(copy.lateText, { critical: offer.critical })}</Text>
         </Callout>
       )}

@@ -1,6 +1,6 @@
 import type { TracedNumber } from '@biz/contracts';
 import { Card } from '@astryxdesign/core/Card';
-import { Grid } from '@astryxdesign/core/Grid';
+import { Grid, GridSpan } from '@astryxdesign/core/Grid';
 import { Heading } from '@astryxdesign/core/Heading';
 import { HStack } from '@astryxdesign/core/HStack';
 import { Icon } from '@astryxdesign/core/Icon';
@@ -80,8 +80,8 @@ function Insight({ view }: { view: ForecastView }) {
   const cause = causes[0] ? fill(copy.insightCause, { cause: causes[0].k.charAt(0).toLowerCase() + causes[0].k.slice(1) }) : '';
   const crit = f.critical ? fill(copy.insightCrit, { date: dmy(f.critical) }) : '';
   return (
-    <Callout tone={f.status === 'deficit' ? 'error' : 'info'} icon={<Bizziz {...stateFor('overview', { shortfall: f.status === 'deficit' })} size={36} />}>
-      <Text>{fill(copy.insight, { range: plain.wkRange(f.minWeek), low: short(f.minB), cause }) + crit}</Text>
+    <Callout tone={f.status === 'deficit' ? 'error' : 'info'} icon={<Bizziz {...stateFor('overview', { shortfall: f.status === 'deficit' })} size={32} />}>
+      <Text textWrap="pretty">{fill(copy.insight, { range: plain.wkRange(f.minWeek), low: short(f.minB), cause }) + crit}</Text>
     </Callout>
   );
 }
@@ -99,7 +99,7 @@ export function Cash() {
   const buffer = short(view.f.buffer);
   return (
     <VStack gap={4}>
-      <VStack gap={1}>
+      <VStack gap={0.5}>
         <Heading level={1}>{copy.title}</Heading>
         <Text color="secondary">{fill(copy.range, { from: dmy(view.assess), to: dmy(last?.end) })}</Text>
       </VStack>
@@ -111,29 +111,33 @@ export function Cash() {
         </VStack>
       </Card>
       <Insight view={view} />
-      <Grid columns={isPhone ? 1 : 2} gap={4} align="start">
-        <Card padding={5}>
-          <VStack gap={2}>
-            <Text size="lg" weight="semibold">{copy.causes}</Text>
-            {view.causes.length === 0 ? (
-              <Text color="secondary">{copy.noCauses}</Text>
-            ) : (
-              <List hasDividers density="compact">
-                {view.causes.map((c) => (
-                  <ListItem key={c.k} label={<Text weight="medium">{c.k}</Text>} description={<Text type="supporting" color="secondary">{c.ev}</Text>} />
-                ))}
-              </List>
-            )}
-          </VStack>
-        </Card>
-        <WeekList view={view} />
+      <Grid columns={isPhone ? 1 : 5} gap={4} align="start">
+        <GridSpan columns={isPhone ? 1 : 3}>
+          <Card padding={5}>
+            <VStack gap={1}>
+              <Text size="lg" weight="semibold">{copy.causes}</Text>
+              {view.causes.length === 0 ? (
+                <Text type="supporting" color="secondary">{copy.noCauses}</Text>
+              ) : (
+                <List hasDividers edge="flush">
+                  {view.causes.map((c) => (
+                    <ListItem key={c.k} label={<Text weight="medium">{c.k}</Text>} description={<Text type="supporting" color="secondary" textWrap="pretty">{c.ev}</Text>} />
+                  ))}
+                </List>
+              )}
+            </VStack>
+          </Card>
+        </GridSpan>
+        <GridSpan columns={isPhone ? 1 : 2}>
+          <WeekList view={view} />
+        </GridSpan>
       </Grid>
       <Card padding={4}>
         <HStack gap={3} vAlign="start">
           <Ink tone="info"><Icon icon={Info} size="md" /></Ink>
           <VStack gap={0.5}>
             <Text weight="semibold">{copy.bufferWhat}</Text>
-            <Text type="supporting" color="secondary">
+            <Text type="supporting" color="secondary" textWrap="pretty">
               {days ? tpl(copy.bufferText, { n: days, buffer }) : fill(copy.bufferTextNoDays, { buffer })}
             </Text>
           </VStack>

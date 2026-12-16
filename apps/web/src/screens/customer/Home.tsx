@@ -2,8 +2,11 @@ import { Avatar } from '@astryxdesign/core/Avatar';
 import { Grid, GridSpan } from '@astryxdesign/core/Grid';
 import { Heading } from '@astryxdesign/core/Heading';
 import { HStack } from '@astryxdesign/core/HStack';
+import { Icon } from '@astryxdesign/core/Icon';
+import { StackItem } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
 import { VStack } from '@astryxdesign/core/VStack';
+import { Bell } from 'lucide-react';
 import { vi } from '../../copy/vi.ts';
 import { useDemo } from '../../demo/state.ts';
 import { dmy, weekday } from '../../lib/format.ts';
@@ -18,18 +21,58 @@ import { useForecast } from './useForecast.ts';
 
 const copy = vi.app.home;
 
-/** Phone only (the web nav shows it): who the business is. */
+/** The prototype's round bell with a red dot: decorative, the app sends no notifications yet. */
+function Bell40() {
+  return (
+    <HStack
+      as="span"
+      role="img"
+      aria-label={copy.notify}
+      justify="center"
+      vAlign="center"
+      style={{
+        position: 'relative',
+        flexShrink: 0,
+        width: 'var(--spacing-10)',
+        height: 'var(--spacing-10)',
+        borderRadius: 'var(--radius-full)',
+        background: 'var(--color-background-popover)',
+        boxShadow: 'inset 0 0 0 1px var(--color-border)',
+      }}
+    >
+      <Icon icon={Bell} size="md" />
+      <HStack
+        as="span"
+        aria-hidden
+        style={{
+          position: 'absolute',
+          top: 'var(--spacing-2)',
+          right: 'var(--spacing-2)',
+          width: 'var(--spacing-2)',
+          height: 'var(--spacing-2)',
+          borderRadius: 'var(--radius-full)',
+          background: 'var(--color-error)',
+        }}
+      />
+    </HStack>
+  );
+}
+
+/** Phone only (the web nav shows it): who the business is, and the bell. */
 function BusinessRow() {
   const { item } = useCase();
   const { caseId } = useDemo();
   if (!item) return null;
   return (
-    <HStack gap={3} vAlign="center">
-      <Avatar name={vi.demo.cases[caseId].name} size="md" tooltip={false} />
-      <VStack gap={0}>
-        <Text weight="semibold">{item.nganh}</Text>
-        <Text type="supporting" color="secondary">{`${item.loai_hinh} · ${item.tinh_thanh}`}</Text>
-      </VStack>
+    <HStack gap={3} vAlign="center" paddingBlockStart={1}>
+      <Avatar name={vi.demo.cases[caseId].name} size={40} tooltip={false} />
+      <StackItem size="fill">
+        <VStack gap={0}>
+          <Text weight="semibold">{item.nganh}</Text>
+          <Text type="supporting" color="secondary">{`${item.loai_hinh} · ${item.tinh_thanh}`}</Text>
+        </VStack>
+      </StackItem>
+      <Bell40 />
     </HStack>
   );
 }
@@ -53,14 +96,14 @@ export function Home() {
   );
   const right = (
     <VStack gap={4}>
-      <Tracker status={status} dossier={dossier} runId={runId} />
+      <Tracker status={status} dossier={dossier} runId={runId} view={view} />
       <AskCard />
     </VStack>
   );
   return (
     <VStack gap={5}>
       {isPhone && <BusinessRow />}
-      <VStack gap={1}>
+      <VStack gap={0.5}>
         <Heading level={1}>{fill(copy.hello, { who })}</Heading>
         <Text color="secondary">{fill(copy.date, { dow: copy.dows[weekday(view.assess)]!, date: dmy(view.assess) })}</Text>
       </VStack>

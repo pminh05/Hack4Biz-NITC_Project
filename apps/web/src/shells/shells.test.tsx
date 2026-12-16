@@ -5,7 +5,7 @@ import { renderApp } from '../test/render.tsx';
 import { ConsoleShell } from './ConsoleShell.tsx';
 import { CustomerShell } from './CustomerShell.tsx';
 
-const DISCLAIMER = 'Đây là tư vấn, chưa phải quyết định cấp tín dụng.';
+const DISCLAIMER = 'Đây là lời tư vấn, chưa phải quyết định cho vay.';
 const home = SCREENS.find((s): s is AppScreenDef => s.path === '/app/home')!;
 const queue = SCREENS.find((s): s is ConsoleScreenDef => s.path === '/console/queue')!;
 
@@ -24,6 +24,7 @@ test('console shell shows the disclaimer, the page header and the five protectio
   renderApp(<ConsoleShell screen={queue} />, '/console/queue?role=rm&case=SME0009');
   expect(screen.getByText(DISCLAIMER)).toBeTruthy();
   expect(screen.getByRole('heading', { name: 'Hồ sơ tư vấn chờ duyệt' })).toBeTruthy();
-  expect(screen.getByText('5 lớp bảo vệ đang bật')).toBeTruthy();
+  expect(screen.getByText('Bảo vệ khách hàng')).toBeTruthy();
+  expect(screen.getByText('5/5 lớp đang bật')).toBeTruthy();
   await waitFor(() => expect(screen.getByText('Không kết nối được máy chủ')).toBeTruthy());
 });

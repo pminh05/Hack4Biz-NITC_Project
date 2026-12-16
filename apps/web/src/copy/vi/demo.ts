@@ -1,11 +1,13 @@
-// Demo bar and role-play guide: presenter chrome, shown above both shells.
+// The floating demo button and its panel: presenter controls over both shells.
 import type { Role } from '@biz/contracts';
 
 export type CaseCopy = { tag: string; title: string; name: string; label: string; story: string };
 
 export const demo = {
   badge: 'Bản demo',
-  bar: 'Thanh demo',
+  fab: 'Mở bảng điều khiển demo',
+  fabTip: 'Bản demo: đổi vai, hồ sơ mẫu. Kéo để dời nút.',
+  panel: 'Bảng điều khiển demo',
   roleLabel: 'Xem với vai',
   roles: { owner: 'Chủ doanh nghiệp', accountant: 'Kế toán', rm: 'Chuyên viên VPBank', ops: 'Vận hành' } satisfies Record<Role, string>,
   caseLabel: 'Hồ sơ mẫu',

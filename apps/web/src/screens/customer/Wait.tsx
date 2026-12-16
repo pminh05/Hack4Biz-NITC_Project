@@ -12,8 +12,8 @@ import { useDemo } from '../../demo/state.ts';
 import { usePersona } from '../../lib/persona.ts';
 import { fill } from '../../lib/tpl.tsx';
 import { Bizziz, stateFor } from '../../parts/Bizziz.ts';
-import { Callout } from './bits.tsx';
-import { IconChip, SideCard, TwoCol } from './PlanParts.tsx';
+import { Callout, Ico } from './bits.tsx';
+import { SideCard, TwoCol } from './PlanParts.tsx';
 
 const copy = vi.app.wait;
 
@@ -22,7 +22,7 @@ function Go({ href, icon, lines }: { href: string; icon: LucideIcon; lines: read
   return (
     <ListItem
       href={href}
-      startContent={<IconChip icon={icon} />}
+      startContent={<Ico icon={icon} />}
       label={<Text weight="medium">{lines[0]}</Text>}
       description={<Text type="supporting" color="secondary">{lines[1]}</Text>}
       endContent={<Icon icon={ChevronRight} size="sm" color="secondary" />}
@@ -41,12 +41,10 @@ export function Wait({ status }: { status: CaseStatus }) {
   const review = isReturned ? copy.returned : status === 'draft' ? vi.app.home.review.draft : copy.reviewing;
   const left = (
     <Card padding={6}>
-      <VStack gap={5}>
-        <VStack gap={3}>
-          <Bizziz {...stateFor(isReturned ? 'blocked' : 'awaitingReview')} size={56} />
-          <Heading level={3}>{isReturned ? copy.returnedTitle : copy.title}</Heading>
-          <Text color="secondary" textWrap="pretty">{isReturned ? copy.returnedText : fill(copy.text, { h, H })}</Text>
-        </VStack>
+      <VStack gap={4}>
+        <Bizziz {...stateFor(isReturned ? 'blocked' : 'awaitingReview')} size={56} />
+        <Heading level={3}>{isReturned ? copy.returnedTitle : copy.title}</Heading>
+        <Text color="secondary" textWrap="pretty">{isReturned ? copy.returnedText : fill(copy.text, { h, H })}</Text>
         <Stepper activeStep={1} orientation="vertical" indicatorPosition="on-track" density="compact" label={copy.title}>
           <Step step={0} label={copy.steps[0]} description={copy.drafted} status="success" />
           <Step step={1} label={copy.steps[1]} description={review} status={isReturned ? 'error' : 'warning'} indicator="number" />
@@ -58,14 +56,15 @@ export function Wait({ status }: { status: CaseStatus }) {
   const right = (
     <VStack gap={4}>
       <SideCard title={copy.meanwhile}>
-        <List hasDividers edge="flush">
+        <List hasDividers edge="flush" density="spacious">
           <Go href={href('/app/cash')} icon={TrendingUp} lines={copy.cash} />
           <Go href={`${href('/app/ask')}&q=3`} icon={MessageSquare} lines={[copy.ask[0], fill(copy.ask[1], { h })]} />
         </List>
       </SideCard>
       <Callout tone="info" icon={<Icon icon={ShieldCheck} size="md" />}>
-        <Text weight="semibold" color="inherit">{copy.whyTitle}</Text>
-        <Text color="inherit" textWrap="pretty">{copy.why}</Text>
+        <Text color="inherit" textWrap="pretty">
+          <Text weight="semibold" color="inherit">{copy.whyTitle}</Text> {copy.why}
+        </Text>
       </Callout>
     </VStack>
   );

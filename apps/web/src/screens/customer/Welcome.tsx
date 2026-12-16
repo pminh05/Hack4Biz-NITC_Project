@@ -1,7 +1,5 @@
 import { Button } from '@astryxdesign/core/Button';
-import { Card } from '@astryxdesign/core/Card';
 import { HStack } from '@astryxdesign/core/HStack';
-import { Icon } from '@astryxdesign/core/Icon';
 import { Text } from '@astryxdesign/core/Text';
 import { VStack } from '@astryxdesign/core/VStack';
 import { Layers, ShieldCheck, TrendingUp } from 'lucide-react';
@@ -12,7 +10,7 @@ import { usePersona } from '../../lib/persona.ts';
 import { fill } from '../../lib/tpl.tsx';
 import { Bizziz, stateFor } from '../../parts/Bizziz.ts';
 import { Logo } from '../../parts/Logo.tsx';
-import { Pill } from './bits.tsx';
+import { Ico, Pill } from './bits.tsx';
 import { Lead, Onboarding } from './Onboarding.tsx';
 
 const copy = vi.app.welcome;
@@ -46,7 +44,7 @@ export function Welcome() {
   const { href } = useDemo();
   const { h } = usePersona();
   return (
-    <Onboarding>
+    <Onboarding gap={4}>
       <HStack justify="between" vAlign="center">
         <Logo />
         <Text type="supporting" color="secondary">{copy.tagline}</Text>
@@ -56,10 +54,8 @@ export function Welcome() {
       <VStack gap={3}>
         {copy.perks.map(([title, text], i) => (
           <HStack key={title} gap={3} vAlign="start">
-            <Card padding={2} variant="default">
-              <Icon icon={PERK_ICONS[i]!} size="md" />
-            </Card>
-            <VStack gap={0.5}>
+            <Ico icon={PERK_ICONS[i]!} tone="surface" />
+            <VStack gap={0}>
               <Text weight="semibold">{title}</Text>
               <Text type="supporting" color="secondary">{fill(text, { h })}</Text>
             </VStack>

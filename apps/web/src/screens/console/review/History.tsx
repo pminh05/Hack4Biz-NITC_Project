@@ -8,10 +8,11 @@ import { vi } from '../../../copy/vi.ts';
 import { useDemo } from '../../../demo/state.ts';
 import { useApiData, useCase } from '../../../useCase.tsx';
 import { clock } from '../../../lib/format.ts';
+import { plain } from '../../../lib/words.ts';
 
 // The case's history for the RM: note edits made here (before → after), then the audit lines of this case
 // (consent, run, returns with their reason, approval, note edits), newest first [ASM §6.4-P1]. Times on the
-// demo clock (shownAt from the API), like the dates in the lines themselves.
+// demo clock (shownAt from the API), like the dates in the lines themselves. Actors by role, actions in words.
 
 const T = vi.console.review.decision;
 const MAX = 8;
@@ -23,20 +24,20 @@ export function History({ edits }: { edits: readonly z.infer<typeof Edit>[] }) {
   const events = audit.data?.events ?? [];
   return (
     <VStack gap={1}>
-      <Text type="code" color="secondary">{T.history}</Text>
+      <Text type="overline">{T.history}</Text>
       <List density="compact" hasDividers>
         {edits.map((e) => (
           <ListItem
             key={e.at}
-            label={<Text>{T.edit(e.before || T.empty, e.after || T.empty)}</Text>}
+            label={<Text type="supporting">{T.edit(e.before || T.empty, e.after || T.empty)}</Text>}
             description={<Text type="supporting" color="secondary">{`${e.shownAt ?? clock(e.at)} · ${e.by}`}</Text>}
           />
         ))}
         {events.slice(0, MAX).map((e) => (
           <ListItem
             key={`${e.at}${e.action}`}
-            label={<Text>{e.action}</Text>}
-            description={<Text type="supporting" color="secondary">{`${e.shownAt ?? clock(e.at)} · ${e.actor}`}</Text>}
+            label={<Text type="supporting">{plain(e.action)}</Text>}
+            description={<Text type="supporting" color="secondary">{`${e.shownAt ?? clock(e.at)} · ${vi.console.log.roles[e.role] ?? e.actor}`}</Text>}
           />
         ))}
       </List>

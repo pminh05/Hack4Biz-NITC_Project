@@ -12,10 +12,13 @@ import { Building } from './screens/Building.tsx';
 
 export type AppTab = 'home' | 'cash' | 'plan' | 'ask';
 type Base = { path: string; title: string; roles: readonly Role[]; Component: ComponentType };
-/** Customer app. `tab` lights a tab and shows the tab bar; onboarding screens have none. */
-export type AppScreenDef = Base & { shell: 'app'; key: AppScreen; tab?: AppTab };
-/** Console. Its header comes from vi.console.heads[key]. */
-export type ConsoleScreenDef = Base & { shell: 'console'; key: ConsoleScreen; icon: LucideIcon };
+/**
+ * Customer app. `tab` lights a tab and shows the tab bar; onboarding screens have none. `ownFoot`: the screen
+ * says the disclaimer itself, where the design puts it (the chat's foot, the plan's closing note).
+ */
+export type AppScreenDef = Base & { shell: 'app'; key: AppScreen; tab?: AppTab; ownFoot?: boolean };
+/** Console. Its header comes from vi.console.heads[key], unless `ownHead`: the screen draws it (the open case). */
+export type ConsoleScreenDef = Base & { shell: 'console'; key: ConsoleScreen; icon: LucideIcon; ownHead?: boolean };
 export type ScreenDef = AppScreenDef | ConsoleScreenDef;
 
 const SME = ['owner', 'accountant'] as const;
@@ -39,11 +42,11 @@ export const SCREENS: readonly ScreenDef[] = [
   app('analyzing', undefined, page(() => import('./screens/customer/Analyzing.tsx'), 'Analyzing')),
   app('home', 'home', page(() => import('./screens/customer/Home.tsx'), 'Home')),
   app('cash', 'cash', page(() => import('./screens/customer/Cash.tsx'), 'Cash')),
-  app('plan', 'plan', page(() => import('./screens/customer/Plan.tsx'), 'Plan')),
+  { ...app('plan', 'plan', page(() => import('./screens/customer/Plan.tsx'), 'Plan')), ownFoot: true },
   app('docs', 'plan', page(() => import('./screens/customer/Docs.tsx'), 'Docs')),
-  app('ask', 'ask', page(() => import('./screens/customer/Ask.tsx'), 'Ask')),
+  { ...app('ask', 'ask', page(() => import('./screens/customer/Ask.tsx'), 'Ask')), ownFoot: true },
   con('queue', ['rm'], Inbox, page(() => import('./screens/console/QueueScreen.tsx'), 'QueueScreen')),
-  con('case', ['rm'], FileText, page(() => import('./screens/console/review/ReviewScreen.tsx'), 'ReviewScreen')),
+  { ...con('case', ['rm'], FileText, page(() => import('./screens/console/review/ReviewScreen.tsx'), 'ReviewScreen')), ownHead: true },
   con('params', ['ops'], SlidersHorizontal, page(() => import('./screens/console/params/ParamsScreen.tsx'), 'ParamsScreen')),
   con('tests', ['ops'], ShieldCheck, page(() => import('./screens/console/TestsScreen.tsx'), 'TestsScreen')),
   con('trace', ['ops'], Activity, page(() => import('./screens/console/trace/TraceScreen.tsx'), 'TraceScreen')),

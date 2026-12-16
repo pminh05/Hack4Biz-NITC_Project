@@ -1,102 +1,122 @@
-import type { AuditEvent, CaseStatus, QueueItem } from '@biz/contracts';
+import type { CaseStatus, QueueItem } from '@biz/contracts';
 import { Button } from '@astryxdesign/core/Button';
 import { Card } from '@astryxdesign/core/Card';
+import { EmptyState } from '@astryxdesign/core/EmptyState';
 import { Grid } from '@astryxdesign/core/Grid';
 import { HStack } from '@astryxdesign/core/HStack';
-import { List, ListItem } from '@astryxdesign/core/List';
-import { Tab, TabList } from '@astryxdesign/core/TabList';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/SegmentedControl';
+import { Table } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
-import { Token } from '@astryxdesign/core/Token';
+import { ToggleButton } from '@astryxdesign/core/ToggleButton';
 import { VStack } from '@astryxdesign/core/VStack';
 import { useMediaQuery } from '@astryxdesign/core/hooks';
-import { EmptyState } from '@astryxdesign/core/EmptyState';
 import { useState } from 'react';
 import type { z } from 'zod';
 import { vi } from '../../copy/vi.ts';
 import { PHONE_QUERY, useDemo, type CaseId } from '../../demo/state.ts';
-import { useApiData, useCase } from '../../useCase.tsx';
-import { short, since } from '../../lib/format.ts';
-import { StatusToken, TypeToken, usePoll } from './Tokens.tsx';
+import { useCase } from '../../useCase.tsx';
+import { short } from '../../lib/format.ts';
+import { StatusToken, usePoll } from './Tokens.tsx';
+import { byPersona, persona } from '../../lib/words.ts';
+import { share } from './cols.ts';
 
-// RM › Hàng đợi: counts, a status filter, one row per case with its expected advice, the accountant
-// flag and how long it has waited. Nothing reaches the customer before the RM approves [ASM §6.4-P1].
+// RM › Hàng đợi: counts, a status filter, one row per case (a card on a phone) with its expected advice and the
+// customer's note. Cases go by persona, never by id. Nothing reaches the customer before the RM approves
+// [ASM §6.4-P1].
 
 type Row = z.infer<typeof QueueItem>;
-type Event = z.infer<typeof AuditEvent>;
+type Group = keyof typeof T.tiles;
 const T = vi.console.queue;
-const tag = (id: string) => (vi.demo.cases as Record<string, { tag: string }>)[id]?.tag ?? '';
-const group = (s: CaseStatus): keyof typeof T.tiles => (s === 'consented' ? 'none' : s === 'draft' ? 'running' : s);
-const FILTERS = ['all', 'pending', 'running', 'approved', 'returned', 'none'] as const;
+const group = (s: CaseStatus): Group => (s === 'consented' ? 'none' : s === 'draft' ? 'running' : s);
+/** The tiles and filters of the design; "Bizziz đang chạy" only while a case runs. */
+const GROUPS: readonly Group[] = ['pending', 'running', 'approved', 'returned', 'none'];
+const TONE: Record<Group, string> = {
+  pending: 'var(--color-text-warning)', running: 'var(--color-text-info)', approved: 'var(--color-text-success)',
+  returned: 'var(--color-text-error)', none: 'var(--color-text-secondary)',
+};
+const typeOf = (r: Row) => (r.type ? vi.console.type[r.type] : '—');
+const needOf = (r: Row) => (r.type ? short(r.need) : '—');
 
-/** Minutes since Bizziz sent the case to the RM (the newest audit line of that case otherwise). */
-function waited(events: readonly Event[], id: string): string {
-  const mine = events.filter((e) => e.caseId === id);
-  const sent = mine.find((e) => e.action.startsWith(T.sentAction)) ?? mine[0];
-  return sent ? since(sent.at) : '—';
+function OpenButton({ row, size = 'sm' }: { row: Row; size?: 'sm' | 'md' }) {
+  const { set } = useDemo();
+  return <Button label={T.open} tooltip={T.openCase(persona(row.case_id))} size={size} onClick={() => set({ caseId: row.case_id as CaseId }, '/console/case')} />;
 }
 
-function OpenButton({ row }: { row: Row }) {
-  const { set } = useDemo();
-  return <Button label={T.open} tooltip={T.openCase(row.case_id)} size="sm" onClick={() => set({ caseId: row.case_id as CaseId }, '/console/case')} />;
+const columns = [
+  { key: 'case_id', header: T.cols.case, width: share(1.3), renderCell: (r: Row) => <Text weight="medium">{persona(r.case_id)}</Text> },
+  { key: 'scope', header: T.cols.scope, width: share(1.1), renderCell: (r: Row) => T.scope[r.pham_vi_tu_van] },
+  { key: 'nganh', header: T.cols.industry, width: share(2) },
+  { key: 'need', header: T.cols.need, width: share(1), renderCell: (r: Row) => <Text type="code" hasTabularNumbers>{needOf(r)}</Text> },
+  { key: 'type', header: T.cols.type, width: share(1.5), renderCell: typeOf },
+  { key: 'status', header: T.cols.status, width: share(1.6, 90), renderCell: (r: Row) => <StatusToken status={r.status} /> },
+  { key: 'flag', header: T.cols.note, width: share(1.1), renderCell: (r: Row) => (r.hasFlag ? <Text color="secondary">{T.flag}</Text> : '') },
+  { key: 'action', header: T.cols.action, width: share(0.8, 90), renderCell: (r: Row) => <OpenButton row={r} /> },
+];
+
+/** A case on a phone: name and status, scope and industry, the advice with the need, and "Mở". */
+function CaseCard({ r }: { r: Row }) {
+  return (
+    <Card padding={4}>
+      <VStack gap={1.5}>
+        <HStack justify="between" vAlign="start" gap={2}>
+          <Text weight="medium">{persona(r.case_id)}</Text>
+          <StatusToken status={r.status} />
+        </HStack>
+        <Text type="supporting" color="secondary">{`${T.scope[r.pham_vi_tu_van]} · ${r.nganh}`}</Text>
+        <HStack justify="between" vAlign="center" gap={2}>
+          <Text>{`${typeOf(r)} · `}<Text type="code" hasTabularNumbers>{needOf(r)}</Text></Text>
+          <OpenButton row={r} size="md" />
+        </HStack>
+        {r.hasFlag && <Text type="supporting" color="secondary">{T.flag}</Text>}
+      </VStack>
+    </Card>
+  );
 }
 
 export function QueueScreen() {
   const { cases, reload } = useCase();
   const isPhone = useMediaQuery(PHONE_QUERY);
-  const [filter, setFilter] = useState<(typeof FILTERS)[number]>('all');
-  const audit = useApiData('audit', {});
+  const [filter, setFilter] = useState<Group | 'all'>('all');
   usePoll(cases.some((c) => c.status === 'running' || c.status === 'draft'), reload);
-  const events = audit.data?.events ?? [];
-  const count = (f: (typeof FILTERS)[number]) => (f === 'all' ? cases.length : cases.filter((c) => group(c.status) === f).length);
-  const rows = cases.filter((c) => filter === 'all' || group(c.status) === filter);
-  const wait = (r: Row) => (r.status === 'pending' ? waited(events, r.case_id) : '—');
-
-  const columns = [
-    { key: 'case_id', header: T.cols.case, renderCell: (r: Row) => <Text type="code">{`${r.case_id} ${tag(r.case_id)}`}</Text> },
-    { key: 'scope', header: T.cols.scope, renderCell: (r: Row) => T.scope[r.pham_vi_tu_van] },
-    { key: 'nganh', header: T.cols.industry, width: proportional(1.5) },
-    { key: 'need', header: T.cols.need, align: 'end' as const, renderCell: (r: Row) => <Text hasTabularNumbers>{short(r.need)}</Text> },
-    { key: 'type', header: T.cols.type, renderCell: (r: Row) => (r.type ? <TypeToken type={r.type} /> : '—') },
-    { key: 'status', header: T.cols.status, width: proportional(1.8), renderCell: (r: Row) => <StatusToken status={r.status} /> },
-    { key: 'flag', header: T.cols.flag, renderCell: (r: Row) => (r.hasFlag ? <Token label={T.flag} color="orange" size="sm" /> : '') },
-    { key: 'wait', header: T.cols.wait, renderCell: wait },
-    { key: 'action', header: T.cols.action, align: 'end' as const, renderCell: (r: Row) => <OpenButton row={r} /> },
-  ];
+  const count = (f: Group | 'all') => (f === 'all' ? cases.length : cases.filter((c) => group(c.status) === f).length);
+  const shown = GROUPS.filter((g) => g !== 'running' || count('running') > 0);
+  const rows = cases.filter((c) => filter === 'all' || group(c.status) === filter).sort(byPersona((c) => c.case_id));
+  const empty = <EmptyState title={T.empty} isCompact />;
 
   return (
     <VStack gap={5}>
-      <Grid columns={{ minWidth: 150 }} gap={3}>
-        {(Object.keys(T.tiles) as (keyof typeof T.tiles)[]).map((k) => (
+      <Grid columns={{ minWidth: isPhone ? 140 : 160, repeat: 'fit' }} gap={3}>
+        {shown.map((k) => (
           <Card key={k} padding={4}>
-            <VStack gap={1}>
-              <Text type="code" color="secondary">{T.tiles[k]}</Text>
-              <Text type="display-3" hasTabularNumbers>{String(count(k))}</Text>
+            <VStack gap={0.5}>
+              <Text type="overline">{T.tiles[k]}</Text>
+              <Text type="display-3" hasTabularNumbers style={{ color: TONE[k] }}>{String(count(k))}</Text>
             </VStack>
           </Card>
         ))}
       </Grid>
-      <TabList value={filter} onChange={(v) => setFilter(v as typeof filter)} hasDivider aria-label={T.filter}>
-        {FILTERS.map((f) => (
-          <Tab key={f} value={f} label={`${f === 'all' ? T.all : T.tiles[f]} · ${count(f)}`} />
-        ))}
-      </TabList>
       {isPhone ? (
-        rows.length ? (
-          <List hasDividers>
-            {rows.map((r) => (
-              <ListItem
-                key={r.case_id}
-                label={<HStack gap={2} vAlign="center" wrap="wrap"><Text type="code">{`${r.case_id} ${tag(r.case_id)}`}</Text><StatusToken status={r.status} /></HStack>}
-                description={<Text type="supporting" color="secondary">{`${T.scope[r.pham_vi_tu_van]} · ${r.nganh} · ${r.type ? vi.console.type[r.type] : '—'} · ${short(r.need)}${r.hasFlag ? ` · ${T.flag}` : ''}`}</Text>}
-                endContent={<OpenButton row={r} />}
-              />
+        // A segmented control cannot wrap: on a phone the filters wrap onto two lines, as in the design.
+        <HStack gap={1} padding={1} wrap="wrap" role="group" aria-label={T.filter}
+          style={{ background: 'var(--color-background-muted)', borderRadius: 'var(--radius-element)' }}>
+          {(['all', ...shown] as const).map((f) => (
+            <ToggleButton key={f} label={T.count(T.filters[f], count(f))} size="sm" isPressed={filter === f} onPressedChange={() => setFilter(f)} />
+          ))}
+        </HStack>
+      ) : (
+        <VStack hAlign="start">
+          <SegmentedControl label={T.filter} value={filter} onChange={(v) => setFilter(v as typeof filter)} size="sm">
+            {(['all', ...shown] as const).map((f) => (
+              <SegmentedControlItem key={f} value={f} label={T.count(T.filters[f], count(f))} />
             ))}
-          </List>
-        ) : <EmptyState title={T.empty} isCompact />
+          </SegmentedControl>
+        </VStack>
+      )}
+      {isPhone ? (
+        rows.length ? <VStack gap={3}>{rows.map((r) => <CaseCard key={r.case_id} r={r} />)}</VStack> : empty
       ) : (
         <Card padding={0}>
-          <Table data={rows} columns={columns} idKey="case_id" hasHover density="compact" emptyState={<EmptyState title={T.empty} isCompact />} />
+          <Table data={rows} columns={columns} idKey="case_id" hasHover verticalAlign="middle" emptyState={empty} />
         </Card>
       )}
     </VStack>

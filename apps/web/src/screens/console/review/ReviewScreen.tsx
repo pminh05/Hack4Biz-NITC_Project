@@ -6,7 +6,7 @@ import { HStack } from '@astryxdesign/core/HStack';
 import { ProgressBar } from '@astryxdesign/core/ProgressBar';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { StackItem } from '@astryxdesign/core/Stack';
-import { Tab, TabList } from '@astryxdesign/core/TabList';
+import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/SegmentedControl';
 import { Text } from '@astryxdesign/core/Text';
 import { Token } from '@astryxdesign/core/Token';
 import { VStack } from '@astryxdesign/core/VStack';
@@ -16,6 +16,7 @@ import { vi } from '../../../copy/vi.ts';
 import { PHONE_QUERY } from '../../../demo/state.ts';
 import { useApiData, useCase } from '../../../useCase.tsx';
 import { StatusToken, usePoll } from '../Tokens.tsx';
+import { persona } from '../../../lib/words.ts';
 import { DecisionCard } from './DecisionCard.tsx';
 import { DocsSection } from './DocsSection.tsx';
 import { HealthSection } from './HealthSection.tsx';
@@ -30,17 +31,19 @@ const T = vi.console.review;
 const HAS_RUN = ['draft', 'pending', 'approved', 'returned'];
 type Part = 'health' | 'reco' | 'docs';
 
+/** The page header of the open case, as the design draws it: "Hàng đợi / Anh Minh", persona and industry with
+ *  the status and scope pills, then its facts. The shell leaves this screen's header to it. */
 function CaseHead() {
   const { caseId, item } = useCase();
-  const tag = (vi.demo.cases as Record<string, { tag: string }>)[caseId]?.tag ?? '';
   return (
-    <VStack gap={1}>
+    <VStack gap={1.5}>
+      <Text type="overline">{`${vi.console.heads.case.crumb} / ${persona(caseId)}`}</Text>
       <HStack gap={2} vAlign="center" wrap="wrap">
-        <Heading level={3}>{`${caseId} ${tag} · ${item?.nganh ?? ''}`}</Heading>
+        <Heading level={2} accessibilityLevel={1}>{item ? `${persona(caseId)} · ${item.nganh}` : persona(caseId)}</Heading>
         {item && <StatusToken status={item.status} />}
         {item && <Token label={vi.console.queue.scope[item.pham_vi_tu_van]} size="sm" />}
       </HStack>
-      {item && <Text color="secondary">{`${item.loai_hinh} · ${item.tinh_thanh} · ${item.sme_id}`}</Text>}
+      {item && <Text color="secondary">{`${item.loai_hinh} · ${item.tinh_thanh}`}</Text>}
     </VStack>
   );
 }
@@ -91,19 +94,19 @@ export function ReviewScreen() {
     body = isPhone ? (
       <VStack gap={5}>
         {side}
-        <TabList value={tab} onChange={(v) => setTab(v as Part)} hasDivider aria-label={T.tabsLabel}>
+        <SegmentedControl label={T.tabsLabel} value={tab} onChange={(v) => setTab(v as Part)} layout="fill">
           {(['health', 'reco', 'docs'] as const).map((k) => (
-            <Tab key={k} value={k} label={k === 'docs' && isPlan ? T.tabs.plan : T.tabs[k]} />
+            <SegmentedControlItem key={k} value={k} label={k === 'docs' && isPlan ? T.tabs.plan : T.tabs[k]} />
           ))}
-        </TabList>
+        </SegmentedControl>
         {sections[tab]}
       </VStack>
     ) : (
-      <HStack gap={6} vAlign="start">
+      <HStack gap={5} vAlign="start">
         <StackItem size="fill" style={{ minWidth: 0 }}>
-          <VStack gap={8}>{sections.health}{sections.reco}{sections.docs}</VStack>
+          <VStack gap={5}>{sections.health}{sections.reco}{sections.docs}</VStack>
         </StackItem>
-        <VStack width={360} style={{ flexShrink: 0, position: 'sticky', top: 'var(--spacing-6)', maxHeight: 'calc(100vh - var(--spacing-12))', overflowY: 'auto' }}>{side}</VStack>
+        <VStack width={340} style={{ flexShrink: 0, position: 'sticky', top: 'var(--spacing-5)', maxHeight: 'calc(100vh - var(--spacing-10))', overflowY: 'auto' }}>{side}</VStack>
       </HStack>
     );
   }

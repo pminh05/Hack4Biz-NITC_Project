@@ -1,7 +1,9 @@
 import type { TracedNumber } from '@biz/contracts';
 import { HStack } from '@astryxdesign/core/HStack';
+import { Icon } from '@astryxdesign/core/Icon';
 import { Text } from '@astryxdesign/core/Text';
 import { VStack } from '@astryxdesign/core/VStack';
+import type { LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Num } from '../../parts/Num.tsx';
 
@@ -20,13 +22,44 @@ export function Ink({ tone, children }: { tone?: Tone; children: ReactNode }) {
   );
 }
 
-/** A soft status box: alert on Tổng quan, Bizziz's note on Dòng tiền, info notes. */
-export function Callout({ tone, icon, children }: { tone: Tone; icon: ReactNode; children: ReactNode }) {
+/**
+ * The prototype's square icon tile (40 px, rounded): `surface` is white with a border (welcome perks),
+ * `muted` the grey ground (data sources), a tone its soft colour.
+ */
+export function Ico({ icon, tone = 'muted' }: { icon: LucideIcon; tone?: Tone | 'muted' | 'surface' }) {
+  const isTone = tone !== 'muted' && tone !== 'surface';
+  const background = tone === 'surface' ? 'var(--color-background-popover)' : isTone ? `var(--color-${tone}-muted)` : 'var(--color-background-muted)';
+  return (
+    <HStack
+      as="span"
+      justify="center"
+      vAlign="center"
+      aria-hidden
+      style={{
+        flexShrink: 0,
+        width: 'var(--spacing-10)',
+        height: 'var(--spacing-10)',
+        borderRadius: 'var(--radius-element)',
+        background,
+        color: isTone ? `var(--color-text-${tone})` : 'var(--color-text-primary)',
+        boxShadow: tone === 'surface' ? 'inset 0 0 0 1px var(--color-border)' : undefined,
+      }}
+    >
+      <Icon icon={icon} size="md" color="inherit" />
+    </HStack>
+  );
+}
+
+/**
+ * A soft status box: alert on Tổng quan, Bizziz's note on Dòng tiền, info notes. `isCompact` is the tighter box
+ * inside a card (the submit deadline, the reasons not to borrow).
+ */
+export function Callout({ tone, icon, isCompact, children }: { tone: Tone; icon: ReactNode; isCompact?: boolean; children: ReactNode }) {
   return (
     <HStack
       gap={3}
       vAlign="start"
-      padding={4}
+      padding={isCompact ? 3 : 4}
       role="note"
       style={{ background: `var(--color-${tone}-muted)`, color: `var(--color-text-${tone})`, borderRadius: 'var(--radius-container)' }}
     >
@@ -36,12 +69,33 @@ export function Callout({ tone, icon, children }: { tone: Tone; icon: ReactNode;
   );
 }
 
-/** A small rounded tag in a status colour ("Thấp nhất", the welcome hero's warning). */
-export function Pill({ tone, isOnSurface, children }: { tone: Tone; isOnSurface?: boolean; children: string }) {
-  const background = isOnSurface ? 'var(--color-background-popover)' : `var(--color-${tone}-muted)`;
+/**
+ * A small round tag: a status colour ("Thấp nhất", the advice type, "Đã làm"), or `neutral`, outlined on a white
+ * ground ("Rút lại bất cứ lúc nào"), or `accent` (Bizziz's "AI"). `isOnSurface` puts a status colour on a white
+ * ground (the welcome hero).
+ */
+export function Pill({ tone, isOnSurface, icon, children }: { tone: Tone | 'neutral' | 'accent'; isOnSurface?: boolean; icon?: ReactNode; children: string }) {
+  const isNeutral = tone === 'neutral';
+  const background = isOnSurface || isNeutral ? 'var(--color-background-popover)' : tone === 'accent' ? 'var(--vona-iris-subtle)' : `var(--color-${tone}-muted)`;
+  const color = isNeutral ? 'var(--color-text-secondary)' : `var(--color-text-${tone})`;
   return (
-    <HStack as="span" paddingInline={2} style={{ background, color: `var(--color-text-${tone})`, borderRadius: 'var(--radius-full)', flexShrink: 0, whiteSpace: 'nowrap' }}>
-      <Text type="supporting" weight="semibold" color="inherit">{children}</Text>
+    <HStack
+      as="span"
+      gap={1.5}
+      vAlign="center"
+      paddingInline={2}
+      paddingBlock={0.5}
+      style={{
+        background,
+        color,
+        borderRadius: 'var(--radius-full)',
+        boxShadow: isNeutral ? 'inset 0 0 0 1px var(--color-border)' : undefined,
+        flexShrink: 0,
+        whiteSpace: 'nowrap',
+      }}
+    >
+      {icon}
+      <Text type="supporting" weight="medium" color="inherit">{children}</Text>
     </HStack>
   );
 }

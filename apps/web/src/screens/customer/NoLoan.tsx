@@ -15,7 +15,7 @@ import { usePersona } from '../../lib/persona.ts';
 import { fill, tpl } from '../../lib/tpl.tsx';
 import { Num } from '../../parts/Num.tsx';
 import { Callout } from './bits.tsx';
-import { AdviceCard, Bullets, SideCard, Stat, TwoCol } from './PlanParts.tsx';
+import { AdviceCard, Bullets, Excluded, SideCard, Stat, TwoCol } from './PlanParts.tsx';
 import { actsOf, condsOf, gatesOf, nonLoanTotalOf, stillOf, type Act, type Dossier } from './planView.ts';
 import { useDocTicks } from './usePlan.ts';
 import type { ForecastView } from './useForecast.ts';
@@ -33,7 +33,7 @@ export function ActsCard({ title, acts, total, limit }: { title: string; acts: A
   const sub = total ? tpl(copy.nlSum, { sum: <Num value={total} label={copy.nlSumLabel} /> }) : fill(copy.nlConfirm, { h });
   return (
     <SideCard title={title} sub={sub}>
-      <List hasDividers density="compact" edge="flush">
+      <List hasDividers edge="flush" density="spacious">
         {acts.slice(0, limit).map((a) => (
           <ListItem
             key={a.key}
@@ -56,7 +56,7 @@ export function RmNote({ note }: { note: string }) {
   return (
     <Card padding={5}>
       <VStack gap={1}>
-        <Text type="label" color="secondary">{copy.rmNote}</Text>
+        <Text type="overline">{copy.rmNote}</Text>
         <Text textWrap="pretty">{note}</Text>
       </VStack>
     </Card>
@@ -87,13 +87,13 @@ export function NotEligibleCard({ d, v }: { d: Dossier; v: ForecastView }) {
 /** Phương án chưa nên vay: the reasons, said straight but gently, then the no-loan plan [ASM §2-Q4]. */
 export function NoLoanView({ d, v }: { d: Dossier; v: ForecastView }) {
   const { href } = useDemo();
-  const { h } = usePersona();
+  const { h, H } = usePersona();
   const left = (
     <AdviceCard strip="error" tone="error" over={copy.advise} type={types.no_borrow}>
       <Heading level={2}>{copy.noTitle}</Heading>
-      <Text color="secondary" textWrap="pretty">{fill(copy.noSub, { h })}</Text>
+      <Text color="secondary" textWrap="pretty">{fill(copy.noSub, { h, H })}</Text>
       {gatesOf(d, v).map((g) => (
-        <Callout key={g.title} tone="error" icon={<Icon icon={TriangleAlert} size="md" />}>
+        <Callout key={g.title} tone="error" isCompact icon={<Icon icon={TriangleAlert} size="md" />}>
           <Text weight="semibold" color="inherit">{g.title}</Text>
           <Text textWrap="pretty">{g.text}</Text>
         </Callout>
@@ -106,6 +106,7 @@ export function NoLoanView({ d, v }: { d: Dossier; v: ForecastView }) {
       <RmNote note={d.rmNote} />
       <ActsCard title={copy.nlTitle} acts={actsOf(d, v)} total={nonLoanTotalOf(d)} />
       {d.ranking.length > 0 && <Text color="secondary" textWrap="pretty">{fill(copy.still, { h, list: stillOf(d) })}</Text>}
+      <Excluded d={d} v={v} />
     </VStack>
   );
   return <TwoCol left={left} right={right} />;
@@ -114,14 +115,14 @@ export function NoLoanView({ d, v }: { d: Dossier; v: ForecastView }) {
 /** "Anh/chị chưa cần vay": no week below zero; keep the balance safe without borrowing [ASM §2-Q4]. */
 export function NoneView({ d, v }: { d: Dossier; v: ForecastView }) {
   const { href } = useDemo();
-  const { H } = usePersona();
+  const { h, H } = usePersona();
   const isThin = d.type === 'none_thin';
   const tone = isThin ? 'info' : 'success';
   const acts = actsOf(d, v);
   const left = (
     <AdviceCard strip={tone} tone={tone} over={copy.advise} type={types[d.type]}>
       <Heading level={2}>{fill(copy.noneTitle, { H })}</Heading>
-      <Text color="secondary" textWrap="pretty">{isThin ? fill(copy.thinSub, { n: v.f.thinWeeks.length }) : copy.noneSub}</Text>
+      <Text color="secondary" textWrap="pretty">{isThin ? fill(copy.thinSub, { n: v.f.thinWeeks.length, h }) : copy.noneSub}</Text>
       <Grid columns={2} gap={4}>
         <Stat label={copy.low} n={v.num('minB')} />
         <Stat label={copy.buffer} n={v.num('buffer')} />
@@ -133,6 +134,7 @@ export function NoneView({ d, v }: { d: Dossier; v: ForecastView }) {
     <VStack gap={4}>
       <RmNote note={d.rmNote} />
       <ActsCard title={copy.keepTitle} acts={acts} total={nonLoanTotalOf(d)} limit={3} />
+      <Excluded d={d} v={v} />
     </VStack>
   );
   return <TwoCol left={left} right={right} />;

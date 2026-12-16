@@ -53,16 +53,16 @@ function Flag({ run }: { run: ReactNode }) {
       )}
       {isOpen && (
         <Card padding={4}>
-          <VStack gap={3}>
+          <VStack gap={2}>
             <TextArea label={copy.flagLabel} value={text} onChange={setText} rows={2} />
-            <HStack>
-              <Button label={copy.flagSend} isDisabled={!text.trim()} clickAction={send} />
-            </HStack>
+            <Button width="100%" label={copy.flagSend} isDisabled={!text.trim()} clickAction={send} />
           </VStack>
         </Card>
       )}
-      {run}
-      <Button size="lg" width="100%" label={copy.flagOpen} onClick={() => setOpen((o) => !o)} />
+      <VStack gap={2}>
+        {run}
+        <Button size="lg" width="100%" label={copy.flagOpen} onClick={() => setOpen((o) => !o)} />
+      </VStack>
     </>
   );
 }
@@ -87,8 +87,8 @@ function AccountantCheck() {
   };
   return (
     <>
-      <Card padding={2}>
-        <List hasDividers>
+      <Card padding={4}>
+        <List hasDividers edge="flush" density="spacious">
           {checkRows(snap.data.items, h, H).map((r) => (
             <ListItem
               key={r.key}
@@ -144,7 +144,10 @@ export function Check() {
   }, [waiting, reload]);
   return (
     <Onboarding step={2} back="connect">
-      <Lead title={copy.title} sub={role === 'owner' ? fill(copy.sub, { h }) : copy.subAccountant} />
+      <Lead
+        title={role === 'owner' ? fill(copy.title, { h }) : copy.titleAccountant}
+        sub={role === 'owner' ? fill(copy.sub, { h }) : copy.subAccountant}
+      />
       {!status || status === 'none' ? null : role === 'accountant' ? (
         <AccountantCheck />
       ) : waiting ? (

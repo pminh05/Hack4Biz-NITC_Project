@@ -1,52 +1,51 @@
-import type { TracedNumber } from '@biz/contracts';
+import { plainText, type TracedNumber } from '@biz/contracts';
 import { BottomSheet } from '@astryxdesign/core/BottomSheet';
-import { Card } from '@astryxdesign/core/Card';
 import { Button } from '@astryxdesign/core/Button';
+import { Card } from '@astryxdesign/core/Card';
 import { Heading } from '@astryxdesign/core/Heading';
-import { MetadataList, MetadataListItem } from '@astryxdesign/core/MetadataList';
 import { Text } from '@astryxdesign/core/Text';
 import { VStack } from '@astryxdesign/core/VStack';
 import { useState } from 'react';
 import { vi } from '../copy/vi.ts';
+import { plain, sourceWords } from '../lib/words.ts';
 
 /**
- * A figure with a dotted underline. Pressing it opens "Con số này từ đâu?": the table,
- * column and rows it was read from, and how it was computed [ASM §6.4-P5].
+ * The sheet is read by the customer too, so both lines go through the customer cleaner of @biz/contracts last
+ * (no "giải ngân", no loan-decision wording) [ASM §6.4-P2].
  */
-export function Num({ value, label }: { value: TracedNumber; label?: string }) {
+const said = (t: string) => plainText(t, []);
+/** How the figure was computed, in words: amounts in full as the canvas writes them, names and symbols spelled out. */
+const calcWords = (formula: string) => said(plain(formula.replace(/\bB\(0\)/g, 'số dư đầu kỳ')));
+
+/**
+ * A figure with a dotted underline. Pressing it opens "Con số này từ đâu?" as the canvas draws it: what the
+ * figure is, the figure, how it was computed and where it was read [ASM §6.4-P5], all in plain words.
+ * `size="lg"`: the figure of a tile.
+ */
+export function Num({ value, label, size }: { value: TracedNumber; label?: string; size?: 'lg' }) {
   const [isOpen, setOpen] = useState(false);
-  const { table, column, rows } = value.source;
   return (
     <>
-      <Button variant="figure" label={vi.num.open(value.display)} onClick={() => setOpen(true)}>
+      <Button variant={size === 'lg' ? 'figure-lg' : 'figure'} label={vi.num.open(value.display)} onClick={() => setOpen(true)}>
         {value.display}
       </Button>
-      <BottomSheet isOpen={isOpen} onOpenChange={setOpen} label={vi.num.sheet} height="hug" padding={6}>
-        <VStack gap={4}>
-          <VStack gap={1}>
-            <Heading level={3}>{vi.num.sheet}</Heading>
-            {label && <Text color="secondary">{label}</Text>}
-          </VStack>
+      <BottomSheet isOpen={isOpen} onOpenChange={setOpen} label={vi.num.sheet} height="hug" padding={5}>
+        <VStack gap={3}>
+          <Heading level={3}>{vi.num.sheet}</Heading>
+          {label && <Text color="secondary">{label}</Text>}
           <Text type="display-3" hasTabularNumbers>
             {value.display}
           </Text>
           <Card variant="muted" padding={3}>
             <VStack gap={1}>
-              <Text weight="semibold">{vi.num.formula}</Text>
-              <Text>{value.formula}</Text>
+              <Text type="overline">{vi.num.formula}</Text>
+              <Text>{calcWords(value.formula)}</Text>
             </VStack>
           </Card>
-          <MetadataList title={vi.num.source}>
-            <MetadataListItem label={vi.num.table}>
-              <Text type="code">{table}</Text>
-            </MetadataListItem>
-            <MetadataListItem label={vi.num.column}>
-              <Text type="code">{column}</Text>
-            </MetadataListItem>
-            <MetadataListItem label={vi.num.rows}>
-              <Text type="code">{rows}</Text>
-            </MetadataListItem>
-          </MetadataList>
+          <VStack gap={1}>
+            <Text type="overline">{vi.num.source}</Text>
+            <Text color="secondary">{said(sourceWords(value.source))}</Text>
+          </VStack>
         </VStack>
       </BottomSheet>
     </>

@@ -1,6 +1,6 @@
-import { Button } from '@astryxdesign/core/Button';
 import { Card } from '@astryxdesign/core/Card';
 import { HStack } from '@astryxdesign/core/HStack';
+import { Link } from '@astryxdesign/core/Link';
 import { List, ListItem } from '@astryxdesign/core/List';
 import { Text } from '@astryxdesign/core/Text';
 import { VStack } from '@astryxdesign/core/VStack';
@@ -24,10 +24,10 @@ export function WeekList({ view }: { view: ForecastView }) {
   const title = isAll ? copy.weeksAll : low.length ? fill(copy.weeksLow, { n: low.length }) : copy.weeksNone;
   return (
     <Card padding={5}>
-      <VStack gap={2}>
+      <VStack gap={1}>
         <Text size="lg" weight="semibold">{title}</Text>
         {shown.length > 0 && (
-          <List hasDividers density="compact">
+          <List hasDividers edge="flush">
             {shown.map((w) => {
               const range = `${dm(w.start)}–${dm(w.end)}`;
               return (
@@ -53,8 +53,8 @@ export function WeekList({ view }: { view: ForecastView }) {
           </List>
         )}
         {!isAll && low.length > FIRST && <Text type="supporting" color="secondary">{copy.weeksMore}</Text>}
-        <HStack>
-          <Button variant="ghost" size="sm" label={isAll ? copy.showLow : copy.showAll} onClick={() => setAll((a) => !a)} />
+        <HStack paddingBlockStart={1}>
+          <Link onClick={() => setAll((a) => !a)} hasUnderline color="primary" weight="medium">{isAll ? copy.showLow : copy.showAll}</Link>
         </HStack>
       </VStack>
     </Card>

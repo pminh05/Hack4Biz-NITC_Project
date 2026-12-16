@@ -55,6 +55,10 @@ export const vonaTheme = defineTheme({
     '--vona-bg-deep': t(c.bgDeep),
     '--vona-saffron': c.saffron,
     '--vona-iris-subtle': t(c.irisSubtle),
+    '--vona-raised': t(c.raised),
+    '--vona-nav-ink': ['#46433E', '#D9D5CC'],
+    '--vona-nav-quiet': t(c.subtle),
+    '--vona-table-head': ['#F7F5F0', '#34332F'],
     '--vona-bezel': '#23221F',
     '--vona-chart-inflow': ['#3D3B37', '#B5B1A8'],
     '--vona-chart-outflow': ['#C66A56', '#C9735F'],
@@ -110,8 +114,9 @@ export const vonaTheme = defineTheme({
     '--focus-outline-color': t(c.iris),
     '--focus-outline-offset': '2px',
     '--radius-inner': '6px',
-    '--radius-element': '10px',
-    '--radius-container': '14px',
+    // Canvas: buttons and fields 12, cards 16.
+    '--radius-element': '12px',
+    '--radius-container': '16px',
     '--radius-page': '20px',
     '--size-element-sm': '2.25rem',
     '--size-element-md': '2.75rem',
@@ -149,6 +154,30 @@ export const vonaTheme = defineTheme({
       },
     },
     button: {
+      // Canvas .btn: the secondary button is white with a hairline, not a grey fill.
+      'variant:secondary': { backgroundColor: 'var(--vona-raised)', color: 'var(--color-text-primary)', borderWidth: '1px', borderStyle: 'solid', borderColor: 'var(--color-border)', boxShadow: '0 1px 0 rgba(35, 34, 31, 0.08), 0 3px 8px rgba(35, 34, 31, 0.07)' },
+      // Canvas .chip: a question to ask, a round pill with a hairline (Home's Hỏi Bizziz card, the chat's chips).
+      'variant:pill': { minHeight: '40px', paddingInline: '14px', fontSize: '14px', fontWeight: '500', backgroundColor: 'transparent', color: 'var(--color-text-primary)', borderRadius: 'var(--radius-full)', borderWidth: '1px', borderStyle: 'solid', borderColor: 'var(--color-border)' },
+      // The console's screens as chips on a phone (canvas): plain text, the open one a white pill with a hairline.
+      'variant:chip': { flexShrink: '0', backgroundColor: 'transparent', color: 'var(--vona-nav-ink)', fontSize: '14px', fontWeight: '600', borderRadius: 'var(--radius-full)', borderWidth: '1px', borderStyle: 'solid', borderColor: 'transparent' },
+      'variant:chip-on': { flexShrink: '0', backgroundColor: 'var(--vona-raised)', color: 'var(--color-text-primary)', fontSize: '14px', fontWeight: '600', borderRadius: 'var(--radius-full)', borderWidth: '1px', borderStyle: 'solid', borderColor: 'var(--color-border)' },
+      // <Num size="lg">: the figure of a tile (canvas: 22px mono), same dotted underline.
+      'variant:figure-lg': {
+        backgroundColor: 'transparent',
+        color: 'inherit',
+        fontFamily: 'var(--font-family-code)',
+        fontSize: '22px',
+        lineHeight: '28px',
+        fontWeight: '500',
+        height: 'auto',
+        minHeight: '0',
+        padding: '0',
+        borderWidth: '0',
+        textDecorationLine: 'underline',
+        textDecorationStyle: 'dotted',
+        textDecorationColor: 'var(--color-border-control)',
+        textUnderlineOffset: '5px',
+      },
       // <Num>: a figure in running text, dotted underline, opens its source.
       'variant:figure': {
         backgroundColor: 'transparent',
@@ -164,7 +193,40 @@ export const vonaTheme = defineTheme({
         textUnderlineOffset: '4px',
       },
     },
+    // Console rail (canvas): Bg deep, 256 wide, content 22 from the top and 14 from the sides (the rail's own
+    // regions add 8); pages 40 tall, 14px medium, 4 apart; the open page is a white pill with a hairline.
     'app-shell-sidenav': { base: { backgroundColor: 'var(--vona-bg-deep)' } },
+    'side-nav': { base: { width: '256px', paddingBlock: '14px', paddingInline: '6px' } },
+    'side-nav-section': { base: { paddingBlockStart: '6px' } },
+    'side-nav-item': {
+      base: { minHeight: '40px', marginBlockEnd: '2px', paddingInline: '12px', gap: '10px', fontSize: '14px', fontWeight: '500', borderRadius: '10px', borderWidth: '1px', borderStyle: 'solid', borderColor: 'transparent', color: 'var(--vona-nav-ink)' },
+      selected: { backgroundColor: 'var(--vona-raised)', borderColor: 'var(--color-border)', color: 'var(--color-text-primary)' },
+    },
+    // Customer web header (canvas): 64 tall, 32 side padding, tabs underlined in Ink, not pills.
+    'top-nav': { base: { minHeight: '64px', paddingBlock: '0px', paddingInline: '32px', backgroundColor: 'var(--color-background-surface)', borderBottomWidth: '1px', borderBottomStyle: 'solid', borderBottomColor: 'var(--color-border)' } },
+    'top-nav-item': {
+      base: { minHeight: '63px', paddingBlock: '0px', paddingInline: '4px', fontSize: '14px', backgroundColor: 'transparent', borderRadius: '0px', color: 'var(--vona-nav-quiet)', fontWeight: '500', borderBottomWidth: '2px', borderBottomStyle: 'solid', borderBottomColor: 'transparent' },
+      selected: { backgroundColor: 'transparent', color: 'var(--color-text-primary)', fontWeight: '600', borderBottomColor: 'var(--vona-primary)' },
+    },
+    // The canvas overline (.ov): small mono capitals over a title, "VẬN HÀNH", "TIẾN ĐỘ".
+    text: {
+      'type:overline': { fontFamily: 'var(--font-family-code)', fontSize: '11px', lineHeight: '16px', letterSpacing: '0.8px', textTransform: 'uppercase', color: 'var(--color-text-secondary)' },
+      // A tile's figure when it has no source to open (a week range, a count): the size of <Num size="lg">.
+      'type:figure': { fontFamily: 'var(--font-family-code)', fontSize: '22px', lineHeight: '28px', fontWeight: '500' },
+    },
+    // Canvas .sw: 48 × 28, green when on.
+    switch: { base: { width: '48px', height: '28px' }, checked: { backgroundColor: 'var(--color-success)' } },
+    // Option pills (canvas .chip): white with a hairline when off, Ink when chosen; Params and the queue filter.
+    'toggle-button': {
+      base: { minHeight: '36px', paddingInline: '14px', fontSize: '14px', fontWeight: '500', borderRadius: 'var(--radius-full)', borderWidth: '1px', borderStyle: 'solid', borderColor: 'var(--color-border)', backgroundColor: 'var(--vona-raised)', color: 'var(--color-text-primary)' },
+      'isPressed:true': { backgroundColor: 'var(--vona-primary)', borderColor: 'var(--vona-primary)', color: 'var(--vona-on-primary)' },
+    },
+    // Table headers (canvas .tbl th): mono capitals on a pale band.
+    'table-header-cell': { base: { fontFamily: 'var(--font-family-code)', fontSize: '11px', lineHeight: '16px', letterSpacing: '0.6px', textTransform: 'uppercase', fontWeight: '500', color: 'var(--color-text-secondary)', backgroundColor: 'var(--vona-table-head)' } },
+    // The dark "Console" pill beside the wordmark.
+    token: { 'color:ink': { backgroundColor: 'var(--vona-primary)', color: 'var(--vona-on-primary)' } },
+    // Initials on Iris subtle in Newsreader, as the canvas draws a person.
+    'avatar-fallback': { base: { backgroundColor: 'var(--vona-iris-subtle)', color: 'var(--color-text-accent)', fontFamily: 'var(--font-family-heading)', fontWeight: '400' } },
   },
   adaptations: {
     rules: [{ when: { width: { below: 'md' } }, value: { tokens: PHONE_TYPE } }],

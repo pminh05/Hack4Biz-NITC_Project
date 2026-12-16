@@ -8,6 +8,9 @@ import { useCase } from '../../useCase.tsx';
 // POST /ask: Bizziz answers from the case's computed figures and names the ones it used
 // (numberIds). `fallback` means the code-written sentence answered [ASM §2-Q3].
 
+/** The server's sentence at the end of each answer, in whatever words it uses ("Đây là tư vấn, chưa phải quyết định …"). */
+const DISCLAIMER = /\s*Đây là (?:lời )?tư vấn, chưa phải quyết định[^.]*\./g;
+
 export type Turn = { q: string; a: string; ids: string[]; isTemplate: boolean; isError?: boolean };
 
 /**
@@ -25,7 +28,7 @@ export function useAsk(runId: string | null) {
     try {
       const r = await call('ask', { role, params: { id: caseId }, body: { question } });
       // The screen already shows the disclaimer under the chat; one line per answer is noise.
-      const a = r.answer.replace(vi.disclaimer, '').trim();
+      const a = r.answer.replace(vi.disclaimer, '').replace(DISCLAIMER, '').trim();
       setTurns((t) => [...t, { q: question, a, ids: r.numberIds, isTemplate: r.fallback }]);
     } catch (e) {
       setTurns((t) => [...t, { q: question, a: messageOf(e), ids: [], isTemplate: false, isError: true }]);
@@ -33,7 +36,9 @@ export function useAsk(runId: string | null) {
       setPending(null);
     }
   };
-  return { turns, pending, ask };
+  /** "Cuộc trò chuyện mới": an empty chat for this case and run. */
+  const reset = () => setTurns(() => []);
+  return { turns, pending, ask, reset };
 }
 
 /** The traced figures an answer quotes, found among the screen's labelled figures, once each. */

@@ -3,10 +3,14 @@ import { HStack } from '@astryxdesign/core/HStack';
 import { Icon } from '@astryxdesign/core/Icon';
 import { Layout, LayoutContent, LayoutFooter, LayoutHeader } from '@astryxdesign/core/Layout';
 import { Text } from '@astryxdesign/core/Text';
+import { VStack } from '@astryxdesign/core/VStack';
 import { Theme } from '@astryxdesign/core/theme';
 import { BatteryFull, Signal, Wifi } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { vonaPhoneTheme } from '../themes/phone.ts';
+
+/** Canvas padding of the phone app's content: 8 on top, 16 at the sides, 28 above the tab bar. */
+export const PHONE_PAD = 'var(--spacing-2) var(--spacing-4) var(--spacing-7)';
 
 /** A 390-wide phone screen (inside a 10 px bezel) for the "Điện thoại" demo frame. */
 export function PhoneFrame({ children, footer }: { children: ReactNode; footer?: ReactNode }) {
@@ -27,7 +31,7 @@ export function PhoneFrame({ children, footer }: { children: ReactNode; footer?:
               </HStack>
             </LayoutHeader>
           }
-          content={<LayoutContent padding={4}>{children}</LayoutContent>}
+          content={<LayoutContent padding={0}><VStack style={{ padding: PHONE_PAD }}>{children}</VStack></LayoutContent>}
           footer={footer && <LayoutFooter hasDivider padding={1}>{footer}</LayoutFooter>}
         />
       </Card>

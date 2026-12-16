@@ -7,7 +7,6 @@ import { Icon } from '@astryxdesign/core/Icon';
 import { List, ListItem } from '@astryxdesign/core/List';
 import { Switch } from '@astryxdesign/core/Switch';
 import { Text } from '@astryxdesign/core/Text';
-import { Token } from '@astryxdesign/core/Token';
 import { VStack } from '@astryxdesign/core/VStack';
 import { CircleCheck, FileText, Info, Landmark, Search, ShieldCheck } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -20,7 +19,7 @@ import { fill } from '../../lib/tpl.tsx';
 import { useNotify } from '../../parts/Toast.tsx';
 import { navigate } from '../../router.tsx';
 import { useCase } from '../../useCase.tsx';
-import { Ink } from './bits.tsx';
+import { Ico, Ink, Pill } from './bits.tsx';
 import { Handoff } from './States.tsx';
 import { Lead, Onboarding } from './Onboarding.tsx';
 
@@ -63,12 +62,12 @@ export function Connect() {
     <Onboarding step={1} back="welcome">
       <Lead title={copy.title} sub={copy.sub} />
       <HStack gap={1.5} wrap="wrap">
-        <Token label={copy.pills[0]} color="green" size="sm" icon={<Icon icon={ShieldCheck} size="sm" />} />
-        <Token label={copy.pills[1]} size="sm" />
-        <Token label={copy.pills[2]} size="sm" />
+        <Pill tone="success" icon={<Icon icon={ShieldCheck} size="sm" color="inherit" />}>{copy.pills[0]}</Pill>
+        <Pill tone="neutral">{copy.pills[1]}</Pill>
+        <Pill tone="neutral">{copy.pills[2]}</Pill>
       </HStack>
-      <Card padding={2}>
-        <List hasDividers>
+      <Card padding={4}>
+        <List hasDividers edge="flush" density="spacious">
           {SOURCES.map(([k, icon]) => {
             const [title, text] = copy.sources[k];
             return (
@@ -76,12 +75,8 @@ export function Connect() {
                 key={k}
                 align="start"
                 label={<Text weight="semibold">{title}</Text>}
-                description={<Text type="supporting" color="secondary">{fill(text, { h })}</Text>}
-                startContent={
-                  <Card variant="muted" padding={2}>
-                    <Icon icon={icon} size="md" />
-                  </Card>
-                }
+                description={<Text type="supporting" color="secondary" textWrap="pretty">{fill(text, { h })}</Text>}
+                startContent={<Ico icon={icon} />}
                 endContent={
                   <Switch label={title} isLabelHidden value={done || scopes[k]} isDisabled={done} onChange={(on) => setScopes((s) => ({ ...s, [k]: on }))} />
                 }

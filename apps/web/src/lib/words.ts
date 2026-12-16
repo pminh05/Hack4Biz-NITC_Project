@@ -1,0 +1,112 @@
+import type { CaseCopy } from '../copy/vi.ts';
+import { vi } from '../copy/vi.ts';
+import { dm } from './format.ts';
+
+// How the console names things the API gives by code [ASM §6.4-P4]: a case by its persona ("Anh Minh"), a product
+// by its catalogue name, a masked customer as "khách hàng A", a week by its dates. The API strings keep the
+// engine's codes (§, SME…, P-…, DH-…, column names, error codes); RM and Ops read them through `plain`.
+
+const W = vi.console.words;
+const CASES = vi.demo.cases as Record<string, CaseCopy>;
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+/** "Anh Minh": a case as the console names it, never by its id. */
+export function persona(id: string | null | undefined): string {
+  const c = id ? CASES[id] : undefined;
+  return c ? `${cap(c.title)} ${c.name}` : vi.console.otherCase;
+}
+
+/** "anh Minh", inside a sentence. */
+export function personaIn(id: string | null | undefined): string {
+  const c = id ? CASES[id] : undefined;
+  return c ? `${c.title} ${c.name}` : vi.console.otherCase.toLowerCase();
+}
+
+const ORDER = Object.keys(CASES);
+/** Cases in the demo's order (anh Minh, chị Lan, anh Hùng, …), as the design lists them. */
+export const byPersona = <T,>(key: (x: T) => string) => (a: T, b: T) => {
+  const i = (x: T) => (ORDER.indexOf(key(x)) + ORDER.length + 1) % (ORDER.length + 1);
+  return i(a) - i(b);
+};
+
+/** A product's catalogue name from its id (the dossier's own `name` is preferred where there is one). */
+export const productName = (id: string | null | undefined): string => (id ? vi.console.products[id] ?? vi.console.otherProduct : '—');
+
+/** 1 → A: the mask KH-01 read as "khách hàng A". */
+const letter = (n: string) => String.fromCharCode(64 + Math.max(1, Math.min(26, Number(n))));
+
+export type WeekSpan = { k: number; start: string; end: string };
+
+/** Week k as "24/12–30/12", from the forecast. */
+export function weekRange(weeks: readonly WeekSpan[], k: number | null | undefined): string {
+  const w = k ? weeks.find((x) => x.k === k) : undefined;
+  return w ? `${dm(w.start)}–${dm(w.end)}` : '—';
+}
+
+const N = vi.num;
+/** A table or column of the dataset in words; "table.column" reads as its column. Unknown: spaces for underscores. */
+function dataWord(c: string): string {
+  const col = c.includes('.') ? c.slice(c.indexOf('.') + 1) : c;
+  return W.columns[c] ?? N.columns[col] ?? N.tables[c] ?? W.columns[col] ?? col.replace(/_/g, ' ');
+}
+
+/** Where a figure was read, in words: "Sổ phải thu: số tiền còn lại, trạng thái · doanh nghiệp, 10 hóa đơn còn mở". */
+export function sourceWords(src: { table: string; column: string; rows: string }, weeks: readonly WeekSpan[] = []): string {
+  const table = N.tables[src.table] ?? plain(src.table);
+  const cols = src.column.split(/,\s*/).map((c) => N.columns[c.trim()]).filter(Boolean).join(', ');
+  const rows = plain(src.rows.replace(/\bSME\d{3,4}\b,?\s*/g, ''), weeks)
+    .replace(/\btuần 1[–-](\d+)(?![\d/])/g, 'cả $1 tuần dự báo')
+    .replace(/\btuần (\d+)(?![\d/–-])/g, 'tuần thứ $1');
+  return [cols ? `${table}: ${cols}` : table, rows].filter(Boolean).join(' · ');
+}
+
+/**
+ * An engine sentence for RM and Ops, with no internal code: "§…" tags dropped, case ids as personas, product ids
+ * as names, order and invoice ids in words, masks as letters, error codes and column names in Vietnamese, and
+ * week codes (T21) as dates when the forecast is given.
+ */
+export function plain(text: string | null | undefined, weeks: readonly WeekSpan[] = []): string {
+  const week = (k: string) => (weeks.length ? `tuần ${weekRange(weeks, Number(k))}` : `tuần ${k}`);
+  const from = (k: string) => {
+    const w = weeks.find((x) => x.k === Number(k));
+    return w ? `từ tuần ${dm(w.start)}` : `từ tuần ${k}`;
+  };
+  return String(text ?? '')
+    .replace(/vì §AppA-1\b/g, W.onlyBusiness)
+    .replace(/\s*\(§[^)]*\)/g, '')
+    .replace(/\s*\((?:AppA-|A-)\d+\)/g, '')
+    .replace(/\s*§[\w./-]+/g, '')
+    .replace(/\(ASSUMPTION\)/g, '(giả định)')
+    .replace(/\s*\(ĐỀ XUẤT\)/g, '')
+    .replace(/(?:ĐỀ XUẤT|ASSUMPTION):?\s*/g, '')
+    .replace(/\s*\(\d+\.\s*DATA_MAPPING[^)]*\)/g, '')
+    .replace(/\d+\.\s*DATA_MAPPING[^;,.]*/g, 'giả định của nhóm')
+    .replace(/Đơn (?:hàng )?DH-SME\d{3,4}-0*(\d+)/g, (_, n: string) => W.orderOf(n))
+    .replace(/\bDH-SME\d{3,4}-0*(\d+)/g, (_, n: string) => W.order(n))
+    .replace(/\bAR-[\w-]+/g, W.receivable)
+    .replace(/\bAP-[\w-]+/g, W.payable)
+    .replace(/\b(?:DH|TX)-[\w-]+/g, W.record)
+    .replace(/\bP-[A-Z0-9]+(?:-[A-Z0-9]+)*/g, (id) => productName(id))
+    .replace(/\bSME\d{3,4}\b/g, (id) => W.caseOf(personaIn(id)))
+    .replace(/\bKH-0*(\d+)\b/g, (_, n: string) => W.customer(letter(n)))
+    .replace(/\bNCC-0*(\d+)\b/g, (_, n: string) => W.supplier(letter(n)))
+    .replace(/\b[A-Z]+(?:_[A-Z]+)+\b/g, (c) => W.errors[c] ?? c.toLowerCase().replace(/_/g, ' '))
+    .replace(/\b[a-z]+(?:_[a-z0-9]+)+(?:\.[a-z]+(?:_[a-zA-Z0-9]+)*)?\b/g, (c) => dataWord(c))
+    .replace(/\bmarketplaceDays\b/g, () => dataWord('marketplaceDays'))
+    .replace(/\bmin B\(k\)/g, W.lowest)
+    .replace(/\bB\(k\)/g, W.balance)
+    .replace(/ở T(\d{1,2})\b/g, (_, k: string) => from(k))
+    .replace(/\bT(\d{1,2})\b/g, (_, k: string) => week(k))
+    .replace(/\bRM\b/g, W.rm)
+    .replace(/\bok\b/g, W.ok)
+    .replace(/TSBĐ/g, 'tài sản bảo đảm')
+    .replace(/\bbuffer\b/g, 'mức nên giữ')
+    .replace(/Phụ lục A/g, 'điều kiện vay')
+    .replace(/tham số đề xuất, chỉnh ở Vận hành/g, 'nhóm tự đặt, chỉnh ở Vận hành › Tham số')
+    .replace(/quyết định cấp tín dụng/g, 'quyết định cho vay')
+    .replace(/\bphủ (\d)/g, 'đáp ứng $1')
+    .replace(/chi trọng yếu/g, 'khoản chi lớn')
+    .replace(/\(\s*\)/g, '')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+}

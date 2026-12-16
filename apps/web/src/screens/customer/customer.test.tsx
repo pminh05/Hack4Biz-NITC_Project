@@ -65,7 +65,7 @@ test('running: Tổng quan waits on the analysis, then opens when it is done', a
   });
   open('/app/home?role=owner&case=SME0009&frame=web');
   await waitFor(() => expect(where()).toBe('/app/analyzing'));
-  expect(await screen.findByRole('heading', { name: 'Bizziz đang đọc dòng tiền 26 tuần tới' })).toBeTruthy();
+  expect(await screen.findByRole('heading', { name: 'Bizziz đang xem dòng tiền 26 tuần tới' })).toBeTruthy();
   await waitFor(() => expect(screen.getAllByText('Xong')).toHaveLength(2));
   expect(screen.getAllByText('Đang làm').length).toBeGreaterThan(0);
   progress = run(10, 'done');
@@ -81,7 +81,7 @@ test('no shortfall (SME0119): no warning to borrow, the buffer kept apart, plain
     if (p === '/cases/SME0119/health') return { body: health119 };
   });
   const { unmount } = open('/app/home?role=owner&case=SME0119&frame=web');
-  expect(await screen.findByText('Không thiếu tiền, nhưng có tuần sát đáy')).toBeTruthy();
+  expect(await screen.findByText('Không thiếu tiền, nhưng có vài tuần hơi căng')).toBeTruthy();
   expect(screen.queryByText(/Có thể thiếu tiền/)).toBeNull();
   plainOnly(pageText());
   unmount();
@@ -104,13 +104,13 @@ test('Dòng tiền: the days of operating cost the buffer covers are a figure wi
   expect(await screen.findByRole('heading', { name: 'Dòng tiền' })).toBeTruthy();
   const page = document.body.cloneNode(true) as HTMLElement;
   page.querySelectorAll('dialog').forEach((d) => d.remove()); // the closed "Con số này từ đâu?" sheets
-  expect(page.textContent).toContain('Đủ chi 14 ngày vận hành');
+  expect(page.textContent).toContain('Đủ chi 14 ngày hoạt động');
   const days = screen.getAllByRole('button', { name: '14 ngày, xem nguồn và cách tính' });
   expect(days).toHaveLength(2); // the buffer tile and "Mức nên giữ là gì?"
   fireEvent.click(days[0]!);
   const sheet = (await screen.findByRole('dialog', { name: 'Con số này từ đâu?' })).textContent ?? '';
   expect(sheet).toContain('Mức nên giữ 760.106.000 ₫ × 30 / chi phí vận hành tháng 1.628.798.000 ₫ = 14 ngày');
-  expect(sheet).toContain('chi_phi_van_hanh_thang_vnd');
+  expect(sheet).toContain('Hồ sơ vốn lưu động của doanh nghiệp: chi phí vận hành tháng');
   plainOnly(pageText());
 });
 

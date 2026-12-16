@@ -1,19 +1,23 @@
 import type { TracedNumber } from '@biz/contracts';
 import { Button } from '@astryxdesign/core/Button';
 import { Card } from '@astryxdesign/core/Card';
+import { Collapsible } from '@astryxdesign/core/Collapsible';
 import { Grid, GridSpan } from '@astryxdesign/core/Grid';
 import { HStack } from '@astryxdesign/core/HStack';
 import { Icon } from '@astryxdesign/core/Icon';
 import { List, ListItem } from '@astryxdesign/core/List';
 import { Text } from '@astryxdesign/core/Text';
 import { VStack } from '@astryxdesign/core/VStack';
-import { ChevronLeft, type LucideIcon } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { ChevronLeft, Filter, type LucideIcon } from 'lucide-react';
+import { useState, type ReactNode } from 'react';
 import { vi } from '../../copy/vi.ts';
+import { fill } from '../../lib/tpl.tsx';
 import { useDemo } from '../../demo/state.ts';
 import { usePhoneApp } from '../../lib/persona.ts';
 import { Num } from '../../parts/Num.tsx';
-import { Pill, type Tone } from './bits.tsx';
+import { Ico, Pill, type Tone } from './bits.tsx';
+import { excludedOf, type Dossier } from './planView.ts';
+import type { ForecastView } from './useForecast.ts';
 
 // Layout pieces shared by Phương án, Giấy tờ and the no-loan plan. Colours are theme tokens only.
 
@@ -29,7 +33,7 @@ export function TwoCol({ left, right }: { left: ReactNode; right: ReactNode }) {
     );
   }
   return (
-    <Grid columns={5} gap={5} align="start">
+    <Grid columns={5} gap={4} align="start">
       <GridSpan columns={3}>{left}</GridSpan>
       <GridSpan columns={2}>{right}</GridSpan>
     </Grid>
@@ -42,9 +46,9 @@ export function AdviceCard({ strip, tone, over, type, children }: { strip: Tone;
     <Card padding={0} elevation="med">
       <VStack gap={0}>
         <HStack aria-hidden style={{ height: 'var(--spacing-1)', background: `var(--color-${strip})` }} />
-        <VStack gap={4} padding={5}>
+        <VStack gap={3} padding={5}>
           <HStack justify="between" vAlign="center" gap={2}>
-            <Text type="label" color="secondary">{over}</Text>
+            <Text type="overline">{over}</Text>
             <Pill tone={tone}>{type}</Pill>
           </HStack>
           {children}
@@ -58,7 +62,7 @@ export function AdviceCard({ strip, tone, over, type, children }: { strip: Tone;
 export function SideCard({ title, sub, children }: { title: string; sub?: ReactNode; children: ReactNode }) {
   return (
     <Card padding={5}>
-      <VStack gap={3}>
+      <VStack gap={2}>
         <VStack gap={0.5}>
           <Text size="lg" weight="semibold">{title}</Text>
           {sub && <Text type="supporting" color="secondary">{sub}</Text>}
@@ -108,5 +112,40 @@ export function BackToPlan() {
     <HStack>
       <Button variant="ghost" size="sm" icon={<Icon icon={ChevronLeft} size="sm" />} label={vi.app.docs.back} href={href('/app/plan')} />
     </HStack>
+  );
+}
+
+/** Options the ten conditions rule out, and why: closed by default, in the side column. */
+export function Excluded({ d, v }: { d: Dossier; v: ForecastView }) {
+  const [isOpen, setOpen] = useState(false);
+  const rows = excludedOf(d, v);
+  if (!rows.length) return null;
+  const copy = vi.app.plan;
+  return (
+    <Card padding={4}>
+      <Collapsible
+        isOpen={isOpen}
+        onOpenChange={setOpen}
+        trigger={
+          <HStack gap={3} vAlign="center">
+            <Ico icon={Filter} />
+            <VStack gap={0}>
+              <Text weight="semibold">{fill(copy.excluded, { n: rows.length })}</Text>
+              <Text type="supporting" color="secondary">{isOpen ? copy.excludedOpen : copy.excludedSub}</Text>
+            </VStack>
+          </HStack>
+        }
+      >
+        <List hasDividers density="compact" edge="flush">
+          {rows.map((x) => (
+            <ListItem
+              key={x.id}
+              label={<Text weight="medium">{x.name}</Text>}
+              description={<Text type="supporting" color="secondary" textWrap="pretty">{`${x.provider} · ${x.why}`}</Text>}
+            />
+          ))}
+        </List>
+      </Collapsible>
+    </Card>
   );
 }
