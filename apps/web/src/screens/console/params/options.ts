@@ -32,6 +32,8 @@ export const OPTIONS: Record<Key, Option[]> = {
   youngBonus: share([0, 0.1, 0.2]),
   minUseDays: days([3, 7, 14]),
   marketplaceDays: days([14, 30, 45]),
+  callDays: days([7, 14, 21]),
+  watchDays: days([60, 90, 120]),
 };
 
 export const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);

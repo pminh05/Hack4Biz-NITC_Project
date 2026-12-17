@@ -22,6 +22,7 @@ import { DocsSection } from './DocsSection.tsx';
 import { HealthSection } from './HealthSection.tsx';
 import { Preview } from './Preview.tsx';
 import { RecoSection } from './RecoSection.tsx';
+import { Summary, sectionId, type SectionKey } from './Summary.tsx';
 
 // RM › Duyệt lời tư vấn. Two columns: the analysis on the left, the decision card on the right, pinned while
 // the page scrolls. On a phone the decision comes first and the analysis splits into three tabs, as in
@@ -30,6 +31,8 @@ import { RecoSection } from './RecoSection.tsx';
 const T = vi.console.review;
 const HAS_RUN = ['draft', 'pending', 'approved', 'returned'];
 type Part = 'health' | 'reco' | 'docs';
+/** The phone tab that holds each section the summary links to; the preview sits above the tabs. */
+const TAB_OF: Record<SectionKey, Part | null> = { health: 'health', compare: 'reco', reco: 'reco', docs: 'docs', preview: null };
 
 /** The page header of the open case, as the design draws it: "Hàng đợi / Anh Minh", persona and industry with
  *  the status and scope pills, then its facts. The shell leaves this screen's header to it. */
@@ -84,15 +87,23 @@ export function ReviewScreen() {
   else if (!h || !d || d.caseId !== caseId) body = <Spinner />;
   else {
     const isPlan = !['borrow', 'partial'].includes(d.type);
-    const sections: Record<Part, ReactNode> = { health: <HealthSection h={h} />, reco: <RecoSection d={d} h={h} />, docs: <DocsSection d={d} h={h} /> };
+    const sections: Record<Part, ReactNode> = {
+      health: <VStack id={sectionId('health')}><HealthSection h={h} /></VStack>,
+      reco: <VStack id={sectionId('reco')}><RecoSection d={d} h={h} /></VStack>,
+      docs: <VStack id={sectionId('docs')}><DocsSection d={d} h={h} /></VStack>,
+    };
+    const hasCompare = h.forecast.need > 0 && d.ranking.length > 0;
+    const links: SectionKey[] = ['health', ...(hasCompare ? (['compare'] as const) : []), 'reco', 'docs', 'preview'];
+    const summary = <Summary h={h} d={d} sections={links} onJump={(k) => TAB_OF[k] && setTab(TAB_OF[k])} />;
     const side = (
       <VStack gap={4}>
         <DecisionCard key={d.runId} runId={d.runId} status={item.status} rmNote={d.rmNote} suggestion={d.draft?.rmNote} hasFlag={item.hasFlag} />
-        <Preview d={d} weeks={h.forecast.weeks} />
+        <VStack id={sectionId('preview')}><Preview d={d} weeks={h.forecast.weeks} /></VStack>
       </VStack>
     );
     body = isPhone ? (
       <VStack gap={5}>
+        {summary}
         {side}
         <SegmentedControl label={T.tabsLabel} value={tab} onChange={(v) => setTab(v as Part)} layout="fill">
           {(['health', 'reco', 'docs'] as const).map((k) => (
@@ -104,7 +115,7 @@ export function ReviewScreen() {
     ) : (
       <HStack gap={5} vAlign="start">
         <StackItem size="fill" style={{ minWidth: 0 }}>
-          <VStack gap={5}>{sections.health}{sections.reco}{sections.docs}</VStack>
+          <VStack gap={5}>{summary}{sections.health}{sections.reco}{sections.docs}</VStack>
         </StackItem>
         <VStack width={340} style={{ flexShrink: 0, position: 'sticky', top: 'var(--spacing-5)', maxHeight: 'calc(100vh - var(--spacing-10))', overflowY: 'auto' }}>{side}</VStack>
       </HStack>

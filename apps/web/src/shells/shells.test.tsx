@@ -23,7 +23,7 @@ test('console shell shows the disclaimer, the page header and the five protectio
   offline();
   renderApp(<ConsoleShell screen={queue} />, '/console/queue?role=rm&case=SME0009');
   expect(screen.getByText(DISCLAIMER)).toBeTruthy();
-  expect(screen.getByRole('heading', { name: 'Hồ sơ tư vấn chờ duyệt' })).toBeTruthy();
+  expect(screen.getByRole('heading', { name: 'Danh mục khách hàng' })).toBeTruthy();
   expect(screen.getByText('Bảo vệ khách hàng')).toBeTruthy();
   expect(screen.getByText('5/5 lớp đang bật')).toBeTruthy();
   await waitFor(() => expect(screen.getByText('Không kết nối được máy chủ')).toBeTruthy());

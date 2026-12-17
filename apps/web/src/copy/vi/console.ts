@@ -3,11 +3,11 @@
 // name): cases go by the persona of vi.demo.cases, products by their catalogue name.
 // The rail, its user card and the five protections live in vi.shell.
 export const consoleCopy = {
-  items: { queue: 'Hàng đợi duyệt', case: 'Hồ sơ đang mở', params: 'Tham số', tests: 'Kiểm thử và bảo vệ', log: 'Nhật ký', trace: 'Dấu vết agent' },
+  items: { queue: 'Danh mục khách hàng', case: 'Hồ sơ đang mở', params: 'Tham số', tests: 'Kiểm thử và bảo vệ', log: 'Nhật ký', trace: 'Dấu vết agent' },
   // Page header of each screen (crumb, title, one line). `code` is no longer shown; kept empty for the type.
   heads: {
-    queue: { crumb: 'Hàng đợi', title: 'Hồ sơ tư vấn chờ duyệt', sub: 'Bizziz soạn lời tư vấn; chuyên viên đọc và duyệt trước khi khách thấy.', code: '' },
-    case: { crumb: 'Hàng đợi', title: 'Duyệt lời tư vấn', sub: 'Đọc dòng tiền, khuyến nghị và giấy tờ, rồi duyệt hoặc trả lại cho Bizziz.', code: '' },
+    queue: { crumb: 'Danh mục', title: 'Danh mục khách hàng', sub: 'Khách VPBank xếp theo mức cần chú ý. Hồ sơ chờ duyệt lên đầu; khách chỉ thấy lời tư vấn sau khi chuyên viên duyệt.', code: '' },
+    case: { crumb: 'Danh mục', title: 'Duyệt lời tư vấn', sub: 'Đọc dòng tiền, khuyến nghị và giấy tờ, rồi duyệt hoặc trả lại cho Bizziz.', code: '' },
     params: { crumb: 'Vận hành', title: 'Tham số', sub: 'Đổi một tham số, cả 7 hồ sơ tính lại ngay.', code: '' },
     tests: { crumb: 'Vận hành', title: 'Kiểm thử và bảo vệ', sub: 'Các bài kiểm tra tự chạy lại mỗi khi đổi tham số.', code: '' },
     log: { crumb: 'Vận hành', title: 'Nhật ký', sub: 'Ai làm gì, lúc nào, trên hồ sơ nào.', code: '' },
@@ -67,16 +67,42 @@ export const consoleCopy = {
     onlyBusiness: 'vì chỉ dành cho doanh nghiệp',
   },
   queue: {
-    tiles: { pending: 'Chờ duyệt', running: 'Bizziz đang chạy', approved: 'Đã duyệt', returned: 'Trả lại', none: 'Chưa có hồ sơ' },
-    filter: 'Lọc theo trạng thái',
-    filters: { all: 'Tất cả', pending: 'Chờ duyệt', running: 'Bizziz đang chạy', approved: 'Đã duyệt', returned: 'Đã trả lại', none: 'Chưa có hồ sơ' },
+    tiles: { call: 'Cần gọi ngay', watch: 'Theo dõi', ok: 'Ổn', pending: 'Chờ duyệt' },
+    level: 'Lọc theo mức cần chú ý',
+    levels: { all: 'Tất cả', call: 'Cần gọi ngay', watch: 'Theo dõi', ok: 'Ổn' },
+    industry: 'Ngành',
+    allIndustries: 'Tất cả ngành',
+    status: 'Trạng thái',
+    statuses: { all: 'Tất cả trạng thái', pending: 'Chờ duyệt', running: 'Bizziz đang chạy', approved: 'Đã duyệt', returned: 'Đã trả lại', none: 'Chưa dùng Biziness' },
     count: (label: string, n: number) => `${label} · ${n}`,
-    cols: { case: 'Hồ sơ', scope: 'Phạm vi', industry: 'Ngành', need: 'Nhu cầu', type: 'Khuyến nghị', status: 'Trạng thái', note: 'Ghi chú', action: 'Thao tác' },
+    cols: { case: 'Khách', level: 'Mức cần chú ý', reason: 'Lý do chính', from: 'Thiếu từ ngày', need: 'Cần bao nhiêu', file: 'Hồ sơ', status: 'Trạng thái', action: 'Thao tác' },
     scope: { thi_truong: 'Thị trường', chi_vpbank: 'Chỉ VPBank' },
+    rev: 'Doanh thu 12 tháng {rev}',
     flag: 'Khách có ghi chú',
     open: 'Mở',
     openCase: (who: string) => `Mở hồ sơ ${who} để duyệt`,
-    empty: 'Không có hồ sơ nào ở trạng thái này.',
+    invite: 'Mời tư vấn',
+    invited: 'Đã ghi nhận: mời khách dùng Biziness (bản demo).',
+    inviteTip: 'Khách chưa đồng ý chia sẻ dữ liệu: gọi khách và mời dùng Biziness',
+    more: 'Hiện thêm {n} khách',
+    shown: 'Đang hiện {n}/{total} khách',
+    empty: 'Không có khách nào khớp bộ lọc.',
+    noShort: '—',
+    noFile: 'Chưa chia sẻ',
+    file: '{have}/{total} giấy tờ',
+  },
+  /** "Mức cần chú ý": named reasons, the most serious one sets the level; never a credit rating [ASM §AppC-N12]. */
+  attention: {
+    levels: { call: 'Cần gọi ngay', watch: 'Theo dõi', ok: 'Ổn' },
+    reasons: {
+      soon: 'Thiếu tiền sau {n}', later: 'Thiếu tiền sau {n}', far: 'Thiếu tiền sau {n}', now: 'Thiếu tiền ngay tuần này',
+      thin: '{n} dưới mức nên giữ', overdue: 'Đang có nợ quá hạn', cic: 'CIC {n}',
+      loss: 'Lãi gộp {n} không bù được chi phí vận hành', order: '{n} đơn hàng lỗ',
+      late: 'Khách trả chậm: số dư thấp thêm {n}', docs: 'Thiếu giấy tờ {n}',
+    },
+    none: 'Không có điều gì cần chú ý',
+    noCic: 'Chưa tra CIC',
+    legend: 'Cần gọi ngay: thiếu tiền trong {call} ngày, nợ quá hạn, CIC nhóm 2 trở lên hoặc đang lỗ. Theo dõi: thiếu tiền trong {watch} ngày, khách trả chậm làm thiếu sớm hơn, hoặc còn thiếu giấy tờ. Khách chưa đồng ý chia sẻ dữ liệu thì chỉ đọc dòng tiền ngân hàng đang có.',
   },
   params: {
     title: 'Tham số nhóm tự đặt',
@@ -103,6 +129,8 @@ export const consoleCopy = {
       youngBonus: ['Lãi cộng thêm khi doanh nghiệp dưới 3 năm', 'Doanh nghiệp mới thường chịu lãi cao hơn trong khoảng ngân hàng công bố.'],
       minUseDays: ['Số ngày dùng vốn tối thiểu', 'Khoản vay tính lãi ít nhất ngần này ngày, dù tiền về sớm hơn.'],
       marketplaceDays: ['Sàn thương mại điện tử trả tiền sau', 'Số ngày sàn đối soát rồi trả tiền bán hàng cho nhà bán.'],
+      callDays: ['Danh mục: "Cần gọi ngay" khi sắp thiếu tiền trong', 'Chỉ đổi thứ tự danh mục khách hàng, không đổi lời tư vấn. 7 ngày: chỉ hồ sơ nộp trong tuần mới kịp tiền về; 18/25 gói có tiền trong 7 ngày.'],
+      watchDays: ['Danh mục: "Theo dõi" khi sắp thiếu tiền trong', 'Xa hơn mức này là "Ổn". 90 ngày là một quý.'],
     },
     units: {
       days: (n: number) => `${n} ngày`,

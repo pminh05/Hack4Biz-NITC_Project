@@ -20,6 +20,7 @@ import { useNotify } from '../../parts/Toast.tsx';
 import { Callout } from './bits.tsx';
 import { CashPlan } from './CashPlan.tsx';
 import { BackToPlan, Bullets, IconChip, TwoCol } from './PlanParts.tsx';
+import { byBank } from './fileView.ts';
 import { kindOf, offerOf, type Dossier } from './planView.ts';
 import { LoadError, Loading, Locked } from './States.tsx';
 import { useDocTicks, usePlan } from './usePlan.ts';
@@ -47,7 +48,7 @@ function Checklist({ d }: { d: Dossier }) {
               startContent={<IconChip icon={isOk(x) ? Check : FileText} tone={isOk(x) ? 'success' : 'warning'} />}
               label={<Text weight="medium" textWrap="pretty">{x.name}</Text>}
               description={<Text type="supporting" color="secondary">{plainWho(x.who, h, H)}</Text>}
-              endContent={!x.have && <Button size="sm" label={isTicked(x.name) ? copy.unmark : copy.mark} onClick={() => toggle(x.name)} />}
+              endContent={!x.have && !byBank(x.who) && <Button size="sm" label={isTicked(x.name) ? copy.unmark : copy.mark} onClick={() => toggle(x.name)} />}
             />
           ))}
         </List>

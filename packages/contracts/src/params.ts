@@ -17,7 +17,16 @@ export const PARAM_RANGES = {
   revUnsecuredCap: { min: 0, max: 8_000_000_000 }, // [ASM §AppA-10] P-VPB-REV cap when unsecured
   minUseDays: { min: 1, max: 30, int: true }, // [ASM §AppC-N4] floor on days of use
   marketplaceDays: { min: 1, max: 90, int: true }, // marketplace settlement delay (ASSUMPTION)
+  // [ASM §AppC-N1] [ASM §AppC-N9] RM attention level: a shortage within callDays is "Cần gọi ngay", within watchDays "Theo dõi"
+  callDays: { min: 0, max: 60, int: true },
+  watchDays: { min: 30, max: 182, int: true },
 } as const satisfies Record<string, Range>;
+
+/**
+ * The RM attention thresholds (days) [ASM §AppC-N1]. Not inputs of the engine: an evaluation stored before they
+ * existed, or the prototype's DEFAULTS, reads these. Their reasons are in packages/agent/params.ts.
+ */
+export const ATTENTION_DAYS = { callDays: 7, watchDays: 90 } as const;
 
 const ranged = (r: Range) => (r.int ? z.number().int() : z.number()).min(r.min).max(r.max);
 const share = z.number().min(0).max(1);
@@ -50,13 +59,22 @@ export const ParamsShape = z.object({
   revUnsecuredCap: ranged(R.revUnsecuredCap),
   minUseDays: ranged(R.minUseDays),
   marketplaceDays: ranged(R.marketplaceDays),
+  callDays: ranged(R.callDays),
+  watchDays: ranged(R.watchDays),
   w: Weights,
   wUrgent: Weights,
 });
 
-export const Params = ParamsShape.superRefine((p, ctx) => {
+// A full set reads the attention thresholds' defaults when they are missing; a patch (below) never fills them.
+export const Params = ParamsShape.extend({
+  callDays: ranged(R.callDays).default(ATTENTION_DAYS.callDays),
+  watchDays: ranged(R.watchDays).default(ATTENTION_DAYS.watchDays),
+}).superRefine((p, ctx) => {
   if (p.partialCover >= p.loanCover) {
     ctx.addIssue({ code: 'custom', path: ['partialCover'], message: 'partialCover must be below loanCover' });
+  }
+  if (p.callDays >= p.watchDays) {
+    ctx.addIssue({ code: 'custom', path: ['callDays'], message: 'callDays must be below watchDays' });
   }
   if (p.submitDate && p.submitDate < p.evalDate) {
     ctx.addIssue({ code: 'custom', path: ['submitDate'], message: 'submitDate cannot be before evalDate' });

@@ -20,6 +20,7 @@ import { dm, dmy, pct, short } from '../../../lib/format.ts';
 import { TypeToken } from '../Tokens.tsx';
 import { plain } from '../../../lib/words.ts';
 import { OptionsSection } from './OptionsSection.tsx';
+import { sectionId } from './Summary.tsx';
 import { share } from '../cols.ts';
 
 // RM › Duyệt › Khuyến nghị: the advice type and its figures, Bizziz's draft (why, risks, benefits),
@@ -172,7 +173,8 @@ export function RecoSection({ d, h }: { d: Dossier; h: Health }) {
       ) : <Text color="secondary">{T.noDraft}</Text>}
       {cf.need > 0 && d.ranking.length > 0 && (
         <Card padding={5}>
-          <VStack gap={3}>
+          {/* The summary's "Tài sản bảo đảm & nguồn trả nợ" lands here: the table holds both per option. */}
+          <VStack gap={3} id={sectionId('compare')}>
             <HStack justify="between" vAlign="end" wrap="wrap" gap={2}>
               <Heading level={3} accessibilityLevel={2}>{T.compare}</Heading>
               <Text type="supporting" color="secondary">{T.compareNote}</Text>

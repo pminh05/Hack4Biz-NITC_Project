@@ -15,6 +15,7 @@ import { usePersona, usePhoneApp } from '../../lib/persona.ts';
 import { fill } from '../../lib/tpl.tsx';
 import { useCase } from '../../useCase.tsx';
 import { AlertCard, BalanceCard } from './HomeCards.tsx';
+import { FileCard } from './HomeFile.tsx';
 import { AskCard, ReadyCard, Tracker, useApprovedDossier } from './HomeSide.tsx';
 import { LoadError, Loading, Locked } from './States.tsx';
 import { useForecast } from './useForecast.ts';
@@ -77,7 +78,11 @@ function BusinessRow() {
   );
 }
 
-/** Tổng quan: the balance, the warning, the five steps, Ask Bizziz [ASM §2-Q1]. */
+/**
+ * Tổng quan, in the order the owner acts: when cash may run short [ASM §2-Q1], the file and the next three
+ * things to do [ASM §2-Q5], the reviewed plan, the balance and the way into Dòng tiền, Ask Bizziz, and the
+ * advice's steps folded at the bottom.
+ */
 export function Home() {
   useLanding('home');
   const isPhone = usePhoneApp();
@@ -89,15 +94,16 @@ export function Home() {
   if (!view || !status) return <Loading />;
   const left = (
     <VStack gap={4}>
-      <BalanceCard view={view} />
       <AlertCard view={view} />
-      {dossier && <ReadyCard dossier={dossier} />}
+      <FileCard view={view} status={status} dossier={dossier} runId={runId} />
     </VStack>
   );
   const right = (
     <VStack gap={4}>
-      <Tracker status={status} dossier={dossier} runId={runId} view={view} />
+      {dossier && <ReadyCard dossier={dossier} />}
+      <BalanceCard view={view} />
       <AskCard />
+      <Tracker status={status} dossier={dossier} runId={runId} view={view} />
     </VStack>
   );
   return (

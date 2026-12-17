@@ -17,6 +17,7 @@ import type { AuditQuery } from './store/index.ts';
 import type { ConsentScopes } from './types.ts';
 import { askBizziz } from './view/ask.ts';
 import { caseView, dossier, health, queue, runTrace, runView, snapshot } from './view/index.ts';
+import { portfolio } from './view/portfolio.ts';
 
 export { isOrchestratorError, OrchestratorError, type Actor, type Who } from './errors.ts';
 export type { OrchestratorOptions } from './context.ts';
@@ -106,6 +107,8 @@ export async function createOrchestrator(options: OrchestratorOptions = {}) {
       allow('cases', who);
       return queue(ctx, who);
     },
+    /** GET /portfolio: the RM's book with "Mức cần chú ý", most serious first [ASM §AppC-N1]. */
+    portfolio: (who: Who = 'rm') => portfolio(ctx, who),
     reset: (caseId?: string, who: Who = 'ops') => reset(ctx, caseId, who),
     /** Resolves when every background run and flag classification has settled. */
     idle: () => ctx.idle(),

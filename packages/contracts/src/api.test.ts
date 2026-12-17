@@ -15,8 +15,8 @@ describe('api contract', () => {
     expect(ApiError.parse(err)).toEqual(err);
   });
 
-  it('lists the 13 Contract endpoints (params split in GET and PUT) plus the 3 demo ones', () => {
-    expect(Object.keys(ENDPOINTS)).toHaveLength(17);
+  it('lists the 13 Contract endpoints (params split in GET and PUT), the 3 demo ones and the RM portfolio', () => {
+    expect(Object.keys(ENDPOINTS)).toHaveLength(18);
   });
 
   // [ASM §6.4-P2] nothing disburses, signs or approves a loan.

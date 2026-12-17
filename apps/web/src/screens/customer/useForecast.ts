@@ -37,6 +37,8 @@ export function viewOf(data: Health, h: string) {
     f,
     /** Step 2 indicators: margins, concentration (the plan's reasons and risks). */
     an: data.metrics,
+    /** The five common documents on file, each with who gets it [ASM §AppC-N6]. */
+    baseDocs: data.file?.docs ?? [],
     /** Labelled traced figures by key (b0, minB, need …), cleaned for the customer. */
     kpis: data.kpis.map((k) => ({ ...k, value: plainTrace(k.value, vi.app.caseRows) })),
     plain,

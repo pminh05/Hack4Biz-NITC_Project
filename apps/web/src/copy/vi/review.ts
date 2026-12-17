@@ -2,6 +2,17 @@
 export const review = {
   tabsLabel: 'Phần của hồ sơ',
   tabs: { health: 'Dòng tiền', reco: 'Khuyến nghị', docs: 'Giấy tờ', plan: 'Kế hoạch' },
+  /** The head of the page: why this case needs attention, the file, Bizziz's note, a way to each section. */
+  summary: {
+    title: 'Tóm tắt cho chuyên viên',
+    level: 'Mức cần chú ý',
+    file: 'Hồ sơ của khách',
+    fileCount: '{have}/{total} giấy tờ có sẵn hoặc ngân hàng tự lấy',
+    note: 'Bizziz ghi chú cho chuyên viên',
+    yourNote: 'Ghi chú của chuyên viên',
+    jump: 'Đi tới phần',
+    nav: { health: 'Dòng tiền', compare: 'Tài sản bảo đảm & nguồn trả nợ', reco: 'Phương án', docs: 'Giấy tờ', preview: 'Khách sẽ thấy' },
+  },
   wait: {
     none: 'Hồ sơ này chưa có bản phân tích. Khách cần đồng ý dữ liệu và kế toán kiểm số liệu trước.',
     consented: 'Khách đã đồng ý dữ liệu. Chờ kế toán kiểm số liệu và cho Bizziz chạy.',

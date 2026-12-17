@@ -71,6 +71,57 @@
         }
       }
     },
+    "/portfolio": {
+      "get": {
+        "operationId": "portfolio",
+        "x-roles": [
+          "rm"
+        ],
+        "parameters": [
+          {
+            "name": "X-Role",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Role"
+            },
+            "description": "Allowed: rm"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortfolioResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN_ROLE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "INVALID_INPUT",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/cases/{id}/consent": {
       "post": {
         "operationId": "consent",
@@ -1380,6 +1431,64 @@
         ],
         "additionalProperties": false
       },
+      "Attention": {
+        "type": "object",
+        "properties": {
+          "level": {
+            "$ref": "#/components/schemas/AttentionLevel"
+          },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AttentionReason"
+            }
+          },
+          "full": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "level",
+          "reasons",
+          "full"
+        ],
+        "additionalProperties": false
+      },
+      "AttentionLevel": {
+        "type": "string",
+        "enum": [
+          "call",
+          "watch",
+          "ok"
+        ]
+      },
+      "AttentionReason": {
+        "type": "object",
+        "properties": {
+          "k": {
+            "$ref": "#/components/schemas/ReasonKey"
+          },
+          "level": {
+            "$ref": "#/components/schemas/AttentionLevel"
+          },
+          "n": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TracedNumber"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "k",
+          "level",
+          "n"
+        ],
+        "additionalProperties": false
+      },
       "AuditEvent": {
         "type": "object",
         "properties": {
@@ -1848,6 +1957,21 @@
           "§AppA-10"
         ]
       },
+      "FileFacts": {
+        "type": "object",
+        "properties": {
+          "docs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DocItem"
+            }
+          }
+        },
+        "required": [
+          "docs"
+        ],
+        "additionalProperties": false
+      },
       "FlagBody": {
         "type": "object",
         "properties": {
@@ -2155,6 +2279,19 @@
             "anyOf": [
               {
                 "$ref": "#/components/schemas/LateScenario"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "file": {
+            "$ref": "#/components/schemas/FileFacts"
+          },
+          "attention": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Attention"
               },
               {
                 "type": "null"
@@ -2674,7 +2811,164 @@
         "additionalProperties": false
       },
       "Params": {
-        "$ref": "#/components/schemas/ParamsShape"
+        "type": "object",
+        "properties": {
+          "evalDate": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "submitDate": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              },
+              {
+                "type": "string",
+                "const": ""
+              }
+            ]
+          },
+          "bufferDays": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 60
+          },
+          "bufferMin": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 200000000
+          },
+          "minAmount": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 500000000
+          },
+          "loanCover": {
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 1
+          },
+          "partialCover": {
+            "type": "number",
+            "minimum": 0.2,
+            "maximum": 0.7
+          },
+          "structuralPP": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 0.05
+          },
+          "rateMode": {
+            "type": "string",
+            "enum": [
+              "cic",
+              "max"
+            ]
+          },
+          "cicFactor": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            ],
+            "items": false,
+            "minItems": 5,
+            "maxItems": 5
+          },
+          "youngBonus": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 0.3
+          },
+          "tenorRule": {
+            "type": "string",
+            "enum": [
+              "strict",
+              "soft"
+            ]
+          },
+          "revUnsecuredCap": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 8000000000
+          },
+          "minUseDays": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 30
+          },
+          "marketplaceDays": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 90
+          },
+          "callDays": {
+            "default": 7,
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 60
+          },
+          "watchDays": {
+            "default": 90,
+            "type": "integer",
+            "minimum": 30,
+            "maximum": 182
+          },
+          "w": {
+            "$ref": "#/components/schemas/Weights"
+          },
+          "wUrgent": {
+            "$ref": "#/components/schemas/Weights"
+          }
+        },
+        "required": [
+          "evalDate",
+          "submitDate",
+          "bufferDays",
+          "bufferMin",
+          "minAmount",
+          "loanCover",
+          "partialCover",
+          "structuralPP",
+          "rateMode",
+          "cicFactor",
+          "youngBonus",
+          "tenorRule",
+          "revUnsecuredCap",
+          "minUseDays",
+          "marketplaceDays",
+          "callDays",
+          "watchDays",
+          "w",
+          "wUrgent"
+        ],
+        "additionalProperties": false
       },
       "ParamsPatch": {
         "type": "object",
@@ -2794,6 +3088,16 @@
             "minimum": 1,
             "maximum": 90
           },
+          "callDays": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 60
+          },
+          "watchDays": {
+            "type": "integer",
+            "minimum": 30,
+            "maximum": 182
+          },
           "w": {
             "$ref": "#/components/schemas/Weights"
           },
@@ -2818,152 +3122,6 @@
         ],
         "additionalProperties": false
       },
-      "ParamsShape": {
-        "type": "object",
-        "properties": {
-          "evalDate": {
-            "type": "string",
-            "format": "date",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
-          },
-          "submitDate": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "date",
-                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
-              },
-              {
-                "type": "string",
-                "const": ""
-              }
-            ]
-          },
-          "bufferDays": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 60
-          },
-          "bufferMin": {
-            "type": "number",
-            "minimum": 0,
-            "maximum": 200000000
-          },
-          "minAmount": {
-            "type": "number",
-            "minimum": 0,
-            "maximum": 500000000
-          },
-          "loanCover": {
-            "type": "number",
-            "minimum": 0.5,
-            "maximum": 1
-          },
-          "partialCover": {
-            "type": "number",
-            "minimum": 0.2,
-            "maximum": 0.7
-          },
-          "structuralPP": {
-            "type": "number",
-            "minimum": 0,
-            "maximum": 0.05
-          },
-          "rateMode": {
-            "type": "string",
-            "enum": [
-              "cic",
-              "max"
-            ]
-          },
-          "cicFactor": {
-            "type": "array",
-            "prefixItems": [
-              {
-                "type": "number",
-                "minimum": 0,
-                "maximum": 1
-              },
-              {
-                "type": "number",
-                "minimum": 0,
-                "maximum": 1
-              },
-              {
-                "type": "number",
-                "minimum": 0,
-                "maximum": 1
-              },
-              {
-                "type": "number",
-                "minimum": 0,
-                "maximum": 1
-              },
-              {
-                "type": "number",
-                "minimum": 0,
-                "maximum": 1
-              }
-            ],
-            "items": false,
-            "minItems": 5,
-            "maxItems": 5
-          },
-          "youngBonus": {
-            "type": "number",
-            "minimum": 0,
-            "maximum": 0.3
-          },
-          "tenorRule": {
-            "type": "string",
-            "enum": [
-              "strict",
-              "soft"
-            ]
-          },
-          "revUnsecuredCap": {
-            "type": "number",
-            "minimum": 0,
-            "maximum": 8000000000
-          },
-          "minUseDays": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 30
-          },
-          "marketplaceDays": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 90
-          },
-          "w": {
-            "$ref": "#/components/schemas/Weights"
-          },
-          "wUrgent": {
-            "$ref": "#/components/schemas/Weights"
-          }
-        },
-        "required": [
-          "evalDate",
-          "submitDate",
-          "bufferDays",
-          "bufferMin",
-          "minAmount",
-          "loanCover",
-          "partialCover",
-          "structuralPP",
-          "rateMode",
-          "cicFactor",
-          "youngBonus",
-          "tenorRule",
-          "revUnsecuredCap",
-          "minUseDays",
-          "marketplaceDays",
-          "w",
-          "wUrgent"
-        ],
-        "additionalProperties": false
-      },
       "ParamsUpdateResponse": {
         "type": "object",
         "properties": {
@@ -2980,6 +3138,152 @@
         "required": [
           "params",
           "impact"
+        ],
+        "additionalProperties": false
+      },
+      "PortfolioResponse": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PortfolioRow"
+            }
+          },
+          "callDays": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "watchDays": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "rows",
+          "callDays",
+          "watchDays"
+        ],
+        "additionalProperties": false
+      },
+      "PortfolioRow": {
+        "type": "object",
+        "properties": {
+          "case_id": {
+            "type": "string"
+          },
+          "sme_id": {
+            "type": "string"
+          },
+          "loai_hinh": {
+            "type": "string"
+          },
+          "ma_nganh": {
+            "type": "string"
+          },
+          "nganh": {
+            "type": "string"
+          },
+          "tinh_thanh": {
+            "type": "string"
+          },
+          "pham_vi_tu_van": {
+            "$ref": "#/components/schemas/AdviceScope"
+          },
+          "rev12": {
+            "type": "number"
+          },
+          "status": {
+            "$ref": "#/components/schemas/CaseStatus"
+          },
+          "consented": {
+            "type": "boolean"
+          },
+          "type": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RecoType"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "need": {
+            "type": "number"
+          },
+          "shortFrom": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "attention": {
+            "$ref": "#/components/schemas/Attention"
+          },
+          "docs": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "have": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "total": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "have",
+                  "total"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "hasFlag": {
+            "type": "boolean"
+          },
+          "runId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "case_id",
+          "sme_id",
+          "loai_hinh",
+          "ma_nganh",
+          "nganh",
+          "tinh_thanh",
+          "pham_vi_tu_van",
+          "rev12",
+          "status",
+          "consented",
+          "type",
+          "need",
+          "shortFrom",
+          "attention",
+          "docs",
+          "hasFlag",
+          "runId"
         ],
         "additionalProperties": false
       },
@@ -3308,6 +3612,20 @@
           "runId"
         ],
         "additionalProperties": false
+      },
+      "ReasonKey": {
+        "type": "string",
+        "enum": [
+          "soon",
+          "overdue",
+          "cic",
+          "loss",
+          "later",
+          "docs",
+          "late",
+          "far",
+          "thin"
+        ]
       },
       "RecoType": {
         "type": "string",

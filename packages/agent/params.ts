@@ -1,6 +1,6 @@
 // ĐỀ XUẤT parameters of the method, in one place [ASM §5.3]. Values are DEFAULTS of ref/prototype/engine_body.js;
 // options and sources: docs/3. AGENT_REQUIREMENT.md section 9. Ranges and checks: Params in @biz/contracts.
-import { Params, type ParamsPatch } from '@biz/contracts';
+import { ATTENTION_DAYS, Params, type ParamsPatch } from '@biz/contracts';
 
 export const DEFAULTS: Params = {
   // Day 0 for disbursement (A-08): the dataset assessment date ngay_danh_gia. Team. [ASM §9]
@@ -33,6 +33,12 @@ export const DEFAULTS: Params = {
   minUseDays: 7,
   // Marketplace settles pending revenue in this many days (ASSUMPTION). Team. [ASM §AppA-9]
   marketplaceDays: 30,
+  // RM attention: cash runs out within 7 days = "Cần gọi ngay": only a file sent this week arrives in time, and 18 of
+  // the 25 products of financing_products pay out in 7 days or less (so_ngay_giai_ngan). 21 days was tried first:
+  // 330 of the 350 VPBank customers run short within it, so it told the RM nothing. Team. [ASM §AppC-N1] [ASM §AppC-N9]
+  callDays: ATTENTION_DAYS.callDays,
+  // Within 90 days (one quarter) = "Theo dõi"; later, or never in 26 weeks, = "Ổn". Team. [ASM §AppC-N1]
+  watchDays: ATTENTION_DAYS.watchDays,
   // Score weights: cover, cost, on time, tenor. recommendation-logic, re-split by the team. [ASM §6.2-Evaluate]
   w: { cover: 0.34, cost: 0.36, time: 0.16, tenor: 0.14 },
   // Weights when cash is needed within 4 days and the owner cannot bridge any day. Team. [ASM §6.2-Evaluate]

@@ -83,11 +83,13 @@ test('borrow (SME0009): the offer, then the documents with "Đã có rồi"', as
   expect(screen.getByText('Nộp hồ sơ trước 15/12/2026 để tiền về trước khoản chi lớn 25/12/2026.')).toBeTruthy();
   expect(screen.getByText('Dùng hạn mức vốn lưu động đang có')).toBeTruthy();
   plainOnly();
-  follow('Chuẩn bị giấy tờ · còn thiếu 4', '/app/docs');
+  // The bank gets the account statements itself: not the customer's to bring [ASM §AppC-N6].
+  follow('Chuẩn bị giấy tờ · còn thiếu 3', '/app/docs');
   expect(await screen.findByRole('heading', { name: 'Giấy tờ cần chuẩn bị' })).toBeTruthy();
-  expect(screen.getAllByText('Đã có 3/7').length).toBeGreaterThan(0);
+  expect(screen.getAllByText('Đã có 4/7').length).toBeGreaterThan(0);
+  expect(screen.getAllByRole('button', { name: 'Đã có rồi' })).toHaveLength(3);
   fireEvent.click(screen.getAllByRole('button', { name: 'Đã có rồi' })[0]!);
-  expect((await screen.findAllByText('Đã có 4/7')).length).toBeGreaterThan(0);
+  expect((await screen.findAllByText('Đã có 5/7')).length).toBeGreaterThan(0);
   plainOnly();
 });
 

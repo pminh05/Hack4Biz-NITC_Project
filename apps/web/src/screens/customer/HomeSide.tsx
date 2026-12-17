@@ -1,7 +1,9 @@
 import type { CaseStatus, DossierResponse } from '@biz/contracts';
 import type { z } from 'zod';
+import { useState } from 'react';
 import { Button } from '@astryxdesign/core/Button';
 import { Card } from '@astryxdesign/core/Card';
+import { Collapsible } from '@astryxdesign/core/Collapsible';
 import { HStack } from '@astryxdesign/core/HStack';
 import { Step, Stepper } from '@astryxdesign/core/Stepper';
 import { Text } from '@astryxdesign/core/Text';
@@ -40,8 +42,12 @@ function useLastStep(dossier: Dossier | null, view: ForecastView): string {
   return missing ? fill(copy.prepMissing, { n: missing }) : copy.prepAll;
 }
 
-/** Five steps from consent to preparing the plan; the RM step waits in saffron [ASM §6.4-P1]. */
+/**
+ * Five steps from consent to preparing the plan; the RM step waits in saffron [ASM §6.4-P1]. Folded at the
+ * bottom of Tổng quan: the file card says what to do, this only says where the advice is.
+ */
 export function Tracker({ status, dossier, runId, view }: { status: CaseStatus; dossier: Dossier | null; runId: string | null; view: ForecastView }) {
+  const [isOpen, setOpen] = useState(false);
   const { item, caseId } = useCase();
   const { h } = usePersona();
   const run = useApiData('run', runId ? { params: { runId }, query: { caseId } } : null);
@@ -60,16 +66,25 @@ export function Tracker({ status, dossier, runId, view }: { status: CaseStatus; 
     },
   ];
   const active = steps.findIndex((s) => s.state !== 'success');
+  const now = steps[active < 0 ? steps.length - 1 : active]!;
   return (
-    <Card padding={5}>
-      <VStack gap={3}>
-        <Text size="lg" weight="semibold">{copy.tracker}</Text>
+    <Card padding={4}>
+      <Collapsible
+        isOpen={isOpen}
+        onOpenChange={setOpen}
+        trigger={
+          <VStack gap={0}>
+            <Text weight="semibold">{copy.tracker}</Text>
+            <Text type="supporting" color="secondary">{isOpen ? copy.trackerOpen : `${now.label}: ${now.sub}`}</Text>
+          </VStack>
+        }
+      >
         <Stepper activeStep={active < 0 ? steps.length : active} orientation="vertical" indicatorPosition="on-track" density="compact" label={copy.tracker}>
           {steps.map((s, i) => (
             <Step key={s.label} step={i} label={s.label} description={s.sub} status={s.state} isDisabled={i > active && !s.state} />
           ))}
         </Stepper>
-      </VStack>
+      </Collapsible>
     </Card>
   );
 }

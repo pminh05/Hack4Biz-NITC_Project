@@ -3,6 +3,7 @@
 // numbers, shown after the run. Each call reads one case [ASM §Crit-Penalty].
 import { listCases } from '@biz/data';
 import { Role, type Atom, type CaseStatus } from '@biz/contracts';
+import { attention } from '../../attention/index.ts';
 import { caseContext, forecast, metrics } from '../../steps/index.ts';
 import { ownRows } from '../../steps/values.ts';
 import { checkCase, requireConsent } from '../consent/index.ts';
@@ -76,9 +77,19 @@ async function healthOf(ctx: Ctx, st: CaseState, role: Role): Promise<Health | n
   const o = st.doneRunId ? await outputs(ctx.store, st.doneRunId) : null;
   if (!o) return null;
   const r = o.result;
-  const out = { caseId: st.caseId, runId: st.doneRunId!, forecast: r.cf, metrics: r.an, causes: r.causes, kpis: healthKpis(r), bufferDays: bufferDays(r), assumptions: assumptions(r), explanation: o.explanation };
-  // The late-payment scenario is the RM's risk reading, not the customer's figures.
-  return isSme(role) ? forCustomer({ ...out, late: null }, r.cf.weeks) : { ...out, late: lateScenario(r) };
+  // [ASM §AppC-N6] the common documents on file, each with who gets it: the customer's file before review.
+  const common = r.docs.filter((d) => d.kind === 'Chung');
+  const out = {
+    caseId: st.caseId, runId: st.doneRunId!, forecast: r.cf, metrics: r.an, causes: r.causes, kpis: healthKpis(r), bufferDays: bufferDays(r),
+    file: { docs: common }, assumptions: assumptions(r), explanation: o.explanation,
+  };
+  // The late-payment scenario and the attention level are the RM's reading, not the customer's figures.
+  if (isSme(role)) return forCustomer({ ...out, late: null, attention: null }, r.cf.weeks);
+  const late = lateScenario(r);
+  const P = await ctx.params();
+  const docs = { have: common.filter((d) => d.have).length, total: common.length };
+  const level = attention({ c: r.c, cf: r.cf, P: { evalDate: r.P.evalDate, callDays: P.callDays, watchDays: P.watchDays }, docs, run: { an: r.an, late } });
+  return { ...out, late, attention: level };
 }
 
 async function dossierOf(ctx: Ctx, st: CaseState, role: Role): Promise<Dossier | null> {

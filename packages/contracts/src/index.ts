@@ -4,6 +4,7 @@ export * from './role.ts';
 export * from './status.ts';
 export * from './params.ts';
 export * from './steps.ts';
+export * from './attention.ts';
 export * from './llm.ts';
 export * from './trace.ts';
 export * from './api.ts';

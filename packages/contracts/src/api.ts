@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { Attention, FileFacts, PortfolioResponse } from './attention.ts';
 import { CaseSummary } from './case.ts';
 import { AskAnswer, DossierDraft, HealthExplanation } from './llm.ts';
 import { TracedItem, TracedNumber } from './number.ts';
@@ -93,6 +94,10 @@ export const HealthResponse = z.object({
   bufferDays: TracedNumber.nullable().optional(),
   /** RM only: what late customer payments would do; null for the SME side or without a paid-invoice history. */
   late: LateScenario.nullable().optional(),
+  /** The common documents on file and who gets each one: the customer's "Hồ sơ" before review [ASM §AppC-N6]. */
+  file: FileFacts.optional(),
+  /** RM only: "Mức cần chú ý" and its reasons [ASM §AppC-N1]; null for the SME side. */
+  attention: Attention.nullable().optional(),
   assumptions: z.array(z.string()),
   explanation: HealthExplanation.nullable(),
 });
@@ -214,6 +219,7 @@ export const ENDPOINTS = {
   audit: { method: 'GET', path: '/audit', roles: ['ops', 'rm'], query: AuditQuery, response: AuditResponse },
   selftest: { method: 'GET', path: '/selftest', roles: ['ops'], response: SelfTestResponse },
   cases: { method: 'GET', path: '/cases', roles: ALL, response: CasesResponse },
+  portfolio: { method: 'GET', path: '/portfolio', roles: ['rm'], response: PortfolioResponse },
   trace: { method: 'GET', path: '/runs/{runId}/trace', roles: ['ops', 'rm'], params: RunIdParam, response: RunTrace },
   demoReset: { method: 'POST', path: '/demo/reset', roles: ALL, body: DemoResetBody, response: DemoResetResponse },
 } as const satisfies Record<string, Endpoint>;

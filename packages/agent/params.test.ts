@@ -6,7 +6,10 @@ import { prototype } from './src/steps/test-support.ts';
 describe('params', () => {
   // [ASM §5.3] the ĐỀ XUẤT values are the prototype's and pass the contract's ranges.
   it('DEFAULTS equal the prototype and parse with Params', () => {
-    expect(DEFAULTS).toEqual(prototype().DEFAULTS);
+    // The RM attention thresholds are this port's own: the prototype has no portfolio [ASM §AppC-N1].
+    const { callDays, watchDays, ...engine } = DEFAULTS;
+    expect(engine).toEqual(prototype().DEFAULTS);
+    expect([callDays, watchDays]).toEqual([7, 90]);
     expect(Params.parse(DEFAULTS)).toEqual(DEFAULTS);
   });
 

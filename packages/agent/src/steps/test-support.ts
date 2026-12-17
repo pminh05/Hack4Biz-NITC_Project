@@ -25,9 +25,12 @@ export function practice(file: string): Record<string, string>[] {
   });
 }
 
-/** A copy without the `traced` records this port adds, to compare with the prototype's output. */
+/** Keys this port adds that the prototype does not have: traced figures, and the RM attention thresholds in P. */
+const ADDED = new Set(['traced', 'callDays', 'watchDays']);
+
+/** A copy without the keys this port adds, to compare with the prototype's output. */
 export function withoutTraced(x: unknown): unknown {
   if (Array.isArray(x)) return x.map(withoutTraced);
   if (!x || typeof x !== 'object') return x;
-  return Object.fromEntries(Object.entries(x).filter(([k]) => k !== 'traced').map(([k, v]) => [k, withoutTraced(v)]));
+  return Object.fromEntries(Object.entries(x).filter(([k]) => !ADDED.has(k)).map(([k, v]) => [k, withoutTraced(v)]));
 }

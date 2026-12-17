@@ -12,6 +12,13 @@ describe('Params', () => {
     expect(Params.safeParse(DEFAULTS).error?.issues ?? []).toEqual([]);
   });
 
+  // [ASM §AppC-N1] the RM thresholds: a full set without them reads 7 and 90 days; a patch never fills them.
+  it('fills the attention thresholds on a full set, never on a patch', () => {
+    expect(Params.parse(DEFAULTS)).toMatchObject({ callDays: 7, watchDays: 90 });
+    expect(ParamsPatch.parse({ bufferDays: 21 })).toEqual({ bufferDays: 21 });
+    expect(withOver({ callDays: 90, watchDays: 90 }).success).toBe(false);
+  });
+
   // Every option of the prototype ops screen (main_logic.js, opsP.params) must be inside the ranges.
   it.each([
     ['bufferDays', [7, 14, 21, 30]],
