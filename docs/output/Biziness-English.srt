@@ -1,0 +1,289 @@
+1
+00:00:00,400 --> 00:00:04,330
+The order is signed.
+
+2
+00:00:05,000 --> 00:00:07,880
+The factory must pay
+for fabric in December.
+
+3
+00:00:08,000 --> 00:00:11,097
+Its customer pays in March.
+
+4
+00:00:11,400 --> 00:00:15,330
+What keeps production moving until then?
+
+5
+00:00:16,000 --> 00:00:22,725
+Meet Biziness, a working capital advisor
+for small businesses and their banks.
+
+6
+00:00:23,000 --> 00:00:27,080
+Sometimes it’s financing. Sometimes
+it’s collecting an overdue invoice.
+
+7
+00:00:27,200 --> 00:00:29,880
+A few days can change everything.
+
+8
+00:00:30,000 --> 00:00:33,252
+Take this distributor in Dong Nai.
+
+9
+00:00:33,600 --> 00:00:38,880
+It needs inventory before a major
+payment on December twenty-fifth.
+
+10
+00:00:39,000 --> 00:00:44,880
+The owner authorizes access to bank
+records, invoices and credit information.
+
+11
+00:00:45,000 --> 00:00:51,330
+The accountant checks the figures against
+their sources and starts the forecast.
+
+12
+00:00:52,000 --> 00:00:56,880
+Each week, we add expected
+receipts and subtract payments.
+
+13
+00:00:57,000 --> 00:01:01,874
+The balance turns negative in the week
+of December twenty-fourth.
+
+14
+00:01:02,000 --> 00:01:05,780
+It stays negative through
+April twenty-first.
+
+15
+00:01:05,900 --> 00:01:09,880
+The shortfall reaches 4.96 billion dong.
+
+16
+00:01:10,000 --> 00:01:14,880
+A separate cash reserve brings
+the target to 5.31 billion.
+
+17
+00:01:15,000 --> 00:01:20,880
+The owner can see the forecast.
+The recommendation is still locked.
+
+18
+00:01:21,000 --> 00:01:27,330
+A relationship manager checks the evidence
+and the wording the owner will see.
+
+19
+00:01:28,000 --> 00:01:32,638
+Only after review does the advice
+appear. The bank makes any
+
+20
+00:01:32,678 --> 00:01:34,880
+lending decision separately.
+
+21
+00:01:35,000 --> 00:01:41,880
+MB’s secured option meets the target
+at an estimated cost of 247 million dong.
+
+22
+00:01:42,000 --> 00:01:46,880
+That’s about 38 million less
+than the VPBank alternative.
+
+23
+00:01:47,000 --> 00:01:53,880
+At an annual rate of 9.7% or less,
+VPBank could be the better choice.
+
+24
+00:01:54,000 --> 00:01:57,880
+Repayment depends on cash
+recovering in April.
+
+25
+00:01:58,000 --> 00:02:02,880
+The owner needs to complete
+the paperwork before December fifteenth.
+
+26
+00:02:03,000 --> 00:02:06,880
+This mechanical workshop
+has a different problem.
+
+27
+00:02:07,000 --> 00:02:11,281
+A major customer still owes
+it money, and a payment is
+
+28
+00:02:11,321 --> 00:02:13,501
+due on December nineteenth.
+
+29
+00:02:14,000 --> 00:02:18,815
+Here the advisor compares
+only VPBank products.
+
+30
+00:02:19,000 --> 00:02:23,858
+The outstanding invoices can
+support domestic factoring.
+
+31
+00:02:24,000 --> 00:02:29,459
+That option ranks first
+at about 4.04 billion dong.
+
+32
+00:02:30,000 --> 00:02:36,330
+The owner can also ask customers
+to pay sooner and compare the cost.
+
+33
+00:02:37,000 --> 00:02:41,880
+Now consider a logistics company
+with a persistent cash shortage.
+
+34
+00:02:42,000 --> 00:02:45,880
+Six products pass the eligibility checks.
+
+35
+00:02:46,000 --> 00:02:49,130
+Which one should it choose?
+
+36
+00:02:49,800 --> 00:02:52,802
+None of them, for now.
+
+37
+00:02:53,000 --> 00:02:57,388
+For every hundred dong in revenue,
+the company keeps about
+
+38
+00:02:57,428 --> 00:02:59,280
+fifteen in gross profit.
+
+39
+00:02:59,400 --> 00:03:02,880
+It spends over twenty-five on operations.
+
+40
+00:03:03,000 --> 00:03:06,412
+The balance never recovers
+during the forecast.
+
+41
+00:03:06,452 --> 00:03:08,880
+Borrowing would add another cost.
+
+42
+00:03:09,000 --> 00:03:14,880
+Instead, collect an overdue invoice
+and ask a supplier for more time.
+
+43
+00:03:15,000 --> 00:03:17,880
+Back to the garment factory.
+
+44
+00:03:18,000 --> 00:03:22,880
+It’s already using over ninety-nine
+percent of its credit line.
+
+45
+00:03:23,000 --> 00:03:27,880
+Apply early, and the recommendation
+is purchase order financing.
+
+46
+00:03:28,000 --> 00:03:31,880
+The amount is 3.89 billion dong.
+
+47
+00:03:32,000 --> 00:03:36,479
+The repayment source is
+the payment due on March eighth
+
+48
+00:03:36,519 --> 00:03:39,330
+for the order we saw at the start.
+
+49
+00:03:40,000 --> 00:03:42,880
+Now change just one thing.
+
+50
+00:03:43,000 --> 00:03:47,880
+The accountant enters December
+fifteenth as the application date.
+
+51
+00:03:48,000 --> 00:03:51,880
+The fabric bill is still
+due on the twenty-third.
+
+52
+00:03:52,000 --> 00:03:55,880
+Purchase order financing
+would arrive too late.
+
+53
+00:03:56,000 --> 00:04:00,280
+The revolving facility covers
+only two billion dong.
+
+54
+00:04:00,400 --> 00:04:04,880
+That leaves 1.89 billion
+to find elsewhere.
+
+55
+00:04:05,000 --> 00:04:09,880
+Start early, or ask the supplier
+for a later payment date.
+
+56
+00:04:10,000 --> 00:04:14,082
+The owner can ask why
+this option was chosen.
+
+57
+00:04:14,500 --> 00:04:19,880
+Here, Bizziz uses a sample
+response to explain the result.
+
+58
+00:04:20,000 --> 00:04:25,880
+The figures come from calculations
+in code. The owner can check them here.
+
+59
+00:04:26,000 --> 00:04:29,813
+The relationship manager
+can trace the advice back
+
+60
+00:04:29,853 --> 00:04:32,330
+to its inputs before sharing it.
+
+61
+00:04:33,000 --> 00:04:38,330
+Biziness. See the gap
+before the bill comes due.
+
+62
+00:04:39,000 --> 00:04:44,330
+Recorded on commit 6841be1.
