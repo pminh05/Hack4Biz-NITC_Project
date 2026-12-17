@@ -12,12 +12,12 @@ import { BLANK, fenceMask, hintMask, includeOf, VAR } from './text.ts';
 export const MAX_SLIDES = 10; // [ASM §8-D1]
 const IMAGE = /!\[[^\]]*\]\((<[^>]*>|[^)\s]+)(?:\s+"[^"]*")?\)|<img[^>]*\ssrc="([^"]+)"/g;
 
-/** final/ files that replace an export (README.md and dot files never do). */
+/** final/ files that replace an export (README.md and dot files never do; a .md there is a submission's text, final.ts). */
 export function finalFiles(dir: string): { file: string; code: string; out: string }[] {
   const d = join(dir, 'final');
   if (!existsSync(d)) return [];
   return readdirSync(d, { withFileTypes: true })
-    .filter((e) => e.isFile() && e.name.toLowerCase() !== 'readme.md')
+    .filter((e) => e.isFile() && !/\.md$/i.test(e.name))
     .flatMap((e) => {
       const t = finalTarget(e.name);
       return t ? [{ file: join(d, e.name), ...t }] : [];

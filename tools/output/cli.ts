@@ -1,10 +1,12 @@
-// `pnpm output [CODE…] [--final] [--dir <folder>]`, `pnpm output:check [--final]`, `pnpm output:screens`.
+// `pnpm output [CODE…] [--final] [--dir <folder>]`, `pnpm output:final [CODE…] [--final]`, `pnpm output:check [--final]`,
+// `pnpm output:screens`.
 // How the team uses it: docs/output/README.md. The 11 deliverables: [ASM §8].
-import { copyFileSync, existsSync, mkdirSync, readdirSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { check, report } from './check.ts';
 import { exportAll } from './export.ts';
+import { buildSubmissions, checkSubmissions, filterSubmissions, submissionIssues, submissions } from './final.ts';
 import { loadProject, syncAll } from './project.ts';
 import { filterSources } from './sources.ts';
 
@@ -35,16 +37,36 @@ async function main(): Promise<number> {
   if (!existsSync(dir)) throw new Error(`Không có thư mục ${dir}`);
   if (cmd === 'check') {
     const p = loadProject(root, dir);
-    return report(check(p, filterSources(p.sources, codes)), final) ? 1 : 0;
+    const issues = [...check(p, filterSources(p.sources, codes)), ...checkSubmissions(p, filterSubmissions(submissions(dir), codes))];
+    return report(issues, final) ? 1 : 0;
   }
-  if (cmd !== 'export') throw new Error(`Lệnh không có: ${cmd}. Dùng export, check hoặc screens.`);
+  if (cmd === 'final') {
+    // The submission PDFs: final/<code> <Name>.md → final/<code> <Name>.pdf. Rule breaks stop it; a blank prints
+    // highlighted (a draft to read), and stops it only with --final.
+    const p = loadProject(root, dir);
+    const subs = filterSubmissions(submissions(dir), codes);
+    if (!subs.length) throw new Error(`Không có bản nộp .md nào trong ${show(join(dir, 'final'))}${codes.length ? ` khớp ${codes.join(' ')}` : ''}`);
+    const issues = subs.flatMap((s) => submissionIssues(s.name, readFileSync(s.file, 'utf8'), p.vars, dir));
+    if (issues.some((i) => i.level === 'error' || (final && i.level === 'strict'))) {
+      report(issues, final);
+      console.log('\nChưa in. Sửa các lỗi trên trong file .md của final/ rồi chạy lại.');
+      return 1;
+    }
+    const { written, issues: met } = await buildSubmissions(p, subs);
+    const errors = report([...issues, ...met], final);
+    console.log(`\nĐã in ${written.length} PDF:`);
+    for (const w of written) console.log(`  ${show(w)}`);
+    if (issues.some((i) => i.level === 'strict')) console.log('Ô [ĐIỀN] còn lại được tô vàng trong PDF. Điền hết rồi mới nộp.');
+    return errors ? 1 : 0;
+  }
+  if (cmd !== 'export') throw new Error(`Lệnh không có: ${cmd}. Dùng export, final, check hoặc screens.`);
 
   const changed = syncAll(loadProject(root, dir));
   if (changed.length) console.log(`Đồng bộ phần tự sinh: ${changed.join(', ')}`);
   const p = loadProject(root, dir); // reread after sync
   const sources = filterSources(p.sources, codes);
   if (!sources.length) throw new Error(`Không có file nào khớp ${codes.join(' ')}`);
-  const issues = check(p, sources);
+  const issues = [...check(p, sources), ...checkSubmissions(p, filterSubmissions(submissions(dir), codes))];
   if (final && issues.some((i) => i.level === 'error' || i.level === 'strict')) {
     report(issues, true);
     console.log('\n--final: chưa xuất. Sửa các lỗi trên rồi chạy lại.');

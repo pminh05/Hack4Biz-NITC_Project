@@ -58,7 +58,8 @@ describe('BUSINESS_CASE.md', () => {
     expect(v['bc.capex.base']).toBe('1.800');
     expect(v['bc.roi.base']).toBe('166,7%');
     expect(v['bc.payback.base']).toBe('19,7 tháng');
-    expect(v['bc.payback.low']).toBe('không hoàn vốn');
+    expect(v['bc.payback.low']).toBe('[ĐIỀN: business case, kịch bản thấp]'); // a blank input, not a figure computed with 0
+    expect(v['bc.capex.low']).toBe('[ĐIỀN: business case, kịch bản thấp]');
     expect(v['bc.discount_rate']).toBe('12%');
     expect(resultsTable(bc)).toContain('| NPV (chiết khấu 12%) | ');
   });

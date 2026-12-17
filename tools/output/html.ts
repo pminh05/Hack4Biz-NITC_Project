@@ -5,9 +5,9 @@ import type { RenderOpts } from './docx.ts';
 import { loadImage } from './images.ts';
 import { BORDER, BRAND, CODE_FILL, CODE_FONT, FONT, HEADER_FILL, MARK, MUTED, TEXT } from './theme.ts';
 
-const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+export const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-function toHtml(md: string, o: RenderOpts, inline = false): string {
+export function toHtml(md: string, o: RenderOpts, inline = false): string {
   const m = new Marked({
     gfm: true,
     renderer: {

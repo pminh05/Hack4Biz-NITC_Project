@@ -59,6 +59,9 @@ const RENDER = `async ({ id, code }) => {
   }
 }`;
 
+/** Chromium header and footer templates (inline styles, images as data: URLs) and the page margins they need. */
+export type A4Frame = { header: string; footer: string; top: string; bottom: string };
+
 const FOOTER = `<div style="width:100%;font-family:${FONT};font-size:8px;color:#${MUTED};text-align:center"><span class="pageNumber"></span> / <span class="totalPages"></span></div>`;
 
 export class Printer {
@@ -104,8 +107,8 @@ export class Printer {
     return { ...r, png };
   }
 
-  /** Prints a page of html.ts to PDF: A4 with page numbers, or 1280×720 slides. */
-  async pdf(html: string, file: string, slides: boolean): Promise<void> {
+  /** Prints a page of html.ts to PDF: A4 with page numbers, or 1280×720 slides. `a4` replaces the A4 header and footer. */
+  async pdf(html: string, file: string, slides: boolean, a4?: A4Frame): Promise<void> {
     const page = await (await this.context()).newPage();
     try {
       if (slides) await page.setViewportSize({ width: 1280, height: 720 });
@@ -119,10 +122,10 @@ export class Printer {
           path: file,
           format: 'A4',
           printBackground: true,
-          margin: { top: '16mm', bottom: '18mm', left: '16mm', right: '16mm' },
+          margin: { top: a4?.top ?? '16mm', bottom: a4?.bottom ?? '18mm', left: '16mm', right: '16mm' },
           displayHeaderFooter: true,
-          headerTemplate: '<span></span>',
-          footerTemplate: FOOTER,
+          headerTemplate: a4?.header ?? '<span></span>',
+          footerTemplate: a4?.footer ?? FOOTER,
         });
     } finally {
       await page.close();

@@ -125,12 +125,15 @@ export function bcVars(bc: BusinessCase): Record<string, string> {
     'bc.adoption': bc.adoption.map(pct).join(', '),
     'bc.unit': bc.unit,
   };
-  for (const s of SCENARIOS) {
+  SCENARIOS.forEach((s, i) => {
     const r = bc.results[s];
-    for (const k of ['capex', 'opex', 'benefit', 'total', 'net', 'npv'] as const) v[`bc.${k}.${s}`] = fmt(r[k]);
-    v[`bc.roi.${s}`] = fmtRoi(r.roi);
-    v[`bc.payback.${s}`] = fmtPayback(r.payback);
-  }
+    // An input still blank in this scenario counts as 0 in the sums: the figures would mislead, so they stay a blank.
+    const open = !bc.rows.length || bc.rows.some((row) => parseNumber(row.cells[2 + i] ?? '') === null);
+    const show = (f: string) => (open ? `[ĐIỀN: business case, kịch bản ${SCENARIO_VI[s].toLowerCase()}]` : f);
+    for (const k of ['capex', 'opex', 'benefit', 'total', 'net', 'npv'] as const) v[`bc.${k}.${s}`] = show(fmt(r[k]));
+    v[`bc.roi.${s}`] = show(fmtRoi(r.roi));
+    v[`bc.payback.${s}`] = show(fmtPayback(r.payback));
+  });
   return v;
 }
 

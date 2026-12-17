@@ -18,6 +18,7 @@
     "db:check": "tsx tools/db.ts check",
     "build:vercel": "tsx tools/build-vercel.ts",
     "output": "tsx tools/output/cli.ts export",
+    "output:final": "tsx tools/output/cli.ts final",
     "output:check": "tsx tools/output/cli.ts check",
     "output:screens": "tsx tools/output/cli.ts screens"
   },
