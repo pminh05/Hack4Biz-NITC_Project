@@ -3,9 +3,10 @@
 // name): cases go by the persona of vi.demo.cases, products by their catalogue name.
 // The rail, its user card and the five protections live in vi.shell.
 export const consoleCopy = {
-  items: { queue: 'Danh mục khách hàng', case: 'Hồ sơ đang mở', params: 'Tham số', tests: 'Kiểm thử và bảo vệ', log: 'Nhật ký', trace: 'Dấu vết agent' },
+  items: { overview: 'Tổng quan', queue: 'Danh mục khách hàng', case: 'Hồ sơ đang mở', params: 'Tham số', tests: 'Kiểm thử và bảo vệ', log: 'Nhật ký', trace: 'Dấu vết agent' },
   // Page header of each screen (crumb, title, one line). `code` is no longer shown; kept empty for the type.
   heads: {
+    overview: { crumb: 'Tổng quan', title: 'Hôm nay cần làm gì', sub: 'Khách VPBank nào sắp thiếu tiền, vào tuần nào, ngành nào, và hồ sơ nào đang chờ anh duyệt. Bấm vào biểu đồ để lọc.', code: '' },
     queue: { crumb: 'Danh mục', title: 'Danh mục khách hàng', sub: 'Khách VPBank xếp theo mức cần chú ý. Hồ sơ chờ duyệt lên đầu; khách chỉ thấy lời tư vấn sau khi chuyên viên duyệt.', code: '' },
     case: { crumb: 'Danh mục', title: 'Duyệt lời tư vấn', sub: 'Đọc dòng tiền, khuyến nghị và giấy tờ, rồi duyệt hoặc trả lại cho Bizziz.', code: '' },
     params: { crumb: 'Vận hành', title: 'Tham số', sub: 'Đổi một tham số, cả 7 hồ sơ tính lại ngay.', code: '' },
@@ -90,6 +91,56 @@ export const consoleCopy = {
     noShort: '—',
     noFile: 'Chưa chia sẻ',
     file: '{have}/{total} giấy tờ',
+  },
+  /** RM › Tổng quan: the day's work from the portfolio, by attention level, week and industry. */
+  overview: {
+    asOf: 'Số liệu ngày {date} · {n} khách',
+    filters: 'Lọc tổng quan',
+    allIndustries: 'Tất cả ngành',
+    allProvinces: 'Tất cả tỉnh',
+    industry: 'Ngành',
+    province: 'Tỉnh, thành',
+    weekChip: 'Thiếu từ tuần {range}',
+    clear: 'Bỏ lọc',
+    clearOne: 'Bỏ lọc {what}',
+    tiles: {
+      call: ['Cần gọi ngay', 'Thiếu tiền trong {n} ngày, hoặc nợ quá hạn, CIC xấu, đang lỗ'],
+      watch: ['Theo dõi', 'Thiếu tiền trong {n} ngày, hoặc thiếu giấy tờ'],
+      pending: ['Chờ duyệt', 'Bizziz đã soạn lời tư vấn, khách chưa thấy'],
+      need: ['Khách cần chuẩn bị', 'Tổng của {n} khách sẽ thiếu tiền trong 26 tuần'],
+    },
+    tileOpen: (label: string) => `Mở danh mục: ${label}`,
+    weeks: {
+      title: 'Khi nào khách bắt đầu thiếu tiền',
+      sub: 'Xếp theo tuần đầu tiên số dư của khách xuống dưới 0. Bấm một cột để lọc cả trang theo tuần đó.',
+      metricLabel: 'Đếm theo',
+      metrics: { n: 'Số khách', need: 'Số tiền cần' },
+      noShort: '{n} khách không thiếu tiền trong 26 tuần tới.',
+      tipCount: '{n} khách',
+      tipNeed: 'Cần chuẩn bị',
+      tipTop: 'Nhiều nhất: {name} ({n})',
+      tipClick: 'Bấm để lọc theo tuần này',
+      aria: 'Số khách bắt đầu thiếu tiền theo từng tuần, chia theo mức cần chú ý',
+    },
+    industries: {
+      title: 'Mức cần chú ý theo ngành',
+      sub: 'Ngành nhiều khách cần gọi xếp trên. Bấm một ngành để lọc.',
+      aria: 'Số khách mỗi ngành theo mức cần chú ý',
+      tipNeed: 'Cần chuẩn bị',
+      tipClick: 'Bấm để lọc theo ngành này',
+    },
+    pending: {
+      title: 'Hồ sơ chờ duyệt',
+      sub: 'Khách chỉ thấy lời tư vấn sau khi anh duyệt.',
+      empty: 'Không có hồ sơ nào chờ duyệt.',
+    },
+    calls: {
+      title: 'Nên gọi trước',
+      sub: 'Mức nặng nhất, thiếu sớm nhất, rồi số tiền lớn nhất.',
+      empty: 'Không có khách nào cần gọi trong phạm vi đang lọc.',
+      all: 'Xem cả {n} khách trong danh mục',
+    },
+    cols: { who: 'Khách', level: 'Mức', reason: 'Lý do chính', need: 'Cần', action: '' },
   },
   /** "Mức cần chú ý": named reasons, the most serious one sets the level; never a credit rating [ASM §AppC-N12]. */
   attention: {

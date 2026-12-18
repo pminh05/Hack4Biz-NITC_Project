@@ -16,8 +16,8 @@ import { usePhoneApp } from '../../lib/persona.ts';
 import { fill, tpl } from '../../lib/tpl.tsx';
 import { Bizziz, stateFor } from '../../parts/Bizziz.ts';
 import { Num } from '../../parts/Num.tsx';
+import { CashFlowChart } from '../../parts/charts/CashFlowChart.tsx';
 import { Callout, Figure, Ink, type Tone } from './bits.tsx';
-import { CashChart } from './CashChart.tsx';
 import { LoadError, Loading, Locked } from './States.tsx';
 import { useForecast, type ForecastView } from './useForecast.ts';
 import { WeekList } from './WeekList.tsx';
@@ -54,25 +54,6 @@ function Tiles({ view, isPhone }: { view: ForecastView; isPhone: boolean }) {
   );
 }
 
-/** Legend swatches drawn like the chart's marks. */
-function Legend() {
-  const marks = [
-    <line key="l" x1="0" x2="16" y1="6" y2="6" stroke="var(--color-text-primary)" strokeWidth="2" />,
-    <line key="b" x1="0" x2="16" y1="6" y2="6" stroke="var(--color-text-info)" strokeWidth="2" strokeDasharray="4 3" />,
-    <rect key="n" x="2" y="0" width="12" height="12" rx="3" fill="var(--vona-chart-outflow)" fillOpacity={0.38} />,
-  ];
-  return (
-    <HStack gap={3} wrap="wrap" aria-hidden>
-      {copy.legend.map((t, i) => (
-        <HStack key={t} gap={1.5} vAlign="center">
-          <svg viewBox="0 0 16 12" width="16" height="12">{marks[i]}</svg>
-          <Text type="supporting" color="secondary">{t}</Text>
-        </HStack>
-      ))}
-    </HStack>
-  );
-}
-
 /** Bizziz's one-line reading of the chart: the lowest week, the main cause, the big payment. */
 function Insight({ view }: { view: ForecastView }) {
   const { f, plain, causes } = view;
@@ -104,11 +85,17 @@ export function Cash() {
         <Text color="secondary">{fill(copy.range, { from: dmy(view.assess), to: dmy(last?.end) })}</Text>
       </VStack>
       <Tiles view={view} isPhone={isPhone} />
-      <Card padding={4}>
-        <VStack gap={3}>
-          <Legend />
-          <CashChart view={view} isPhone={isPhone} />
-        </VStack>
+      <Card padding={isPhone ? 3 : 5}>
+        <CashFlowChart
+          weeks={view.f.weeks}
+          b0={view.f.b0}
+          buffer={view.f.buffer}
+          minWeek={view.f.minWeek}
+          critical={view.f.critical}
+          isPhone={isPhone}
+          label={fill(copy.chartAria, { low: short(view.f.minB), range: view.plain.wkRange(view.f.minWeek), buffer: short(view.f.buffer) })}
+          traceOf={(r) => view.weekNum(view.f.weeks[r.k - 1]!)}
+        />
       </Card>
       <Insight view={view} />
       <Grid columns={isPhone ? 1 : 5} gap={4} align="start">

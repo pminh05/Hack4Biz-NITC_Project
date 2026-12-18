@@ -22,7 +22,7 @@ export const shell = {
       ],
     },
     /** Short labels for the phone's screen chips. */
-    chips: { queue: 'Danh mục', case: 'Hồ sơ đang mở', params: 'Tham số', tests: 'Kiểm thử', trace: 'Dấu vết', log: 'Nhật ký' },
+    chips: { overview: 'Tổng quan', queue: 'Danh mục', case: 'Hồ sơ đang mở', params: 'Tham số', tests: 'Kiểm thử', trace: 'Dấu vết', log: 'Nhật ký' },
   },
   app: {
     notifications: 'Thông báo',

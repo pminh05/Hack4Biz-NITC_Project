@@ -49,7 +49,6 @@ export const review = {
     chart: 'Số dư cuối tuần, 26 tuần tới',
     chartNote: 'Số dư cuối tuần = số dư tuần trước + thu − chi',
     chartAria: (minB: string, minWeek: string, buffer: string) => `Số dư cuối tuần trong 26 tuần; thấp nhất ${minB} vào tuần ${minWeek}; mức nên giữ ${buffer}`,
-    barLabel: (from: string) => `Tuần ${from}`,
     weeksBelow: 'Tuần dưới mức nên giữ · bấm để xem cách tính',
     noWeeksBelow: 'Không tuần nào dưới mức nên giữ.',
     weekLabel: (from: string, to: string) => `Số dư cuối tuần ${from}–${to}`,

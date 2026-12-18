@@ -15,7 +15,7 @@ import type { Res } from '../../../api.ts';
 import { vi } from '../../../copy/vi.ts';
 import { PHONE_QUERY } from '../../../demo/state.ts';
 import { Num } from '../../../parts/Num.tsx';
-import { WeekBars } from '../../../parts/WeekBars.tsx';
+import { CashFlowChart } from '../../../parts/charts/CashFlowChart.tsx';
 import { LateCard } from './LateCard.tsx';
 import { dm, dmy, pct, short, vnd } from '../../../lib/format.ts';
 import { plain, weekRange } from '../../../lib/words.ts';
@@ -127,8 +127,17 @@ export function HealthSection({ h }: { h: Health }) {
             <Heading level={3} accessibilityLevel={2}>{T.chart}</Heading>
             <Text type="supporting" color="secondary">{T.chartNote}</Text>
           </HStack>
-          <WeekBars bars={cf.weeks.map((w) => ({ label: T.barLabel(dm(w.start)), value: w.b, display: short(w.b) }))} line={cf.buffer}
-            title={T.chartAria(short(cf.minB), weekRange(cf.weeks, cf.minWeek), short(cf.buffer))} />
+          <CashFlowChart
+            weeks={cf.weeks}
+            b0={cf.b0}
+            buffer={cf.buffer}
+            minWeek={cf.minWeek}
+            critical={cf.critical}
+            late={h.late?.weeks}
+            isPhone={isPhone}
+            label={T.chartAria(short(cf.minB), weekRange(cf.weeks, cf.minWeek), short(cf.buffer))}
+            traceOf={(r) => week(cf.weeks[r.k - 1]!)}
+          />
           <Text type="overline">{low.length ? T.weeksBelow : T.noWeeksBelow}</Text>
           {low.length > 0 && (
             <HStack gap={1.5} wrap="wrap">

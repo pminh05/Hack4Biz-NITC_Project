@@ -6,53 +6,49 @@ import { Text } from '@astryxdesign/core/Text';
 import { VStack } from '@astryxdesign/core/VStack';
 import { Theme } from '@astryxdesign/core/theme';
 import { ArrowRight, CircleCheck, Info, TriangleAlert } from 'lucide-react';
+import { useState } from 'react';
 import { themes } from '../../astryx-themes.ts';
 import { vi } from '../../copy/vi.ts';
 import { useDemo } from '../../demo/state.ts';
-import { daysBetween, dm } from '../../lib/format.ts';
+import { daysBetween, dm, short } from '../../lib/format.ts';
 import { usePersona } from '../../lib/persona.ts';
 import { fill, tpl } from '../../lib/tpl.tsx';
 import { Num } from '../../parts/Num.tsx';
+import { BalanceSpark } from '../../parts/charts/BalanceSpark.tsx';
 import { Callout, Ink } from './bits.tsx';
 import type { ForecastView } from './useForecast.ts';
 
 const copy = vi.app.home;
-const W = 300;
-const H = 64;
 
-/** Today's balance then 26 weekly balances, stretched to the card; the dashed line is zero. */
-function Spark({ view }: { view: ForecastView }) {
-  const vals = [view.f.b0, ...view.f.weeks.map((w) => w.b)];
-  const lo = Math.min(0, view.f.minB);
-  const hi = Math.max(...vals);
-  const y = (v: number) => (4 + ((hi - v) * (H - 8)) / (hi - lo || 1)).toFixed(1);
-  const x = (i: number) => ((i * W) / (vals.length - 1)).toFixed(1);
-  const line = vals.map((v, i) => `${i ? 'L' : 'M'}${x(i)} ${y(v)}`).join(' ');
-  return (
-    <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" width="100%" height={H} aria-hidden>
-      <line x1="0" x2={W} y1={y(0)} y2={y(0)} stroke="var(--color-border-control)" strokeDasharray="3 4" vectorEffect="non-scaling-stroke" />
-      <path d={line} fill="none" stroke="var(--color-text-primary)" strokeWidth="2" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
-    </svg>
-  );
-}
-
-/** The dark card: money today, where it bottoms out, a way into Dòng tiền. */
+/** The dark card: money today, where it bottoms out, a way into Dòng tiền. Scrub the line to read any week. */
 export function BalanceCard({ view }: { view: ForecastView }) {
   const { href } = useDemo();
+  const [at, setAt] = useState<number | null>(null);
   const b0 = view.num('b0');
   const minB = view.num('minB');
   const neg = view.f.minB < 0;
+  const values = [view.f.b0, ...view.f.weeks.map((w) => w.b)];
+  const minAt = view.f.minWeek ?? values.indexOf(Math.min(...values));
+  const week = at ? view.f.weeks[at - 1] : undefined;
   return (
     <Theme theme={themes.vona} mode="dark">
       <Card padding={5} elevation="med">
         <VStack gap={2}>
-          <Text type="supporting" color="secondary">{copy.balance}</Text>
-          {b0 && (
-            <Text type="display-2" hasTabularNumbers>
-              <Num value={b0} label={copy.balance} />
-            </Text>
+          <Text type="supporting" color="secondary" aria-live="polite">
+            {week ? fill(vi.chart.weekEnd, { range: `${dm(week.start)}–${dm(week.end)}` }) : at === 0 ? fill(vi.chart.today, { date: dm(view.assess) }) : copy.balance}
+          </Text>
+          {week ? (
+            <Ink tone={week.b < 0 ? 'error' : undefined}>
+              <Text type="display-2" color={week.b < 0 ? 'inherit' : undefined}>{short(week.b)}</Text>
+            </Ink>
+          ) : (
+            b0 && (
+              <Text type="display-2">
+                <Num value={b0} label={copy.balance} />
+              </Text>
+            )
           )}
-          <Spark view={view} />
+          <BalanceSpark values={values} minAt={minAt} onScrub={setAt} />
           <HStack justify="between" gap={3} wrap="wrap">
             <HStack gap={1} vAlign="center">
               <Text type="supporting" color="secondary">{neg ? copy.lowNeg : copy.lowPos}</Text>

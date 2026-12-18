@@ -1,7 +1,7 @@
 import type { Role } from '@biz/contracts';
 import { lazy, type ComponentType } from 'react';
 import {
-  Activity, FileText, House, Inbox, Layers, MessageSquare, ScrollText, ShieldCheck, SlidersHorizontal, TrendingUp, type LucideIcon,
+  Activity, FileText, House, Inbox, LayoutDashboard, Layers, MessageSquare, ScrollText, ShieldCheck, SlidersHorizontal, TrendingUp, type LucideIcon,
 } from 'lucide-react';
 import { vi, type AppScreen, type ConsoleScreen } from './copy/vi.ts';
 import { Building } from './screens/Building.tsx';
@@ -45,6 +45,7 @@ export const SCREENS: readonly ScreenDef[] = [
   { ...app('plan', 'plan', page(() => import('./screens/customer/Plan.tsx'), 'Plan')), ownFoot: true },
   app('docs', 'plan', page(() => import('./screens/customer/Docs.tsx'), 'Docs')),
   { ...app('ask', 'ask', page(() => import('./screens/customer/Ask.tsx'), 'Ask')), ownFoot: true },
+  con('overview', ['rm'], LayoutDashboard, page(() => import('./screens/console/overview/OverviewScreen.tsx'), 'OverviewScreen')),
   con('queue', ['rm'], Inbox, page(() => import('./screens/console/QueueScreen.tsx'), 'QueueScreen')),
   { ...con('case', ['rm'], FileText, page(() => import('./screens/console/review/ReviewScreen.tsx'), 'ReviewScreen')), ownHead: true },
   con('params', ['ops'], SlidersHorizontal, page(() => import('./screens/console/params/ParamsScreen.tsx'), 'ParamsScreen')),
@@ -57,7 +58,7 @@ export const SCREENS: readonly ScreenDef[] = [
 export const HOME_PATH: Record<Role, string> = {
   owner: '/app/welcome',
   accountant: '/app/check',
-  rm: '/console/queue',
+  rm: '/console/overview',
   ops: '/console/params',
 };
 

@@ -1,4 +1,4 @@
-import type { AttentionLevel, CaseStatus, PortfolioRow } from '@biz/contracts';
+import type { AttentionLevel, CaseStatus } from '@biz/contracts';
 import { Button } from '@astryxdesign/core/Button';
 import { Card } from '@astryxdesign/core/Card';
 import { EmptyState } from '@astryxdesign/core/EmptyState';
@@ -12,15 +12,14 @@ import { ToggleButton } from '@astryxdesign/core/ToggleButton';
 import { VStack } from '@astryxdesign/core/VStack';
 import { useMediaQuery } from '@astryxdesign/core/hooks';
 import { useMemo, useState } from 'react';
-import type { z } from 'zod';
 import { vi } from '../../copy/vi.ts';
-import { CASE_IDS, PHONE_QUERY, useDemo, type CaseId } from '../../demo/state.ts';
+import { PHONE_QUERY } from '../../demo/state.ts';
 import { dm, short } from '../../lib/format.ts';
 import { fill } from '../../lib/tpl.tsx';
-import { persona } from '../../lib/words.ts';
-import { useNotify } from '../../parts/Toast.tsx';
+import { useLocation } from '../../router.tsx';
 import { useApiData, useCase } from '../../useCase.tsx';
-import { LevelToken, mainReason } from './Attention.tsx';
+import { LevelToken } from './Attention.tsx';
+import { Action, Reason, RowCard, Who, type Row } from './Customer.tsx';
 import { share } from './cols.ts';
 import { StatusToken, usePoll } from './Tokens.tsx';
 
@@ -29,7 +28,6 @@ import { StatusToken, usePoll } from './Tokens.tsx';
 // RM approves [ASM §6.4-P1]. Customers go by industry, province and revenue, the demo's seven by persona; never
 // a name or an id [ASM §6.4-P4].
 
-type Row = z.infer<typeof PortfolioRow>;
 type Level = AttentionLevel | 'all';
 type Status = keyof typeof T.statuses;
 const T = vi.console.queue;
@@ -39,36 +37,19 @@ const PAGE = 50;
 const TONE: Record<AttentionLevel | 'pending', string> = {
   call: 'var(--color-text-error)', watch: 'var(--color-text-warning)', ok: 'var(--color-text-success)', pending: 'var(--color-text-info)',
 };
-const isDemo = (id: string): id is CaseId => (CASE_IDS as readonly string[]).includes(id);
 const statusOf = (s: CaseStatus): Status => (s === 'consented' ? 'none' : s === 'draft' ? 'running' : s);
 
-/** The persona for the demo's seven; industry and province for everyone else. */
-function Who({ r }: { r: Row }) {
-  const demo = isDemo(r.case_id);
-  return (
-    <VStack gap={0}>
-      <Text weight="medium">{demo ? persona(r.case_id) : r.nganh}</Text>
-      <Text type="supporting" color="secondary">{demo ? `${r.nganh} · ${r.tinh_thanh}` : `${r.tinh_thanh} · ${fill(T.rev, { rev: short(r.rev12) })}`}</Text>
-    </VStack>
-  );
+/** Filters a link can open with (the tiles on Tổng quan): ?level=call&industry=…&status=pending. */
+function linked(search: string) {
+  const q = new URLSearchParams(search);
+  const pick = <K extends string>(v: string | null, keys: readonly K[]): K | 'all' => (keys as readonly (string | null)[]).includes(v) ? (v as K) : 'all';
+  return {
+    level: pick(q.get('level'), LEVELS),
+    industry: q.get('industry') ?? 'all',
+    status: pick(q.get('status'), Object.keys(T.statuses) as Status[]),
+  };
 }
 
-/** The demo's seven open for review; anyone else is a call to invite them. */
-function Action({ r, size = 'sm' }: { r: Row; size?: 'sm' | 'md' }) {
-  const { set } = useDemo();
-  const notify = useNotify();
-  if (isDemo(r.case_id)) {
-    return <Button label={T.open} tooltip={T.openCase(persona(r.case_id))} size={size} onClick={() => set({ caseId: r.case_id as CaseId }, '/console/case')} />;
-  }
-  return <Button label={T.invite} tooltip={T.inviteTip} size={size} variant="ghost" onClick={() => notify.info(T.invited)} />;
-}
-
-const Reason = ({ r }: { r: Row }) => (
-  <VStack gap={0}>
-    <Text textWrap="pretty">{mainReason(r.attention)}</Text>
-    {!r.attention.full && <Text type="supporting" color="secondary">{A.noCic}</Text>}
-  </VStack>
-);
 const fileOf = (r: Row) => (r.docs ? fill(T.file, r.docs) : T.noFile);
 
 // One floor for every column (80 px per share): the table fits a 1280 px screen, as cols.ts explains.
@@ -83,32 +64,15 @@ const columns = [
   { key: 'action', header: T.cols.action, width: share(1.3, 80), renderCell: (r: Row) => <Action r={r} /> },
 ];
 
-/** A customer on a phone: who, the level and the main reason, when cash runs short, the action. */
-function RowCard({ r }: { r: Row }) {
-  return (
-    <Card padding={4}>
-      <VStack gap={2}>
-        <HStack justify="between" vAlign="start" gap={2}>
-          <Who r={r} />
-          <LevelToken level={r.attention.level} />
-        </HStack>
-        <Reason r={r} />
-        <HStack justify="between" vAlign="center" gap={2}>
-          <Text type="supporting" color="secondary">{`${T.cols.from}: ${r.shortFrom ? dm(r.shortFrom) : T.noShort} · ${T.cols.need}: ${r.need > 0 ? short(r.need) : T.noShort}`}</Text>
-          <Action r={r} size="md" />
-        </HStack>
-      </VStack>
-    </Card>
-  );
-}
-
 export function QueueScreen() {
   const { reload } = useCase();
   const isPhone = useMediaQuery(PHONE_QUERY);
   const load = useApiData('portfolio', {});
-  const [level, setLevel] = useState<Level>('all');
-  const [industry, setIndustry] = useState('all');
-  const [status, setStatus] = useState<Status | 'all'>('all');
+  const { search } = useLocation();
+  const [first] = useState(() => linked(search));
+  const [level, setLevel] = useState<Level>(first.level);
+  const [industry, setIndustry] = useState(first.industry);
+  const [status, setStatus] = useState<Status | 'all'>(first.status);
   const [limit, setLimit] = useState(PAGE);
   const all = load.data?.rows ?? [];
   usePoll(all.some((c) => c.status === 'running' || c.status === 'draft'), reload);
