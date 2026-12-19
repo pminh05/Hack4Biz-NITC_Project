@@ -1,17 +1,29 @@
-// `pnpm output:final`: the submission PDFs [ASM §8]. Each final/<code> <Name>.md is the text the organizers read;
-// it prints to final/<same name>.pdf in the print style of the Biziness design system (section Print, "Tài liệu A4"),
-// with the Biziness and Hack4Biz × VPBank logos on every page. The rules a submission keeps: docs/output/README.md,
-// section "Bản nộp".
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
-import { join } from 'node:path';
+// `pnpm output:final`: the submission PDFs [ASM §8]. The English drafts D02, D03, D04, D06, D07 and D08 of docs/output print to
+// final/<code> <Name>.pdf in the print style of the Biziness design system (section Print, "Tài liệu A4"), with the
+// Biziness and Hack4Biz × VPBank logos on every page. final/ holds the PDFs and its README. The rules a submission
+// keeps: final/README.md and docs/output/README.md, section "Bản nộp".
+import { existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
+import { basename, join } from 'node:path';
 import { type A4Frame, Printer } from './browser.ts';
 import type { RenderOpts } from './docx.ts';
 import { esc, toHtml } from './html.ts';
 import { type Diagram, imagePath, isExternal } from './images.ts';
 import type { Issue, Project } from './project.ts';
 import { lex, mermaidBlocks } from './runs.ts';
-import { codeOf } from './sources.ts';
-import { BLANK, exportLinks, fenceMask, hintMask, mapLines, mapProse, markBlanks, stripComments, substituteVars, VAR } from './text.ts';
+import { codeOf, listSources } from './sources.ts';
+import {
+  BLANK,
+  expandIncludes,
+  exportLinks,
+  fenceMask,
+  hintMask,
+  mapLines,
+  mapProse,
+  markBlanks,
+  stripComments,
+  substituteVars,
+  VAR,
+} from './text.ts';
 import {
   ACCENT,
   BLANK_FILL,
@@ -28,33 +40,32 @@ import {
   TEXT,
 } from './theme.ts';
 
-/** Logo files, copied from the design system (never redrawn): the wordmark for paper, the programme's logos. */
+/** Logo files, copied from the design system and the programme (never redrawn). */
 export const BRAND_DIR = 'assets/brand';
 const LOGO = 'biziness-wordmark-ink.svg';
 const PROGRAMME = 'hack4biz-vpbank.png';
 
+/** What goes to the organizers as a PDF printed here, and its name in final/. D01 is slides, made in PowerPoint. */
+export const SUBMITTED: Record<string, string> = { D02: 'BRD', D03: 'Business Flow', D04: 'Use Cases', D06: 'Sequence Diagrams', D07: 'API Specification', D08: 'Prompt Engineering' };
+
 export type Submission = { file: string; name: string; code: string; label: string; pdf: string };
 
-/** final/*.md named by a product code ("D03 Business Flow.md"), README.md aside. */
+/** The drafts of docs/output that print to final/, in code order. */
 export function submissions(dir: string): Submission[] {
-  const d = join(dir, 'final');
-  if (!existsSync(d)) return [];
-  return readdirSync(d, { withFileTypes: true })
-    .filter((e) => e.isFile() && /\.md$/i.test(e.name) && e.name.toLowerCase() !== 'readme.md')
-    .flatMap((e) => {
-      const code = codeOf(e.name);
-      if (!code) return [];
-      const stem = e.name.replace(/\.md$/i, '');
-      const label = stem.replace(/^(d\d+|business[\s_-]?case)[\s.\-_]*/i, '').trim();
-      return [{ file: join(d, e.name), name: `final/${e.name}`, code, label, pdf: join(d, `${stem}.pdf`) }];
-    })
-    .sort((a, b) => a.name.localeCompare(b.name));
+  return listSources(dir).flatMap((s) => {
+    const label = SUBMITTED[s.code];
+    if (!label) return [];
+    return [{ file: join(dir, s.name), name: s.name, code: s.code, label, pdf: join(dir, 'final', `${s.code} ${label}.pdf`) }];
+  });
 }
 
-/** `pnpm output final D3` → the submissions of those codes; all when none given. */
+/** A final/ file this command prints (check.ts leaves its freshness to checkSubmissions). */
+export const isPrinted = (file: string) => Object.entries(SUBMITTED).some(([code, label]) => basename(file) === `${code} ${label}.pdf`);
+
+/** `pnpm output:final D3` → the submissions of those codes; all when none given. */
 export function filterSubmissions(subs: Submission[], wanted: string[]): Submission[] {
   if (!wanted.length) return subs;
-  const want = new Set(wanted.map((w) => (/^bc$/i.test(w) ? 'BUSINESS_CASE' : (codeOf(w) ?? w).toUpperCase())));
+  const want = new Set(wanted.map((w) => (codeOf(w) ?? w).toUpperCase()));
   return subs.filter((s) => want.has(s.code));
 }
 
@@ -63,16 +74,15 @@ const LINK = /(!?)\[([^\]]*)\]\((<[^>]*>|[^)\s]*)(?:\s+"[^"]*")?\)/g;
 const INTERNAL_CODE = /\bP-[A-Z0-9]{2,}\b|\bSME[-_]?\d+\b/;
 const URL = /https?:\/\/\S+/g;
 const SNAKE = /\b[a-z][a-z0-9]*_[a-z0-9_]+\b/;
-/** Words the design system replaces, on anything a reader outside the team sees. */
+/** Vietnamese words the design system replaces, on anything a reader outside the team sees ("cash buffer" is the BRD's own English). */
 const TERMS: [RegExp, string][] = [
   [/cấp tín dụng/i, '"quyết định cho vay"'],
   [/chi trọng yếu/i, '"khoản chi lớn"'],
-  [/\bbuffer\b/i, '"mức nên giữ"'],
   [/thông số/i, '"tham số"'],
   [/phê duyệt|được vay|giải ngân/i, '"duyệt lời tư vấn", không hứa khoản vay được duyệt hay giải ngân'],
 ];
 
-/** What keeps a submission from going to the organizers; `strict` blanks, as everywhere else. */
+/** What keeps a submission from going to the organizers; `strict` blanks, as everywhere else. Images are read from `dir`. */
 export function submissionIssues(name: string, text: string, vars: Record<string, string>, dir: string): Issue[] {
   const issues: Issue[] = [];
   const add = (level: Issue['level'], line: number, msg: string) => issues.push({ level, file: name, line, msg });
@@ -88,13 +98,13 @@ export function submissionIssues(name: string, text: string, vars: Record<string
     if (blanks) add('strict', n, blanks.join(' '));
     const l = raw.replace(/(`+)[^`\n]*?\1/g, ''); // inline code is the reader's business
     if (TRACE.test(l)) add('error', n, 'trích dẫn đề (§, ASM): bản nộp không ghi mã điều khoản');
-    if (INTERNAL_CODE.test(l)) add('error', n, 'mã nội bộ (mã hồ sơ, mã sản phẩm): thay bằng tên hoặc câu thường');
+    if (INTERNAL_CODE.test(l)) add('warn', n, 'mã nội bộ (mã hồ sơ, mã sản phẩm): chỉ giữ khi ban tổ chức dùng đúng mã đó');
     if (SNAKE.test(l.replace(URL, '').replace(LINK, '').replace(VAR, ''))) add('error', n, 'tên biến hoặc cột kiểu snake_case: thay bằng câu thường');
     for (const m of l.matchAll(LINK)) {
       const href = m[3]!.replace(/^<(.*)>$/, '$1');
       if (TRACE.test(m[2]!)) continue; // already said: a citation
       if (m[1]) {
-        if (!isExternal(href) && !existsSync(imagePath(href, join(dir, 'final')))) add('error', n, `ảnh không có: ${href}`);
+        if (!isExternal(href) && !existsSync(imagePath(href, dir))) add('error', n, `ảnh không có: ${href}`);
       } else if (!/^(https?:|mailto:|#)/i.test(href)) add('error', n, `link tới file trong repo (${href}): ban tổ chức không mở được`);
     }
     for (const m of l.matchAll(VAR)) {
@@ -106,19 +116,18 @@ export function submissionIssues(name: string, text: string, vars: Record<string
   return issues;
 }
 
-/** Every submission's issues, plus a PDF that is missing or older than its .md. */
+/** Every submission's issues, plus a PDF that is missing or older than its draft. */
 export function checkSubmissions(p: Project, subs: Submission[]): Issue[] {
   return subs.flatMap((s) => {
     const issues = submissionIssues(s.name, readFileSync(s.file, 'utf8'), p.vars, p.dir);
-    if (s.code === 'D01') issues.push({ level: 'warn', file: s.name, msg: 'D01 là slide: bản nộp làm bằng PowerPoint, lệnh này không in' });
-    else if (!existsSync(s.pdf)) issues.push({ level: 'warn', file: s.name, msg: 'chưa có PDF: chạy pnpm output:final' });
-    else if (statSync(s.file).mtimeMs > statSync(s.pdf).mtimeMs)
-      issues.push({ level: 'warn', file: s.name, msg: 'file .md mới hơn PDF: chạy pnpm output:final' });
+    const pdf = `final/${basename(s.pdf)}`;
+    if (!existsSync(s.pdf)) issues.push({ level: 'warn', file: s.name, msg: `chưa có ${pdf}: chạy pnpm output:final` });
+    else if (statSync(s.file).mtimeMs > statSync(s.pdf).mtimeMs) issues.push({ level: 'warn', file: s.name, msg: `sửa sau ${pdf}: chạy pnpm output:final` });
     return issues;
   });
 }
 
-/** A line `<!-- trang mới -->` (or `<!-- page -->`): what follows starts a new page. */
+/** A line `<!-- page -->` (or `<!-- trang mới -->`): what follows starts a new page. */
 const PAGE_BREAK = /^\s*<!--\s*(?:trang mới|page)\s*-->\s*$/i;
 
 /** A code the document defines (BR-01, UC-03, US-09, PB-07, MH-02, R-04): a table cell never splits it at its hyphen. */
@@ -131,7 +140,7 @@ export function prepareSubmission(text: string, vars: Record<string, string>): s
   return mapProse(markBlanks(exportLinks(md, false)), (s) => s.replace(ID, '<span class="nw">$&</span>'));
 }
 
-/** The first `# ` heading leaves the body for the cover; its "D03." prefix goes, the overline carries the code. */
+/** The first `# ` heading leaves the body for the cover; its "D03." prefix goes, the cover carries the code. */
 export function splitTitle(md: string): { title: string; body: string } {
   const lines = md.split('\n');
   const code = fenceMask(lines);
@@ -142,6 +151,8 @@ export function splitTitle(md: string): { title: string; body: string } {
 }
 
 const CSS = `
+@page { size: A4; }
+@page wide { size: A4 landscape; }
 * { box-sizing: border-box; }
 html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 body { margin: 0; font: 10.5pt/1.4 ${FONT}, sans-serif; color: #${TEXT}; background: #fff; }
@@ -165,20 +176,37 @@ table { border-collapse: collapse; width: 100%; margin: 6pt 0 12pt; font-size: 9
 th { background: #${HEADER_FILL}; font-weight: 700; }
 th:not([align]) { text-align: left; }
 th, td { border: 0.75pt solid #${BORDER}; padding: 5pt 7pt; vertical-align: top; }
+td[align="right"] { font-family: ${CODE_FONT}, monospace; } /* a number: mono, right-aligned */
 tr { break-inside: avoid; }
+thead { display: table-header-group; }
 code { font-family: ${CODE_FONT}, monospace; background: #${CODE_FILL}; padding: 0 3px; border-radius: 3px; font-size: 0.92em; }
 pre { background: #${CODE_FILL}; padding: 9pt 11pt; border-radius: 10px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 8.5pt; line-height: 1.35; }
 pre code { background: none; padding: 0; }
-blockquote { margin: 0 0 10pt; padding: 7pt 10pt; background: #${SURFACE}; border: 0.75pt solid #${BORDER}; border-radius: 10px; color: #${MUTED}; }
+blockquote { margin: 0 0 10pt; padding: 7pt 10pt; background: #${SURFACE}; border: 0.75pt solid #${BORDER}; border-radius: 10px; }
 blockquote > :last-child { margin-bottom: 0; }
+blockquote p:has(> em:only-child) { text-align: right; color: #${MUTED}; font-size: 9pt; } /* a source line under a figure */
+blockquote p:has(> strong:only-child) { break-after: avoid; } /* a figure's title stays with it */
+blockquote img { margin: 2pt 0 4pt; }
+.note { margin: 4pt 0 12pt; padding: 7pt 10pt; background: #${SURFACE}; border: 0.75pt solid #${BORDER}; border-radius: 10px; }
+.note > :last-child { margin-bottom: 0; }
+.formula { margin: 6pt 0 12pt; padding: 9pt 11pt; background: #${HEADER_FILL}; border-radius: 10px; text-align: center; font: 700 10.5pt ${CODE_FONT}, monospace; color: #${BRAND}; }
+.source { font: 8.5pt ${FONT}, sans-serif; color: #${MUTED}; }
 hr { border: 0; border-top: 0.75pt solid #${HAIRLINE}; margin: 14pt 0; }
 mark { background: #${BLANK_FILL}; color: inherit; padding: 0 2px; }
 .nw { white-space: nowrap; }
 img { max-width: 100%; max-height: 140mm; display: block; margin: 6pt auto; }
 p:has(> img + img) { display: flex; gap: 8pt; justify-content: center; align-items: flex-start; }
 p:has(> img + img) img { min-width: 0; margin: 0; }
+.frame { margin: 4pt 0 12pt; padding: 8pt; border: 0.75pt solid #${HAIRLINE}; border-radius: 14px; break-inside: avoid; }
+.frame img { margin: 0 auto; }
+.frame > p { margin: 0; }
+.wide { page: wide; } /* what it holds prints on a landscape page */
+.wide img { max-height: 128mm; }
+.wide table { font-size: 8.5pt; } /* a wide table (D07's endpoints) keeps its rows short */
+.wide th, .wide td { padding: 4pt 6pt; }
+.wide td:last-child { white-space: nowrap; } /* "403 CONSENT_REQUIRED" stays on one line */
 .diagram { margin: 6pt 0 12pt; padding: 10pt; border: 0.75pt solid #${HAIRLINE}; border-radius: 14px; text-align: center; break-inside: avoid; }
-.diagram svg { max-width: 100%; max-height: 188mm; height: auto; } /* one page with a heading and a line above it */
+.diagram svg { max-width: 100%; max-height: 196mm; height: auto; } /* one page with a heading and a line above it */
 .page-break { break-after: page; height: 0; }
 `;
 
@@ -187,7 +215,7 @@ export type Cover = { overline: string; title: string; meta: string };
 export function submissionHtml(body: string, o: RenderOpts, cover: Cover): string {
   const meta = cover.meta ? `<p class="meta">${esc(cover.meta)}</p>` : '';
   const head = `<header class="cover"><div class="overline">${esc(cover.overline)}</div><h1>${esc(cover.title)}</h1>${meta}</header>`;
-  return `<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>${esc(cover.title)}</title><style>${CSS}</style></head><body>${head}${toHtml(body, o)}</body></html>`;
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${esc(cover.title)}</title><style>${CSS}</style></head><body>${head}${toHtml(body, o)}</body></html>`;
 }
 
 /** The letterhead on every page: Biziness left, the programme right, a hairline under; "Biziness · title" and n / N below. */
@@ -218,10 +246,11 @@ export async function buildSubmissions(p: Project, subs: Submission[]): Promise<
   const written: string[] = [];
   const issues: Issue[] = [];
   const printer = new Printer(join(p.dir, '_export', '.cache'));
+  mkdirSync(join(p.dir, 'final'), { recursive: true });
   try {
     for (const s of subs) {
-      if (s.code === 'D01') continue;
-      const { title, body } = splitTitle(prepareSubmission(readFileSync(s.file, 'utf8'), p.vars));
+      const text = expandIncludes(readFileSync(s.file, 'utf8').replace(/\r\n/g, '\n'), p.read);
+      const { title, body } = splitTitle(prepareSubmission(text, p.vars));
       const diagrams = new Map<string, Diagram>();
       for (const [i, code] of mermaidBlocks(lex(body)).entries()) {
         const d = await printer.diagram(code);
@@ -230,10 +259,11 @@ export async function buildSubmissions(p: Project, subs: Submission[]): Promise<
       }
       const warned = new Set<string>();
       const warn = (msg: string) => warned.has(msg) || (warned.add(msg), issues.push({ level: 'warn', file: s.name, msg }));
-      const o: RenderOpts = { dir: join(p.dir, 'final'), title: title || s.label, diagrams, warn };
+      const name = title || s.label;
+      const o: RenderOpts = { dir: p.dir, title: name, diagrams, warn };
       const cover: Cover = {
-        overline: [s.code === 'BUSINESS_CASE' ? '' : s.code, s.label].filter(Boolean).join(' · '),
-        title: title || s.label,
+        overline: `${s.code} · ${s.label}`,
+        title: name,
         meta: [filled(p.vars.topic), filled(p.vars.team)].filter(Boolean).join(' · '),
       };
       await printer.pdf(submissionHtml(body, o, cover), s.pdf, false, frame(p.dir, cover.title));

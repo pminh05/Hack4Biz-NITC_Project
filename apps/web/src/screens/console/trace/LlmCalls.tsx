@@ -10,7 +10,7 @@ import { VStack } from '@astryxdesign/core/VStack';
 import { useMediaQuery } from '@astryxdesign/core/hooks';
 import { useState } from 'react';
 import type { z } from 'zod';
-import { vi } from '../../../copy/vi.ts';
+import { LANG, ui } from '../../../copy/index.ts';
 import { PHONE_QUERY } from '../../../demo/state.ts';
 import { dur, usd, vnTime } from '../../../lib/format.ts';
 import { PassToken } from '../Tokens.tsx';
@@ -20,7 +20,7 @@ import { plain } from '../../../lib/words.ts';
 // words figures the code computed; a failed guard falls back to the code-written sentence [ASM §Crit-SD],
 // [ASM §6.4-P2], [ASM §6.4-P4], [ASM §6.4-P5].
 
-const T = vi.console.trace;
+const T = ui.console.trace;
 type Call = z.infer<typeof LlmCall>;
 const keyOf = (c: Call) => `${c.at}|${c.job}`;
 
@@ -75,7 +75,7 @@ export function LlmCalls({ calls }: { calls: readonly Call[] }) {
           {calls.map((c) => (
             <ListItem key={keyOf(c)} align="start" label={<Text>{T.jobs[c.job]}</Text>} endContent={<Guard c={c} />}
               description={<VStack gap={0.5}>
-                <Text type="supporting" color="secondary">{`${c.model} · ${T.mode[c.mode]} · ${c.tokensIn}/${c.tokensOut} token · ${usd(c.costUsd)} · ${dur(c.ms)}`}</Text>
+                <Text type="supporting" color="secondary">{`${c.model} · ${T.mode[c.mode]} · ${c.tokensIn}/${c.tokensOut} ${LANG === 'vi' ? 'token' : 'tokens'} · ${usd(c.costUsd)} · ${dur(c.ms)}`}</Text>
                 <Text type="supporting" color="secondary">{`${T.llmCols.fallback}: ${c.fallbackUsed ? T.yes : T.no} · ${c.usedTemplate ? T.template : T.llmText}`}</Text>
                 {c.guard.failures.map((f, i) => <Text key={i} type="supporting">{`${T.checks[f.check]}: ${plain(f.detail)}`}</Text>)}
               </VStack>} />

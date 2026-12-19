@@ -9,7 +9,7 @@ import { Text } from '@astryxdesign/core/Text';
 import { VStack } from '@astryxdesign/core/VStack';
 import { Clock } from 'lucide-react';
 import { Fragment } from 'react';
-import { vi } from '../../copy/vi.ts';
+import { ui } from '../../copy/index.ts';
 import { useDemo } from '../../demo/state.ts';
 import { fill, tpl } from '../../lib/tpl.tsx';
 import { Num } from '../../parts/Num.tsx';
@@ -20,14 +20,14 @@ import { actsOf, nonLoanTotalOf, offerOf, othersOf, vpbLines, type Dossier, type
 import { useDocTicks } from './usePlan.ts';
 import type { ForecastView } from './useForecast.ts';
 
-const copy = vi.app.plan;
+const copy = ui.app.plan;
 
 /** The lead option: amount first, then when, cost, rate, how long, repaid by, the deadline [ASM §6.2-Recommend]. */
 function OfferCard({ d, offer }: { d: Dossier; offer: Offer }) {
   const { href } = useDemo();
   const { missing } = useDocTicks(d);
   return (
-    <AdviceCard strip="warning" tone={d.type === 'partial' ? 'warning' : 'success'} over={copy.suggest} type={vi.app.home.types[d.type]}>
+    <AdviceCard strip="warning" tone={d.type === 'partial' ? 'warning' : 'success'} over={copy.suggest} type={ui.app.home.types[d.type]}>
       <VStack gap={0.5}>
         <Text size="lg" weight="semibold" textWrap="balance">{offer.name}</Text>
         <Text type="supporting" color="secondary">{offer.provider}</Text>

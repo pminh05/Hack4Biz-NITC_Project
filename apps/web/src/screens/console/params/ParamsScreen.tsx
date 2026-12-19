@@ -12,7 +12,7 @@ import { ToggleButton } from '@astryxdesign/core/ToggleButton';
 import { VStack } from '@astryxdesign/core/VStack';
 import { useMediaQuery } from '@astryxdesign/core/hooks';
 import { Fragment, useState, type ReactNode } from 'react';
-import { vi } from '../../../copy/vi.ts';
+import { ui } from '../../../copy/index.ts';
 import { PHONE_QUERY } from '../../../demo/state.ts';
 import { useNotify } from '../../../parts/Toast.tsx';
 import { useApiData, useCase } from '../../../useCase.tsx';
@@ -25,7 +25,7 @@ import { OPTIONS, picked, same, shown, type Key } from './options.ts';
 // a phone). Each change is a PUT /params, logged, and the 7 sample cases are evaluated again at once. The impact
 // is read with an empty PUT, which changes nothing.
 
-const T = vi.console.params;
+const T = ui.console.params;
 const KEYS = Object.keys(OPTIONS) as Key[];
 
 /** The options of one parameter as pills, the current one filled; "· mặc định" marks the server's default. */

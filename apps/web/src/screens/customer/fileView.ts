@@ -1,4 +1,4 @@
-import type { CaseStatus, DocItem as DocItemSchema, HealthResponse, TracedNumber } from '@biz/contracts';
+import { nameOf, type CaseStatus, type DocItem as DocItemSchema, type HealthResponse, type TracedNumber } from '@biz/contracts';
 import type { z } from 'zod';
 import type { Act, Dossier } from './planView.ts';
 
@@ -41,10 +41,14 @@ export const CHECK = 'check';
 const MAX_ACTIONS = 3;
 
 /** The bank gets it itself (statements from its own accounts, the CIC lookup the owner agreed to). */
-export const byBank = (who: string) => /ngân hàng tự/i.test(who);
+export const byBank = (who: string) => /ngân hàng tự|\bbank\b.*\bitself\b/i.test(who);
 
-const docItem = (d: Pick<DocItem, 'name' | 'have' | 'who'>, isTicked: (name: string) => boolean): FileItem => ({
-  key: d.name, name: d.name, who: d.who, byBank: byBank(d.who), isDone: d.have || byBank(d.who) || isTicked(d.name),
+/** A document's name in the app's language: the five common ones by their dataset code ("credit_file_items (dk_kd)"). */
+export const docName = (d: Pick<DocItem, 'name' | 'src'>) => nameOf('doc', /credit_file_items \((\w+)\)/.exec(d.src)?.[1], d.name);
+
+/** Ticks and keys go by the dataset's name; the screen shows `name` in the app's language. */
+const docItem = (d: Pick<DocItem, 'name' | 'have' | 'who' | 'src'>, isTicked: (name: string) => boolean): FileItem => ({
+  key: d.name, name: docName(d), who: d.who, byBank: byBank(d.who), isDone: d.have || byBank(d.who) || isTicked(d.name),
 });
 
 /** What stands in the way before any file goes in: facts the bank checks first [ASM §2-Q4] [ASM §AppC-N7]. */

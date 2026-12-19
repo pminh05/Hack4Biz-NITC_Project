@@ -10,7 +10,7 @@ import { TextArea } from '@astryxdesign/core/TextArea';
 import { VStack } from '@astryxdesign/core/VStack';
 import { MessageSquareWarning } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
-import { vi } from '../../copy/vi.ts';
+import { ui } from '../../copy/index.ts';
 import { useDemo } from '../../demo/state.ts';
 import { dmy } from '../../lib/format.ts';
 import { useLanding, useStatus } from '../../lib/landing.ts';
@@ -24,7 +24,7 @@ import { assessDate, checkRows } from './checkRows.ts';
 import { Lead, Onboarding } from './Onboarding.tsx';
 import { Handoff, LoadError, Loading } from './States.tsx';
 
-const copy = vi.app.check;
+const copy = ui.app.check;
 
 /** Flag a wrong figure: it goes to the RM with the case, the analysis is not held [ASM §6.4-P1]. */
 function Flag({ run }: { run: ReactNode }) {
@@ -153,7 +153,7 @@ export function Check() {
       ) : waiting ? (
         <Handoff title={copy.waitTitle} text={fill(copy.waitText, { h })} role="accountant" />
       ) : (
-        <Button variant="primary" size="lg" width="100%" label={vi.app.connect.next} href={href('/app/home')} />
+        <Button variant="primary" size="lg" width="100%" label={ui.app.connect.next} href={href('/app/home')} />
       )}
     </Onboarding>
   );

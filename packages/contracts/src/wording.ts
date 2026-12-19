@@ -2,6 +2,8 @@
 // customer screen, and the one way to say an engine sentence to the customer. Pure functions, so the guard, the
 // self-test, the server's customer view, the console and the copy test share them.
 
+import { lang } from './lang.ts';
+
 const foldChar = (ch: string) => ch.normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
 
 /** Lowercase, no diacritics, đ -> d. Same length as the NFC input, so indexes map back. */
@@ -27,6 +29,7 @@ export const BANNED_PHRASES = [
   'giai ngan', 'ky hop dong', 'ky ket hop dong',
   // English
   'approve', 'approves', 'approved', 'approval', 'grant', 'granted', 'disburse', 'disbursed', 'disbursement',
+  'will lend', 'will be lent', 'loan is guaranteed', 'guaranteed loan', 'sign the contract', 'sign the loan',
 ] as const;
 
 const words = (text: string) => ` ${fold(text).replace(/[^\p{L}\p{N}]+/gu, ' ').replace(/\d+/g, '#').trim()} `;
@@ -47,6 +50,23 @@ export const findCodes = (text: string): string[] => text.match(CODES) ?? [];
 export type WeekStart = { k: number; start: string };
 
 const dm = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const dmEn = (iso: string) => `${Number(iso.slice(8, 10))} ${MONTHS[Number(iso.slice(5, 7)) - 1]}`;
+
+/** English engine sentences are already in customer words: only the codes become words ("week of 3 Dec"). */
+function plainEn(text: string, weeks: readonly WeekStart[]): string {
+  const week = (k: string) => {
+    const w = weeks.find((x) => x.k === Number(k));
+    return w ? `the week of ${dmEn(w.start)}` : 'that week';
+  };
+  return text
+    .replace(/\s*\((?:§[^)]*|ĐỀ XUẤT|PROPOSED)\)/g, '')
+    .replace(/\s*§[\w.-]+/g, '')
+    .replace(/\b(?:AR|AP|DH|TX)-SME\d{3,4}-0*(\d+)\b/g, 'no. $1')
+    .replace(/\b(?:AR|AP|DH|TX)-[\w-]+/g, 'a record')
+    .replace(/\bSME\d{3,4}\b/g, 'your business')
+    .replace(/\bT(\d{1,2})\b/g, (_, k: string) => week(k));
+}
 
 /**
  * One engine sentence in customer words: "Đơn DH-SME1136-01 … ở T21 (§AppA-7)" → "Đơn số 01 … từ tuần 22/04".
@@ -55,6 +75,7 @@ const dm = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
  * prototype's words, so record ids, rule codes, week codes and "giải ngân" become plain words here.
  */
 export function plainText(text: string, weeks: readonly WeekStart[]): string {
+  if (lang() === 'en') return plainEn(text, weeks);
   const week = (k: string) => {
     const w = weeks.find((x) => x.k === Number(k));
     return w ? `tuần ${dm(w.start)}` : 'tuần đó';

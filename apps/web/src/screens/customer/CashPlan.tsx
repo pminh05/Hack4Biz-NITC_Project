@@ -8,7 +8,7 @@ import { ProgressBar } from '@astryxdesign/core/ProgressBar';
 import { Text } from '@astryxdesign/core/Text';
 import { VStack } from '@astryxdesign/core/VStack';
 import { Info } from 'lucide-react';
-import { vi } from '../../copy/vi.ts';
+import { ui } from '../../copy/index.ts';
 import { usePersona } from '../../lib/persona.ts';
 import { useTicks } from '../../lib/stored.ts';
 import { fill, tpl } from '../../lib/tpl.tsx';
@@ -18,7 +18,7 @@ import { BackToPlan } from './PlanParts.tsx';
 import { actsOf, type Dossier } from './planView.ts';
 import type { ForecastView } from './useForecast.ts';
 
-const copy = vi.app.docs;
+const copy = ui.app.docs;
 
 /**
  * Xoay tiền không cần vay (no_borrow) or Giữ số dư an toàn (none): each step with its amount and
@@ -35,7 +35,7 @@ export function CashPlan({ d, v }: { d: Dossier; v: ForecastView }) {
     <VStack gap={4}>
       <BackToPlan />
       <VStack gap={0.5}>
-        <Heading level={1}>{isKeep ? vi.app.plan.keepTitle : vi.app.plan.nlTitle}</Heading>
+        <Heading level={1}>{isKeep ? ui.app.plan.keepTitle : ui.app.plan.nlTitle}</Heading>
         <Text color="secondary" textWrap="pretty">{isKeep ? copy.keepSub : fill(copy.planSub, { h })}</Text>
       </VStack>
       {acts.length === 0 ? (
@@ -59,7 +59,7 @@ export function CashPlan({ d, v }: { d: Dossier; v: ForecastView }) {
                     {isDone(a.key) && <Pill tone="success">{copy.doneTag}</Pill>}
                   </HStack>
                   <Text type="display-3" size="xl" hasTabularNumbers>
-                    {a.amount ? tpl(vi.app.plan.about, { x: <Num value={a.amount} label={a.title} /> }) : vi.app.plan.noNumber}
+                    {a.amount ? tpl(ui.app.plan.about, { x: <Num value={a.amount} label={a.title} /> }) : ui.app.plan.noNumber}
                   </Text>
                   <Text color="secondary" textWrap="pretty">{a.detail}</Text>
                   <HStack>

@@ -1,10 +1,11 @@
 // Step 8. Advisory scope: in a market case whose lead option is not VPBank, the closest VPBank option and what
 // would make it better, or the condition that blocks it. VPBank is ranked on the same criteria. [ASM §5.1] [ASM §6.3]
-import type { Atom, CaseData, CaseRow, Fail, Params } from '@biz/contracts';
+import { byLang, type Atom, type CaseData, type CaseRow, type Fail, type Params } from '@biz/contracts';
 import { resolveParams } from '../../../params.ts';
 import { outOfScope } from '../eligibility/index.ts';
 import type { TracedEval } from '../feasibility/index.ts';
 import { pct, vnd } from '../format.ts';
+import { many } from '../values.ts';
 import { gateCase } from '../gate/index.ts';
 import { sortByRank, type Ranked } from '../rank/index.ts';
 
@@ -27,18 +28,36 @@ export function scope(c: CaseRow, evals: readonly TracedEval[], ranked: Ranked, 
   return first ? { status: 'blocked', e: first, lead, blockers: first.fails } : null;
 }
 
+const T = byLang({
+  en: {
+    cost: (diff: string) => `Estimated cost is ${diff} higher`,
+    breakEven: (rate: string) => `; it becomes the better choice if VPBank's actual rate is ${rate}/year or lower.`,
+    less: (diff: string) => `Covers ${diff} less.`,
+    slower: (days: number) => `Funds arrive ${many(days, 'day')} later.`,
+    more: (cap: string) => `Better if you need more than the ${cap} cap of the first choice.`,
+    same: 'On a par with the first choice on the main criteria.',
+  },
+  vi: {
+    cost: (diff: string) => 'Chi phí ước tính cao hơn ' + diff,
+    breakEven: (rate: string) => '; trở thành lựa chọn tốt hơn nếu lãi suất VPBank báo thực tế từ ' + rate + '/năm trở xuống.',
+    less: (diff: string) => 'Phủ ít hơn ' + diff + '.',
+    slower: (days: number) => 'Giải ngân chậm hơn ' + days + ' ngày.',
+    more: (cap: string) => 'Tốt hơn nếu cần vượt trần ' + cap + ' của lựa chọn đầu.',
+    same: 'Tương đương lựa chọn đầu trên các tiêu chí chính.',
+  },
+});
+
 /** What would make the VPBank option the better choice: break-even rate, cover, speed. */
 export function whatMakesBetter(v: TracedEval, lead: TracedEval): string[] {
-  const out: string[] = [];
+  const out: string[] = [], t = T();
   if (v.cost != null && lead.cost != null && v.cost > lead.cost) {
     const be = v.amount > 0 && v.useDays ? (lead.cost - v.feeAmt) / (v.amount * v.useDays / 365) : null;
-    out.push('Chi phí ước tính cao hơn ' + vnd(v.cost - lead.cost) +
-      (be != null && be > 0 ? '; trở thành lựa chọn tốt hơn nếu lãi suất VPBank báo thực tế từ ' + pct(be) + '/năm trở xuống.' : '.'));
+    out.push(t.cost(vnd(v.cost - lead.cost)) + (be != null && be > 0 ? t.breakEven(pct(be)) : '.'));
   }
-  if (v.amount < lead.amount) out.push('Phủ ít hơn ' + vnd(lead.amount - v.amount) + '.');
-  if (v.speed > lead.speed) out.push('Giải ngân chậm hơn ' + (v.speed - lead.speed) + ' ngày.');
-  if (v.amount > lead.amount) out.push('Tốt hơn nếu cần vượt trần ' + vnd(lead.amount) + ' của lựa chọn đầu.');
-  if (!out.length) out.push('Tương đương lựa chọn đầu trên các tiêu chí chính.');
+  if (v.amount < lead.amount) out.push(t.less(vnd(lead.amount - v.amount)));
+  if (v.speed > lead.speed) out.push(t.slower(v.speed - lead.speed));
+  if (v.amount > lead.amount) out.push(t.more(vnd(lead.amount)));
+  if (!out.length) out.push(t.same);
   return out;
 }
 

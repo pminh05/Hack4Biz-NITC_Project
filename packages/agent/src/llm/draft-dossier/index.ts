@@ -1,7 +1,7 @@
-import { DossierDraft, type Atom } from '@biz/contracts';
+import { DossierDraft, lang, type Atom } from '@biz/contracts';
 import { createLlm } from '../client/index.ts';
-import { brief, dossierFacts, lookup, productName, type DossierInput, type Fact } from '../facts.ts';
-import { lower } from '../format.ts';
+import { brief, dossierFacts, factWords, lookup, productName, type DossierInput, type Fact } from '../facts.ts';
+import { cap, lower } from '../format.ts';
 import { maskDict, withDisclaimer } from '../guard/index.ts';
 import { runJob, type JobContext, type JobResult } from '../job.ts';
 import { prototypeEvaluate } from '../prototype.ts';
@@ -33,13 +33,22 @@ const RISK: Record<string, string> = {
   fintech: 'Lãi cao, kỳ hạn ngắn.',
   tmdt: 'Phụ thuộc đối soát sàn.',
 };
+const RISK_EN: Record<string, string> = {
+  tai_tro_don_hang: 'Depends on the order being delivered on time and the buyer paying.',
+  bao_thanh_toan: 'Depends on the buyer paying on time.',
+  tai_tro_chuoi: 'Depends on the buyer paying on time.',
+  han_muc_san_co: 'Little of the credit line is left, so it covers only part.',
+  fintech: 'High interest, short term.',
+  tmdt: 'Depends on the marketplace settling payouts.',
+};
 const items = (facts: Fact[], prefix: string) => facts.filter((x) => new RegExp(`^${prefix}\\d+$`).test(x.id));
 
 /** Code-written draft, ported from reasons/risks/benefits in ref/prototype/main_logic.js. */
 export function dossierTemplate(ev: DossierInput, facts: Fact[]): DossierDraft {
+  if (lang() === 'en') return dossierEn(ev, facts);
   const d = lookup(facts);
   const { top, type } = ev;
-  const missing = d('docsMissing') === 'Đã đủ' ? 'Giấy tờ đã đủ.' : `Còn thiếu ${d('docsMissing')}.`;
+  const missing = d('docsMissing') === factWords().docsDone ? 'Giấy tờ đã đủ.' : `Còn thiếu ${d('docsMissing')}.`;
   const vpb = d('vpbOption') ? ` Phương án VPBank gần nhất: ${d('vpbOption')}` : '';
   if (top) {
     const second = ev.feasible.find((e) => e.id !== top.id);
@@ -88,6 +97,61 @@ export function dossierTemplate(ev: DossierInput, facts: Fact[]): DossierDraft {
     risks: [type === 'none_thin' ? `Có ${d('thinWeeks')} số dư dưới mức nên giữ ${d('buffer')}.` : 'Không có tuần âm trong 26 tuần theo dự báo.'],
     benefits: ['Không phát sinh chi phí vay.'],
     rmNote: 'Không đề xuất vay chỉ để lấp mức nên giữ; nên giữ số dư bằng thu nợ và giãn chi.',
+  };
+}
+
+/** The same draft in English: written for the owner, the RM note for the RM (8. ENGLISH_COPY). */
+function dossierEn(ev: DossierInput, facts: Fact[]): DossierDraft {
+  const d = lookup(facts);
+  const { top, type } = ev;
+  const missing = d('docsMissing') === factWords().docsDone ? 'All documents are in.' : `Still missing ${d('docsMissing')}.`;
+  const vpb = d('vpbOption') ? ` Closest VPBank option: ${d('vpbOption')}` : '';
+  if (top) {
+    const second = ev.feasible.find((e) => e.id !== top.id);
+    const from = ev.P.submitDate ? `If submitted on ${d('from')}` : `If submitted right away, on the evaluation date ${d('from')}`;
+    return {
+      rationale: [
+        `Recommended: ${d('product')}, about ${d('amount')}, covering ${d('cover')} of the funding need of ${d('need')}, at an estimated cost of ${d('cost')}.`,
+        ...(d('latestSubmit') && d('critical') ? [`Submit by ${d('latestSubmit')} and funds arrive in time for the payment on ${d('critical')}.`] : []),
+        `${from}, funds arrive around ${d('disb')}.`,
+        ...(type === 'partial' ? [`This covers only part of it; about ${d('remaining')} is still uncovered and needs a way that does not involve borrowing.`] : []),
+        ...(second && d('costGap') ? [`About ${d('costGap')} cheaper than the next option, ${productName(second)}.`] : []),
+      ].join(' '),
+      risks: [
+        RISK_EN[top.group] ?? (d('repay') ? `Repaid from general cash flow: ${lower(d('repay'))}.` : 'No clear repayment source yet.'),
+        ...(d('topShare') ? [`What customers owe is concentrated: ${d('topShare')}.`] : []),
+        `Interest rate ${d('rate')}.`,
+      ],
+      benefits: [
+        d('critical') ? `Keeps the payment on ${d('critical')} without cutting orders or paying suppliers late.` : 'Covers the short weeks without cutting orders.',
+        d('repay') ? `The financing closes when the repayment source pays: ${lower(d('repay'))}.` : 'The financing closes when cash flow recovers.',
+      ],
+      rmNote: `To confirm: interest rate ${d('rate')}; repayment source ${lower(d('repay') || 'not identified yet')}. ${missing}` +
+        (d('latestSubmit') ? ` Submission deadline ${d('latestSubmit')}.` : '') + vpb,
+    };
+  }
+  const nl = items(facts, 'nl').map((x) => lower(x.label));
+  if (type === 'no_borrow')
+    return {
+      rationale: `Don't borrow yet. ${items(facts, 'gate').map((x) => x.display).join(' ')}`,
+      risks: ['Borrowing more adds interest costs while the shortfall does not close on its own.'],
+      benefits: ['Avoids new debt; the focus is on fixing gross margin and cash flow.', ...(nl.length ? [`${cap(d('nonLoanCount'))} to cover it without borrowing, each to be confirmed with the partner.`] : [])],
+      rmNote: `Reasons not to borrow: ${items(facts, 'gate').map((x) => lower(x.label)).join('; ')}. Ways without borrowing: ${nl.join('; ') || 'none'}.` +
+        (d('stillEligible') ? ` Still eligible if needed later: ${d('stillEligible')}.` : '') + vpb,
+    };
+  if (type === 'not_eligible')
+    return {
+      rationale: `Not eligible for this amount yet: no loan covers at least ${d('partialCover')} of the funding need of ${d('need')}. ` +
+        items(facts, 'cond').map((x) => `${cap(x.display)}.`).join(' '),
+      risks: ['There is no loan option yet whose risk can be assessed.'],
+      benefits: ['You know exactly which conditions to fix before submitting a file.'],
+      rmNote: `Conditions still missing: ${items(facts, 'cond').map((x) => x.display).join('; ') || 'none'}. Ways without borrowing: ${nl.join('; ') || 'none'}.`,
+    };
+  return {
+    rationale: `No need to borrow: the lowest balance of ${d('minB')} stays positive.`,
+    risks: [type === 'none_thin' ? `${d('thinWeeks')} have a balance below the recommended cash buffer of ${d('buffer')}.` : 'No negative week in the 26-week forecast.'],
+    benefits: ['No borrowing costs.'],
+    rmNote: 'Do not recommend borrowing just to fill the cash buffer; keep the balance up by collecting receivables and spreading out payments.',
   };
 }
 

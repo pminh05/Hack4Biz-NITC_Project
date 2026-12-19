@@ -5,7 +5,7 @@ import { Icon } from '@astryxdesign/core/Icon';
 import { Text } from '@astryxdesign/core/Text';
 import { VStack } from '@astryxdesign/core/VStack';
 import { Info, ShieldCheck } from 'lucide-react';
-import { vi } from '../../copy/vi.ts';
+import { ui } from '../../copy/index.ts';
 import { useLanding } from '../../lib/landing.ts';
 import { usePersona } from '../../lib/persona.ts';
 import { fill } from '../../lib/tpl.tsx';
@@ -18,7 +18,7 @@ import { LoadError, Loading, Locked } from './States.tsx';
 import { usePlan } from './usePlan.ts';
 import { Wait } from './Wait.tsx';
 
-const copy = vi.app.plan;
+const copy = ui.app.plan;
 
 /**
  * Phương án: the wait until the RM approves [ASM §6.4-P1], then the plan that fits the advice:
@@ -61,7 +61,7 @@ export function Plan() {
         <Divider />
         <HStack gap={2} vAlign="start">
           <Icon icon={Info} size="sm" color="secondary" />
-          <Text type="supporting" color="secondary" textWrap="pretty">{`${vi.disclaimer} ${fill(copy.estimate, { h })}`}</Text>
+          <Text type="supporting" color="secondary" textWrap="pretty">{`${ui.disclaimer} ${fill(copy.estimate, { h })}`}</Text>
         </HStack>
       </VStack>
     </VStack>

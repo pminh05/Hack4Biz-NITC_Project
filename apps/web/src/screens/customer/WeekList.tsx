@@ -5,14 +5,14 @@ import { List, ListItem } from '@astryxdesign/core/List';
 import { Text } from '@astryxdesign/core/Text';
 import { VStack } from '@astryxdesign/core/VStack';
 import { useState } from 'react';
-import { vi } from '../../copy/vi.ts';
+import { ui } from '../../copy/index.ts';
 import { dm, short } from '../../lib/format.ts';
 import { fill } from '../../lib/tpl.tsx';
 import { Num } from '../../parts/Num.tsx';
 import { Ink, Pill } from './bits.tsx';
 import type { ForecastView } from './useForecast.ts';
 
-const copy = vi.app.cash;
+const copy = ui.app.cash;
 const FIRST = 6;
 
 /** Weeks below the buffer, the first six, with "Xem đủ 26 tuần" [ASM §2-Q2]. */

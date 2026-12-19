@@ -10,7 +10,7 @@ import { Text } from '@astryxdesign/core/Text';
 import { VStack } from '@astryxdesign/core/VStack';
 import { ChevronLeft, Filter, type LucideIcon } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
-import { vi } from '../../copy/vi.ts';
+import { ui } from '../../copy/index.ts';
 import { fill } from '../../lib/tpl.tsx';
 import { useDemo } from '../../demo/state.ts';
 import { usePhoneApp } from '../../lib/persona.ts';
@@ -110,7 +110,7 @@ export function BackToPlan() {
   const { href } = useDemo();
   return (
     <HStack>
-      <Button variant="ghost" size="sm" icon={<Icon icon={ChevronLeft} size="sm" />} label={vi.app.docs.back} href={href('/app/plan')} />
+      <Button variant="ghost" size="sm" icon={<Icon icon={ChevronLeft} size="sm" />} label={ui.app.docs.back} href={href('/app/plan')} />
     </HStack>
   );
 }
@@ -120,7 +120,7 @@ export function Excluded({ d, v }: { d: Dossier; v: ForecastView }) {
   const [isOpen, setOpen] = useState(false);
   const rows = excludedOf(d, v);
   if (!rows.length) return null;
-  const copy = vi.app.plan;
+  const copy = ui.app.plan;
   return (
     <Card padding={4}>
       <Collapsible

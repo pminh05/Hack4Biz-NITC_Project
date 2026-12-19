@@ -1,11 +1,12 @@
 // `pnpm output [CODE…] [--final] [--dir <folder>]`, `pnpm output:final [CODE…] [--final]`, `pnpm output:check [--final]`,
-// `pnpm output:screens`.
+// `pnpm output:screens`, `pnpm output:figures [NAME…]`.
 // How the team uses it: docs/output/README.md. The 11 deliverables: [ASM §8].
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { check, report } from './check.ts';
 import { exportAll } from './export.ts';
+import { printFigures, figurePages } from './figures.ts';
 import { buildSubmissions, checkSubmissions, filterSubmissions, submissionIssues, submissions } from './final.ts';
 import { loadProject, syncAll } from './project.ts';
 import { filterSources } from './sources.ts';
@@ -35,21 +36,29 @@ async function main(): Promise<number> {
     return 0;
   }
   if (!existsSync(dir)) throw new Error(`Không có thư mục ${dir}`);
+  if (cmd === 'figures') {
+    const pages = figurePages(dir, codes);
+    if (!pages.length) throw new Error(`Không có trang .html nào trong ${show(join(dir, 'assets', 'figures'))}${codes.length ? ` khớp ${codes.join(' ')}` : ''}`);
+    const written = await printFigures(pages);
+    console.log(`Đã in ${written.length} hình:`);
+    for (const w of written) console.log(`  ${show(w)}`);
+    return 0;
+  }
   if (cmd === 'check') {
     const p = loadProject(root, dir);
     const issues = [...check(p, filterSources(p.sources, codes)), ...checkSubmissions(p, filterSubmissions(submissions(dir), codes))];
     return report(issues, final) ? 1 : 0;
   }
   if (cmd === 'final') {
-    // The submission PDFs: final/<code> <Name>.md → final/<code> <Name>.pdf. Rule breaks stop it; a blank prints
+    // The submission PDFs: the drafts D02, D03, D04, D06, D07, D08 → final/<code> <Name>.pdf. Rule breaks stop it; a blank prints
     // highlighted (a draft to read), and stops it only with --final.
     const p = loadProject(root, dir);
     const subs = filterSubmissions(submissions(dir), codes);
-    if (!subs.length) throw new Error(`Không có bản nộp .md nào trong ${show(join(dir, 'final'))}${codes.length ? ` khớp ${codes.join(' ')}` : ''}`);
+    if (!subs.length) throw new Error(`Không có bản nháp nào để in (D02, D03, D04, D06, D07, D08) trong ${show(dir)}${codes.length ? ` khớp ${codes.join(' ')}` : ''}`);
     const issues = subs.flatMap((s) => submissionIssues(s.name, readFileSync(s.file, 'utf8'), p.vars, dir));
     if (issues.some((i) => i.level === 'error' || (final && i.level === 'strict'))) {
       report(issues, final);
-      console.log('\nChưa in. Sửa các lỗi trên trong file .md của final/ rồi chạy lại.');
+      console.log('\nChưa in. Sửa các lỗi trên trong bản nháp rồi chạy lại.');
       return 1;
     }
     const { written, issues: met } = await buildSubmissions(p, subs);

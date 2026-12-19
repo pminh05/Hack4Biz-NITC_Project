@@ -1,4 +1,4 @@
-import type { AttentionLevel, CaseStatus } from '@biz/contracts';
+import { nameOf, type AttentionLevel, type CaseStatus } from '@biz/contracts';
 import { Button } from '@astryxdesign/core/Button';
 import { Card } from '@astryxdesign/core/Card';
 import { EmptyState } from '@astryxdesign/core/EmptyState';
@@ -12,7 +12,7 @@ import { ToggleButton } from '@astryxdesign/core/ToggleButton';
 import { VStack } from '@astryxdesign/core/VStack';
 import { useMediaQuery } from '@astryxdesign/core/hooks';
 import { useMemo, useState } from 'react';
-import { vi } from '../../copy/vi.ts';
+import { LANG, ui } from '../../copy/index.ts';
 import { PHONE_QUERY } from '../../demo/state.ts';
 import { dm, short } from '../../lib/format.ts';
 import { fill } from '../../lib/tpl.tsx';
@@ -30,8 +30,8 @@ import { StatusToken, usePoll } from './Tokens.tsx';
 
 type Level = AttentionLevel | 'all';
 type Status = keyof typeof T.statuses;
-const T = vi.console.queue;
-const A = vi.console.attention;
+const T = ui.console.queue;
+const A = ui.console.attention;
 const LEVELS: readonly AttentionLevel[] = ['call', 'watch', 'ok'];
 const PAGE = 50;
 const TONE: Record<AttentionLevel | 'pending', string> = {
@@ -77,7 +77,7 @@ export function QueueScreen() {
   const all = load.data?.rows ?? [];
   usePoll(all.some((c) => c.status === 'running' || c.status === 'draft'), reload);
 
-  const industries = useMemo(() => [...new Set(all.map((r) => r.nganh))].sort((a, b) => a.localeCompare(b, 'vi')), [all]);
+  const industries = useMemo(() => [...new Set(all.map((r) => r.nganh))].sort((a, b) => nameOf('industry', a).localeCompare(nameOf('industry', b), LANG)), [all]);
   const byOther = all.filter((r) => (industry === 'all' || r.nganh === industry) && (status === 'all' || statusOf(r.status) === status));
   const count = (l: Level) => (l === 'all' ? byOther.length : byOther.filter((r) => r.attention.level === l).length);
   const rows = byOther.filter((r) => level === 'all' || r.attention.level === level);
@@ -117,7 +117,7 @@ export function QueueScreen() {
       <HStack gap={3} wrap="wrap" vAlign="end">
         {levelFilter}
         <Selector label={T.industry} value={industry} width={isPhone ? '100%' : 220} onChange={(v) => { setIndustry(v ?? 'all'); setLimit(PAGE); }}
-          options={[{ value: 'all', label: T.allIndustries }, ...industries.map((n) => ({ value: n, label: n }))]} />
+          options={[{ value: 'all', label: T.allIndustries }, ...industries.map((n) => ({ value: n, label: nameOf('industry', n) }))]} />
         <Selector label={T.status} value={status} width={isPhone ? '100%' : 200} onChange={(v) => { setStatus((v ?? 'all') as Status | 'all'); setLimit(PAGE); }}
           options={(Object.keys(T.statuses) as (Status | 'all')[]).map((k) => ({ value: k, label: T.statuses[k] }))} />
       </HStack>

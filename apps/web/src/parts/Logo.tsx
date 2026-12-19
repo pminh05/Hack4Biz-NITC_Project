@@ -1,4 +1,4 @@
-import { vi } from '../copy/vi.ts';
+import { ui } from '../copy/index.ts';
 
 /**
  * The Biziness wordmark: Newsreader, a Saffron dot over the dotless i. The text is
@@ -6,7 +6,7 @@ import { vi } from '../copy/vi.ts';
  */
 export function Logo({ size = 'md' }: { size?: 'sm' | 'md' }) {
   return (
-    <svg role="img" aria-label={vi.brand} viewBox="0 0 92 30" height={size === 'sm' ? '1.375rem' : '1.75rem'}>
+    <svg role="img" aria-label={ui.brand} viewBox="0 0 92 30" height={size === 'sm' ? '1.375rem' : '1.75rem'}>
       <text x="0" y="23" fontFamily="var(--font-family-heading)" fontSize="26" fill="currentColor" textLength="91" lengthAdjust="spacingAndGlyphs">
         Bıziness
       </text>

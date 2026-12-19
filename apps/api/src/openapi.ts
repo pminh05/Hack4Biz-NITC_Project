@@ -57,6 +57,7 @@ function operation(r: Route, nameOf: (s: z.ZodType) => string | undefined) {
   }]));
   return {
     operationId: r.name,
+    summary: def.summary,
     'x-roles': def.roles,
     parameters,
     ...('body' in def ? { requestBody: { required: true, content: { 'application/json': { schema: schemaOf(def.body) } } } } : {}),

@@ -11,7 +11,7 @@ import { BORDER, BRAND, CODE_FILL, FONT, HEADER_FILL, MUTED, TEXT } from './them
 
 const require = createRequire(import.meta.url);
 const MERMAID = require.resolve('mermaid/dist/mermaid.min.js');
-const VERSION = `${(require('mermaid/package.json') as { version: string }).version}/1`; // bump the /n when CONFIG changes
+const VERSION = `${(require('mermaid/package.json') as { version: string }).version}/3`; // bump the /n when CONFIG changes
 
 const CONFIG = {
   startOnLoad: false,
@@ -20,7 +20,8 @@ const CONFIG = {
   fontFamily: FONT,
   htmlLabels: false, // plain SVG text: the .svg opens anywhere, and PowerPoint/Word get a faithful PNG
   flowchart: { htmlLabels: false, useMaxWidth: false },
-  sequence: { useMaxWidth: false },
+  // Compact rows and no repeated actor row at the bottom, so a sequence diagram fits one landscape page.
+  sequence: { useMaxWidth: false, mirrorActors: false, messageMargin: 24, boxMargin: 8, noteMargin: 8, actorMargin: 30, width: 130 },
   themeVariables: {
     fontFamily: FONT,
     fontSize: '15px',
@@ -107,7 +108,8 @@ export class Printer {
     return { ...r, png };
   }
 
-  /** Prints a page of html.ts to PDF: A4 with page numbers, or 1280×720 slides. `a4` replaces the A4 header and footer. */
+  /** Prints a page of html.ts to PDF: A4 with page numbers, or 1280×720 slides. `a4` replaces the A4 header and footer.
+   * An `@page` size in the page's CSS wins over A4, so a named page (`@page wide`) can turn landscape. */
   async pdf(html: string, file: string, slides: boolean, a4?: A4Frame): Promise<void> {
     const page = await (await this.context()).newPage();
     try {
@@ -122,6 +124,7 @@ export class Printer {
           path: file,
           format: 'A4',
           printBackground: true,
+          preferCSSPageSize: true,
           margin: { top: a4?.top ?? '16mm', bottom: a4?.bottom ?? '18mm', left: '16mm', right: '16mm' },
           displayHeaderFooter: true,
           headerTemplate: a4?.header ?? '<span></span>',

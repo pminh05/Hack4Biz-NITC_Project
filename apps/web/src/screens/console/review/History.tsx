@@ -4,7 +4,7 @@ import { List, ListItem } from '@astryxdesign/core/List';
 import { Text } from '@astryxdesign/core/Text';
 import { VStack } from '@astryxdesign/core/VStack';
 import type { z } from 'zod';
-import { vi } from '../../../copy/vi.ts';
+import { ui } from '../../../copy/index.ts';
 import { useDemo } from '../../../demo/state.ts';
 import { useApiData, useCase } from '../../../useCase.tsx';
 import { clock } from '../../../lib/format.ts';
@@ -14,7 +14,7 @@ import { plain } from '../../../lib/words.ts';
 // (consent, run, returns with their reason, approval, note edits), newest first [ASM §6.4-P1]. Times on the
 // demo clock (shownAt from the API), like the dates in the lines themselves. Actors by role, actions in words.
 
-const T = vi.console.review.decision;
+const T = ui.console.review.decision;
 const MAX = 8;
 
 export function History({ edits }: { edits: readonly z.infer<typeof Edit>[] }) {
@@ -37,7 +37,7 @@ export function History({ edits }: { edits: readonly z.infer<typeof Edit>[] }) {
           <ListItem
             key={`${e.at}${e.action}`}
             label={<Text type="supporting">{plain(e.action)}</Text>}
-            description={<Text type="supporting" color="secondary">{`${e.shownAt ?? clock(e.at)} · ${vi.console.log.roles[e.role] ?? e.actor}`}</Text>}
+            description={<Text type="supporting" color="secondary">{`${e.shownAt ?? clock(e.at)} · ${ui.console.log.roles[e.role] ?? e.actor}`}</Text>}
           />
         ))}
       </List>

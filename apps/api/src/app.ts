@@ -2,6 +2,7 @@
 // and out, one error shape. The orchestrator writes the audit of every state change, so routes do not.
 import { randomUUID } from 'node:crypto';
 import { createOrchestrator, OrchestratorError, type Orchestrator, type OrchestratorOptions } from '@biz/agent';
+import { lang } from '@biz/contracts';
 import Fastify from 'fastify';
 import { installErrors } from './errors.ts';
 import { register } from './route.ts';
@@ -40,7 +41,7 @@ export function buildApp(opts: AppOptions = {}) {
     try {
       done(null, text === '' ? {} : JSON.parse(String(text)));
     } catch {
-      done(new OrchestratorError('INVALID_INPUT', 'Body không phải JSON hợp lệ'), undefined);
+      done(new OrchestratorError('INVALID_INPUT', lang() === 'en' ? 'The body is not valid JSON' : 'Body không phải JSON hợp lệ'), undefined);
     }
   });
   app.addHook('onRequest', async (req, reply) => {

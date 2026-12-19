@@ -6,6 +6,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { waitUntil } from '@vercel/functions';
+import { lang } from '@biz/contracts';
 import { buildApp } from './app.ts';
 import { originalUrl } from './vercel-url.ts';
 
@@ -34,7 +35,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
     // Store and config errors name the variable, never a value.
     console.error(JSON.stringify({ level: 'error', msg: 'API start failed', detail: (e as Error).message }));
     res.writeHead(503, { 'content-type': 'application/json; charset=utf-8' });
-    res.end(JSON.stringify({ error: { code: 'INTERNAL', message: 'Máy chủ chưa sẵn sàng, xem nhật ký', trace_id: '' } }));
+    res.end(JSON.stringify({ error: { code: 'INTERNAL', message: lang() === 'en' ? 'The server is not ready; see the log' : 'Máy chủ chưa sẵn sàng, xem nhật ký', trace_id: '' } }));
     return;
   }
   req.url = originalUrl(req.url ?? '/');

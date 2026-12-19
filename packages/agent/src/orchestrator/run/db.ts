@@ -1,6 +1,6 @@
 // Rows of runs, step_traces and llm_calls. A run is a snapshot: the params it used and the full result of
 // steps 2–9; once approved, triggers freeze it [ASM §6.4-P1]. One caseId or runId per call [ASM §Crit-Penalty].
-import { STEP_NAMES, type CaseStatus, type HealthExplanation, type DossierDraft, type LlmCall, type Params, type RunStatus } from '@biz/contracts';
+import { lang, STEP_NAMES, type CaseStatus, type HealthExplanation, type DossierDraft, type LlmCall, type Params, type RunStatus } from '@biz/contracts';
 import type { Evaluated } from '../../steps/index.ts';
 import type { Store } from '../store/index.ts';
 import type { StepTrace } from '../types.ts';
@@ -44,7 +44,7 @@ export async function insertRun(s: Store, r: Pick<Run, 'runId' | 'caseId' | 'ori
     r.runId, r.caseId, r.origin, r.prevStatus, toJson(r.params), at);
   const rows = STEP_NAMES.map((_, i) => `(?, ${i + 1}, ?, '${i === 0 ? 'done' : 'pending'}', ?)`).join(', ');
   await s.run(`INSERT INTO step_traces (run_id, step, name, status, at) VALUES ${rows}`, ...STEP_NAMES.flatMap((name) => [r.runId, name, at]));
-  await setStep(s, r.runId, 1, { status: 'done', input: 'Phạm vi: CIC, tài khoản, hóa đơn', output: consentLine });
+  await setStep(s, r.runId, 1, { status: 'done', input: lang() === 'en' ? 'Scope: CIC, accounts, invoices' : 'Phạm vi: CIC, tài khoản, hóa đơn', output: consentLine });
 }
 
 export async function getRun(s: Store, runId: string): Promise<Run | null> {

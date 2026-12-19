@@ -8,26 +8,27 @@ import { ProgressBar } from '@astryxdesign/core/ProgressBar';
 import { Text } from '@astryxdesign/core/Text';
 import { VStack } from '@astryxdesign/core/VStack';
 import { Check, Clock, FileText, Send } from 'lucide-react';
-import { vi } from '../../copy/vi.ts';
+import { ui } from '../../copy/index.ts';
 import { useDemo } from '../../demo/state.ts';
 import { useLanding } from '../../lib/landing.ts';
 import { usePersona } from '../../lib/persona.ts';
 import { plainWho } from '../../lib/plain.ts';
 import { fill, tpl } from '../../lib/tpl.tsx';
+import { optionName } from '../../lib/words.ts';
 import { Bizziz, stateFor } from '../../parts/Bizziz.ts';
 import { Num } from '../../parts/Num.tsx';
 import { useNotify } from '../../parts/Toast.tsx';
 import { Callout } from './bits.tsx';
 import { CashPlan } from './CashPlan.tsx';
 import { BackToPlan, Bullets, IconChip, TwoCol } from './PlanParts.tsx';
-import { byBank } from './fileView.ts';
-import { kindOf, offerOf, type Dossier } from './planView.ts';
+import { byBank, docName } from './fileView.ts';
+import { kindOf, offerOf, providerOf, type Dossier } from './planView.ts';
 import { LoadError, Loading, Locked } from './States.tsx';
 import { useDocTicks, usePlan } from './usePlan.ts';
 import type { ForecastView } from './useForecast.ts';
 import { Wait } from './Wait.tsx';
 
-const copy = vi.app.docs;
+const copy = ui.app.docs;
 
 /** The checklist: what the bank needs, who gets each paper, "Đã có rồi" for the ones at hand [ASM §2-Q5]. */
 function Checklist({ d }: { d: Dossier }) {
@@ -46,7 +47,7 @@ function Checklist({ d }: { d: Dossier }) {
               key={x.name}
               align="start"
               startContent={<IconChip icon={isOk(x) ? Check : FileText} tone={isOk(x) ? 'success' : 'warning'} />}
-              label={<Text weight="medium" textWrap="pretty">{x.name}</Text>}
+              label={<Text weight="medium" textWrap="pretty">{docName(x)}</Text>}
               description={<Text type="supporting" color="secondary">{plainWho(x.who, h, H)}</Text>}
               endContent={!x.have && !byBank(x.who) && <Button size="sm" label={isTicked(x.name) ? copy.unmark : copy.mark} onClick={() => toggle(x.name)} />}
             />
@@ -64,7 +65,7 @@ function DocsList({ d, v }: { d: Dossier; v: ForecastView }) {
   const notify = useNotify();
   const offer = offerOf(d, v);
   const closest = d.ranking.find((e) => !e.feasible);
-  const sub = offer ? `${offer.name} · ${offer.provider}` : closest ? fill(copy.closest, { name: `${closest.name} · ${closest.provider}` }) : '';
+  const sub = offer ? `${offer.name} · ${offer.provider}` : closest ? fill(copy.closest, { name: `${optionName(closest)} · ${providerOf(closest)}` }) : '';
   const right = (
     <VStack gap={4}>
       {offer && (

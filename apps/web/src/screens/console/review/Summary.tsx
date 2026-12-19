@@ -7,7 +7,7 @@ import { List, ListItem } from '@astryxdesign/core/List';
 import { Text } from '@astryxdesign/core/Text';
 import { VStack } from '@astryxdesign/core/VStack';
 import type { Res } from '../../../api.ts';
-import { vi } from '../../../copy/vi.ts';
+import { ui } from '../../../copy/index.ts';
 import { fill } from '../../../lib/tpl.tsx';
 import { plain } from '../../../lib/words.ts';
 import { byBank } from '../../customer/fileView.ts';
@@ -17,7 +17,7 @@ import { LevelToken, reasonNode } from '../Attention.tsx';
 // drafted for the RM, and a way to each section [ASM §AppC-N1] [ASM §6.4-P1]. The level is named rules, not a
 // credit rating [ASM §AppC-N12]; every reason keeps its figure and source [ASM §6.4-P5].
 
-const T = vi.console.review.summary;
+const T = ui.console.review.summary;
 export type SectionKey = keyof typeof T.nav;
 /** The element id of each section the summary links to. */
 export const sectionId = (k: SectionKey) => `review-${k}`;

@@ -1,6 +1,7 @@
 // Display helpers for code-written sentences: the money and date formats are the engine's (src/steps/format.ts),
 // so a figure reads the same in a step line, a fact and a template. plain() is plainNum/plainNL of
 // ref/prototype/main_logic.js: the wording the LLM and the templates see.
+import { lang, nameOf } from '@biz/contracts';
 import { dm, short } from '../steps/format.ts';
 
 export { dm, dmy, pct, short } from '../steps/format.ts';
@@ -17,6 +18,7 @@ export const weekRange = (w?: WeekLike | null) => (w ? `${dm(w.start)}–${dm(w.
  */
 export function plain(text: string, weeks: WeekLike[]): string {
   const wk = (k: string) => weeks[Number(k) - 1];
+  if (lang() === 'en') return plainEn(text, wk);
   return text
     .replace(/(\d{1,3}(?:\.\d{3})+) ₫/g, (_, n: string) => short(Number(n.replace(/\./g, ''))))
     .replace(/TSBĐ/g, 'tài sản bảo đảm')
@@ -34,6 +36,27 @@ export function plain(text: string, weeks: WeekLike[]): string {
     .replace(/DH-[\w-]+/g, 'đơn hàng')
     .replace(/ở T(\d{1,2})\b/g, (m, k: string) => (wk(k) ? `từ tuần ${dm(wk(k)!.start)}` : m))
     .replace(/\bT(\d{1,2})\b/g, (m, k: string) => (wk(k) ? `tuần ${dm(wk(k)!.start)}` : m));
+}
+
+/** Same as plain() for an English engine sentence ('VND 1,234,567', 'Invoice AR-… to KH-01', 'T4'); product ids become names. */
+function plainEn(text: string, wk: (k: string) => WeekLike | undefined): string {
+  const keep = (m: string, s: string) => (/^[A-Z]/.test(m) ? cap(s) : s);
+  return text
+    .replace(/VND (\d{1,3}(?:,\d{3})+)/g, (_, n: string) => short(Number(n.replace(/,/g, ''))))
+    .replace(/(\d{1,3}(?:\.\d{3})+) ₫/g, (_, n: string) => short(Number(n.replace(/\./g, ''))))
+    .replace(/TSBĐ/g, 'collateral')
+    .replace(/(?<!cash )\bbuffer\b/g, 'cash buffer')
+    .replace(/\s*\(§[^)]*\)/g, '')
+    .replace(/§[\w.-]+\s*/g, '')
+    .replace(/(?:(?:invoice|bill) )?(?:AR|AP)-[\w-]+ (?:of|from|to|for) (KH|NCC)-(\d+)/gi, (_, p: string, n: string) =>
+      p.toUpperCase() === 'KH' ? `customer KH-${n}'s invoice` : `supplier NCC-${n}'s bill`)
+    .replace(/(?:export )?documents? AR-[\w-]+/gi, (m) => keep(m, 'export documents'))
+    .replace(/\bAR-[\w-]+/g, 'receivable invoice')
+    .replace(/\bAP-[\w-]+/g, 'payable invoice')
+    .replace(/\border DH-[\w-]+/gi, (m) => keep(m, 'signed order'))
+    .replace(/DH-[\w-]+/g, 'order')
+    .replace(/\bP-[A-Z0-9]+(?:-[A-Z0-9]+)*/g, (id) => nameOf('product', id))
+    .replace(/\bT(\d{1,2})\b/g, (m, k: string) => (wk(k) ? `the week of ${dm(wk(k)!.start)}` : m));
 }
 
 /** "table.column, column" with row ids dropped, so a source never carries an internal id. */

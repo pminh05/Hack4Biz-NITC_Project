@@ -1,7 +1,7 @@
 // Block `params`: the ĐỀ XUẤT parameters [ASM §5.3], read and written with a history (params table,
 // append-only). Out of range: INVALID_INPUT (422). impact() shows the advice type of the seven sample cases
 // with the defaults and with the new values. Runs keep the params they used, so an approved run never changes.
-import { ParamsPatch, type Atom, type CaseData, type Params } from '@biz/contracts';
+import { byLang, ParamsPatch, type Atom, type CaseData, type Params } from '@biz/contracts';
 import { DEFAULTS, resolveParams } from '../../../params.ts';
 import { evaluate } from '../../steps/index.ts';
 import type { Ctx } from '../context.ts';
@@ -12,6 +12,19 @@ import { SAMPLE_CASES, type ImpactRow } from '../types.ts';
 type Key = keyof Params;
 const KEYS = Object.keys(DEFAULTS) as Key[];
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+// The console's log reads the English audit line as it is: "Changed parameter <key> to <json>".
+const T = byLang({
+  en: {
+    object: 'Parameters must be an object',
+    unknown: (keys: string) => `Unknown parameters: ${keys}`,
+    changed: (k: string, v: string) => `Changed parameter ${k} to ${v}`,
+  },
+  vi: {
+    object: 'Tham số phải là một object',
+    unknown: (keys: string) => `Không có tham số: ${keys}`,
+    changed: (k: string, v: string) => `Đổi tham số ${k} thành ${v}`,
+  },
+});
 
 /** DEFAULTS with the latest stored value of each key. */
 export async function currentParams(store: Store): Promise<Params> {
@@ -33,9 +46,9 @@ export const paramsHistory = async (store: Store) =>
 
 export async function setParams(ctx: Ctx, patch: Record<string, unknown>, who: Who): Promise<{ params: Params; impact: ImpactRow[] }> {
   const a = allow('putParams', who);
-  if (!patch || typeof patch !== 'object' || Array.isArray(patch)) fail('INVALID_INPUT', 'Tham số phải là một object');
+  if (!patch || typeof patch !== 'object' || Array.isArray(patch)) fail('INVALID_INPUT', T().object);
   const unknown = Object.keys(patch).filter((k) => !KEYS.includes(k as Key));
-  if (unknown.length) fail('INVALID_INPUT', `Không có tham số: ${unknown.join(', ')}`);
+  if (unknown.length) fail('INVALID_INPUT', T().unknown(unknown.join(', ')));
   const field = ParamsPatch.safeParse(patch);
   if (!field.success) invalidParams(field.error);
   const current = await ctx.params();
@@ -56,7 +69,7 @@ async function write(ctx: Ctx, next: Params, a: Required<Actor>): Promise<Key[]>
     const changed = KEYS.filter((k) => !same(before[k], next[k]));
     for (const k of changed) {
       await ctx.store.run('INSERT INTO params (key, value, changed_by, at) VALUES (?, ?, ?, ?)', k, JSON.stringify(next[k]), a.name, ctx.store.now());
-      await ctx.store.audit({ actor: a.name, role: a.role, caseId: null, action: `Đổi tham số ${k} thành ${JSON.stringify(next[k])}` });
+      await ctx.store.audit({ actor: a.name, role: a.role, caseId: null, action: T().changed(k, JSON.stringify(next[k])) });
     }
     return changed;
   });

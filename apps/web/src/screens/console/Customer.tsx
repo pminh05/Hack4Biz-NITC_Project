@@ -1,11 +1,11 @@
-import type { PortfolioRow } from '@biz/contracts';
+import { nameOf, type PortfolioRow } from '@biz/contracts';
 import { Button } from '@astryxdesign/core/Button';
 import { Card } from '@astryxdesign/core/Card';
 import { HStack } from '@astryxdesign/core/HStack';
 import { Text } from '@astryxdesign/core/Text';
 import { VStack } from '@astryxdesign/core/VStack';
 import type { z } from 'zod';
-import { vi } from '../../copy/vi.ts';
+import { ui } from '../../copy/index.ts';
 import { CASE_IDS, useDemo, type CaseId } from '../../demo/state.ts';
 import { dm, short } from '../../lib/format.ts';
 import { fill } from '../../lib/tpl.tsx';
@@ -17,8 +17,8 @@ import { LevelToken, mainReason } from './Attention.tsx';
 // industry and province for everyone else, never a name or an id [ASM §6.4-P4]), the main reason, and the action.
 
 export type Row = z.infer<typeof PortfolioRow>;
-const T = vi.console.queue;
-const A = vi.console.attention;
+const T = ui.console.queue;
+const A = ui.console.attention;
 
 export const isDemo = (id: string): id is CaseId => (CASE_IDS as readonly string[]).includes(id);
 
@@ -27,8 +27,8 @@ export function Who({ r }: { r: Row }) {
   const demo = isDemo(r.case_id);
   return (
     <VStack gap={0}>
-      <Text weight="medium">{demo ? persona(r.case_id) : r.nganh}</Text>
-      <Text type="supporting" color="secondary">{demo ? `${r.nganh} · ${r.tinh_thanh}` : `${r.tinh_thanh} · ${fill(T.rev, { rev: short(r.rev12) })}`}</Text>
+      <Text weight="medium">{demo ? persona(r.case_id) : nameOf('industry', r.nganh)}</Text>
+      <Text type="supporting" color="secondary">{demo ? `${nameOf('industry', r.nganh)} · ${nameOf('province', r.tinh_thanh)}` : `${nameOf('province', r.tinh_thanh)} · ${fill(T.rev, { rev: short(r.rev12) })}`}</Text>
     </VStack>
   );
 }

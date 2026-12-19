@@ -8,7 +8,7 @@ import { Token } from '@astryxdesign/core/Token';
 import { VStack } from '@astryxdesign/core/VStack';
 import { useMediaQuery } from '@astryxdesign/core/hooks';
 import type { z } from 'zod';
-import { vi } from '../../../copy/vi.ts';
+import { ui } from '../../../copy/index.ts';
 import { PHONE_QUERY } from '../../../demo/state.ts';
 import { short } from '../../../lib/format.ts';
 import { byPersona, persona, productName } from '../../../lib/words.ts';
@@ -18,12 +18,12 @@ import { share } from '../cols.ts';
 // its own data [ASM §Crit-Penalty]. An approved run keeps the parameters it was approved with. Cases go by
 // persona and the lead option by its name, as in the design.
 
-const T = vi.console.params.impact;
+const T = ui.console.params.impact;
 type Row = z.infer<typeof ImpactRow>;
 const arrow = (a: string, b: string) => (a === '—' && b === '—' ? '—' : `${a} → ${b}`);
 const top = (id: string | null) => (id ? productName(id) : '—');
 const Result = ({ r }: { r: Row }) => <Token label={r.changed ? T.changed : T.same} color={r.changed ? 'yellow' : 'gray'} size="sm" />;
-const type = (r: Row) => arrow(vi.console.type[r.before.type], vi.console.type[r.after.type]);
+const type = (r: Row) => arrow(ui.console.type[r.before.type], ui.console.type[r.after.type]);
 
 const columns = [
   { key: 'caseId', header: T.cols.case, width: share(1), renderCell: (r: Row) => <Text weight="medium">{persona(r.caseId)}</Text> },

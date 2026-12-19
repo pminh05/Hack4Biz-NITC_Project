@@ -20,7 +20,8 @@
     "output": "tsx tools/output/cli.ts export",
     "output:final": "tsx tools/output/cli.ts final",
     "output:check": "tsx tools/output/cli.ts check",
-    "output:screens": "tsx tools/output/cli.ts screens"
+    "output:screens": "tsx tools/output/cli.ts screens",
+    "output:figures": "tsx tools/output/cli.ts figures"
   },
   "repository": {
     "type": "git",

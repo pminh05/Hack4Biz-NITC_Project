@@ -2,7 +2,7 @@
 // [ASM §6.4-P4], classified by classifyFlag in the background, shown to the RM with the case, and never blocks
 // the flow [ASM §6.4-P1].
 import { randomUUID } from 'node:crypto';
-import type { Atom, FlagClass } from '@biz/contracts';
+import { byLang, type Atom, type FlagClass } from '@biz/contracts';
 import { classifyFlag, mask } from '../../llm/index.ts';
 import { requireConsent } from '../consent/index.ts';
 import type { Ctx } from '../context.ts';
@@ -10,19 +10,36 @@ import { AGENT, allow, fail, type Who } from '../errors.ts';
 
 export type Flag = { flagId: string; text: string; category: FlagClass['category'] | null; summary: string | null; by: string; at: string };
 
-const CATEGORY: Record<FlagClass['category'], string> = { so_lieu_sai: 'số liệu sai', thieu_du_lieu: 'thiếu dữ liệu', khac: 'khác' };
+const T = byLang({
+  en: {
+    category: { so_lieu_sai: 'wrong figure', thieu_du_lieu: 'missing data', khac: 'other' } as Record<FlagClass['category'], string>,
+    empty: 'The note is empty',
+    long: 'The note is longer than 2000 characters',
+    audit: (text: string) => `Flagged a figure to check: ${text}`,
+    classified: (cat: string) => `Classified the accountant's note: ${cat}`,
+    sample: 'The receivable from KH-01 does not match the books.',
+  },
+  vi: {
+    category: { so_lieu_sai: 'số liệu sai', thieu_du_lieu: 'thiếu dữ liệu', khac: 'khác' } as Record<FlagClass['category'], string>,
+    empty: 'Ghi chú trống',
+    long: 'Ghi chú dài quá 2000 ký tự',
+    audit: (text: string) => `Báo số liệu cần kiểm: ${text}`,
+    classified: (cat: string) => `Phân loại ghi chú của kế toán: ${cat}`,
+    sample: 'Số phải thu của KH-01 lệch với sổ sách kế toán.',
+  },
+});
 
 export async function flag(ctx: Ctx, caseId: string, text: string, who: Who): Promise<{ flagId: string }> {
   const a = allow('flag', who);
   const st = await requireConsent(ctx, caseId);
   const t = String(text ?? '').trim();
-  if (!t) fail('INVALID_INPUT', 'Ghi chú trống');
-  if (t.length > 2000) fail('INVALID_INPUT', 'Ghi chú dài quá 2000 ký tự');
+  if (!t) fail('INVALID_INPUT', T().empty);
+  if (t.length > 2000) fail('INVALID_INPUT', T().long);
   const s = ctx.store, flagId = `f-${randomUUID()}`, dict = ctx.dict(caseId);
   const masked = mask(t, dict);
   await s.tx(async () => {
     await s.run('INSERT INTO flags (flag_id, case_id, run_id, text, actor, at) VALUES (?, ?, ?, ?, ?, ?)', flagId, caseId, st.doneRunId, masked, a.name, s.now());
-    await s.audit({ actor: a.name, role: a.role, caseId, action: `Báo số liệu cần kiểm: ${masked}` });
+    await s.audit({ actor: a.name, role: a.role, caseId, action: T().audit(masked) });
   });
   // In the background, after the answer (kept alive by ctx.defer on Vercel).
   ctx.background(async () => {
@@ -30,7 +47,7 @@ export async function flag(ctx: Ctx, caseId: string, text: string, who: Who): Pr
     const { output } = await classifyFlag(masked, { llm, caseId, dict });
     await flush();
     await s.run('UPDATE flags SET category = ?, summary = ? WHERE flag_id = ? AND case_id = ?', output.category, output.summary, flagId, caseId);
-    await s.audit({ actor: AGENT.name, role: AGENT.role, caseId, action: `Phân loại ghi chú của kế toán: ${CATEGORY[output.category]}` });
+    await s.audit({ actor: AGENT.name, role: AGENT.role, caseId, action: T().classified(T().category[output.category]) });
   });
   return { flagId };
 }
@@ -49,7 +66,7 @@ export const atom: Atom = {
     const { scratch } = await import('../scratch.ts');
     const o = await scratch(data);
     await o.consent(smeId, { cic: true, acct: true, inv: true }, 'owner');
-    const { flagId } = await o.flag(smeId, process.env.FLAG_NOTE || 'Số phải thu của KH-01 lệch với sổ sách kế toán.', 'accountant');
+    const { flagId } = await o.flag(smeId, process.env.FLAG_NOTE || T().sample, 'accountant');
     await o.idle();
     const out = { flagId, flags: (await o.caseView(smeId, 'rm')).flags, audit: (await o.audit({ caseId: smeId })).events.map((e) => e.action).reverse() };
     await o.close();

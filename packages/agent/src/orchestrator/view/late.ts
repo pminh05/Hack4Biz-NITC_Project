@@ -2,7 +2,8 @@
 // so part of every week's inflow slips into later weeks. A risk read beside B(k), never in its place: the factual
 // deficit, the buffer and the need stay those of [ASM §AppA-RefCash]. [ASM §6.2-Forecast] [ASM §6.2-Recommend]
 // Not in src/steps, as figures.ts: the engine output is the one checked against the answer keys.
-import { dm, short, traced, vnd, type Evaluated } from '../../steps/index.ts';
+import { byLang, lang } from '@biz/contracts';
+import { dm, many, short, traced, vnd, type Evaluated } from '../../steps/index.ts';
 import { toN } from '../../steps/values.ts';
 import type { Late } from '../types.ts';
 
@@ -32,7 +33,36 @@ export function shiftInflows(thu: readonly number[], days: number): number[] {
   return out;
 }
 
-const oneDecimal = (x: number) => (Math.round(x * 10) / 10).toFixed(1).replace('.', ',');
+const oneDecimal = (x: number) => (lang() === 'en' ? (Math.round(x * 10) / 10).toFixed(1) : (Math.round(x * 10) / 10).toFixed(1).replace('.', ','));
+
+const T = byLang({
+  en: {
+    weeks: (id: string, n: number) => `${id}, weeks 1–${n}`,
+    slip: (extra: number, b0: string) =>
+      `Each week's inflow arrives ${many(extra, 'day')} later, spread evenly over the 7 days of the week; B'(k) = B'(k−1) + in'(k) − out(k), B'(0) = ${b0}`,
+    days: (n: number) => many(n, 'day'),
+    paid: (id: string, n: number) => `${id}, ${many(n, 'paid invoice')}`,
+    extra: (mean: string, tail: number, extra: number) =>
+      `Paid invoices came in ${mean} days after their due date on average; the slowest 10% came in ${many(tail, 'day')} or more after it; ` +
+      `extra delay = ${tail} − ${mean} ≈ ${many(extra, 'day')}. Assumption: the base forecast already allows for the average delay`,
+    minB: (slip: string, v: string, range: string) => `${slip}; lowest ${v}, week of ${range}`,
+    lower: (base: string, late: string, diff: string) =>
+      `min B(k) − min B'(k) = ${base} − (${late}) = ${diff}; the shortfall, the cash buffer and the funding need still follow B(k)`,
+  },
+  vi: {
+    weeks: (id: string, n: number) => `${id}, tuần 1–${n}`,
+    slip: (extra: number, b0: string) => `Tiền thu mỗi tuần về chậm ${extra} ngày, rải đều 7 ngày trong tuần; ` +
+      `B'(k) = B'(k−1) + thu'(k) − chi(k), B'(0) = ${b0}`,
+    days: (n: number) => `${n} ngày`,
+    paid: (id: string, n: number) => `${id}, ${n} hóa đơn đã thu`,
+    extra: (mean: string, tail: number, extra: number) =>
+      `Hóa đơn đã thu về sau hạn trung bình ${mean} ngày; 10% hóa đơn chậm nhất về sau hạn từ ${tail} ngày trở lên; ` +
+      `chậm thêm = ${tail} − ${mean} ≈ ${extra} ngày. Giả định: dự báo chuẩn đã tính mức chậm trung bình`,
+    minB: (slip: string, v: string, range: string) => `${slip}; thấp nhất ${v}, tuần ${range}`,
+    lower: (base: string, late: string, diff: string) =>
+      `min B(k) − min B'(k) = ${base} − (${late}) = ${diff}; số thiếu, mức nên giữ và nhu cầu vốn vẫn tính theo B(k)`,
+  },
+});
 
 /** The scenario of one stored result; null without a paid invoice or when the slow tail is no later than usual. */
 export function lateScenario(r: Pick<Evaluated, 'c' | 'cf' | 'ctx'>): Late | null {
@@ -60,18 +90,16 @@ export function lateScenario(r: Pick<Evaluated, 'c' | 'cf' | 'ctx'>): Late | nul
     const w = k ? cf.weeks[k - 1] : undefined;
     return w ? `${dm(w.start)}–${dm(w.end)}` : '—';
   };
-  const weekly = { table: 'weekly_cashflow_forecast', column: 'thu_ky_vong_vnd, chi_ky_vong_vnd', rows: `${id}, tuần 1–${weeks.length}` } as const;
-  const slip = `Tiền thu mỗi tuần về chậm ${extra} ngày, rải đều 7 ngày trong tuần; ` +
-    `B'(k) = B'(k−1) + thu'(k) − chi(k), B'(0) = ${vnd(cf.b0)}`;
+  const t = T();
+  const weekly = { table: 'weekly_cashflow_forecast', column: 'thu_ky_vong_vnd, chi_ky_vong_vnd', rows: t.weeks(id, weeks.length) } as const;
+  const slip = t.slip(extra, vnd(cf.b0));
   return {
-    extraDays: traced(extra, `${extra} ngày`,
-      { table: 'accounts_receivable', column: 'han_thanh_toan, ngay_thu_du_kien, trang_thai', rows: `${id}, ${delays.length} hóa đơn đã thu` },
-      `Hóa đơn đã thu về sau hạn trung bình ${oneDecimal(mean)} ngày; 10% hóa đơn chậm nhất về sau hạn từ ${tail} ngày trở lên; ` +
-      `chậm thêm = ${tail} − ${oneDecimal(mean)} ≈ ${extra} ngày. Giả định: dự báo chuẩn đã tính mức chậm trung bình`), // ASSUMPTION
-    minB: traced(minB, short(minB), weekly, `${slip}; thấp nhất ${vnd(minB)}, tuần ${range(minWeek)}`),
+    extraDays: traced(extra, t.days(extra),
+      { table: 'accounts_receivable', column: 'han_thanh_toan, ngay_thu_du_kien, trang_thai', rows: t.paid(id, delays.length) },
+      t.extra(oneDecimal(mean), tail, extra)), // ASSUMPTION
+    minB: traced(minB, short(minB), weekly, t.minB(slip, vnd(minB), range(minWeek))),
     minWeek,
-    lower: traced(lower, short(lower), weekly,
-      `min B(k) − min B'(k) = ${vnd(cf.minB)} − (${vnd(minB)}) = ${vnd(lower)}; số thiếu, mức nên giữ và nhu cầu vốn vẫn tính theo B(k)`),
+    lower: traced(lower, short(lower), weekly, t.lower(vnd(cf.minB), vnd(minB), vnd(lower))),
     firstNeg,
     recoverWeek,
     weeks,

@@ -12,7 +12,7 @@ import { Text } from '@astryxdesign/core/Text';
 import { VStack } from '@astryxdesign/core/VStack';
 import { useMediaQuery } from '@astryxdesign/core/hooks';
 import { useState, type ReactNode } from 'react';
-import { vi } from '../../../copy/vi.ts';
+import { ui } from '../../../copy/index.ts';
 import { PHONE_QUERY } from '../../../demo/state.ts';
 import { useApiData, useCase } from '../../../useCase.tsx';
 import { dur, usd, vnTime } from '../../../lib/format.ts';
@@ -26,7 +26,7 @@ import { Steps } from './Steps.tsx';
 // the LLM_BUDGET_USD cap, both from the trace (budgetUsd, spentUsd) [ASM §6.4-P1], [ASM §6.4-P4], [ASM §Crit-SD].
 // Laid out as the other Ops screens: overline tiles, then one card per section; runs go by persona, no run id.
 
-const T = vi.console.trace;
+const T = ui.console.trace;
 
 function Tile({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
@@ -81,7 +81,7 @@ export function TraceScreen() {
       <HStack gap={3} wrap="wrap" vAlign="end" justify="between">
         {runs.length > 0 && (
           <Selector label={T.run} value={runId ?? ''} width={isPhone ? '100%' : 320} onChange={(v) => setPicked(v)}
-            options={runs.map((c) => ({ value: c.runId!, label: `${persona(c.case_id)} · ${vi.console.status[c.status]}` }))} />
+            options={runs.map((c) => ({ value: c.runId!, label: `${persona(c.case_id)} · ${ui.console.status[c.status]}` }))} />
         )}
         {t && <Text type="supporting" color="secondary">{T.started(vnTime(t.startedAt, true))}</Text>}
       </HStack>

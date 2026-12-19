@@ -3,10 +3,10 @@
 // Async: the case is "running" while it works. It starts from "consented" or "returned" only; otherwise
 // INVALID_STATE (409). [ASM §6.2] [ASM §6.4-P1]
 import { randomUUID } from 'node:crypto';
-import type { Atom, LlmCall, Params } from '@biz/contracts';
+import { byLang, type Atom, type LlmCall, type Params } from '@biz/contracts';
 import { resolveParams } from '../../../params.ts';
 import { draftDossier, explainHealth, type JobResult } from '../../llm/index.ts';
-import { caseContext, causes, decide, eligibility, feasibility, forecast, gate, metrics, rank, recommend, scope } from '../../steps/index.ts';
+import { caseContext, causes, decide, dmy, eligibility, feasibility, forecast, gate, metrics, rank, recommend, scope } from '../../steps/index.ts';
 import { ownRows } from '../../steps/values.ts';
 import { demoTime } from '../clock.ts';
 import { requireConsent } from '../consent/index.ts';
@@ -18,6 +18,35 @@ import * as line from './summaries.ts';
 
 export { recoverRuns, recoverSoon } from './recover.ts';
 export type RunStarted = { runId: string; status: 'running' };
+
+const T = byLang({
+  en: {
+    busy: 'Bizziz is already analysing this case',
+    pending: 'The case is waiting for the RM to review it, so it cannot run again yet',
+    reviewed: 'The RM has already reviewed this advice, so it does not run again',
+    consented: (at: string) => `Permission given at ${at}`,
+    submitDate: (d: string) => `Changed the submission date to ${d ? dmy(d) : 'the assessment date'}`,
+    rerun: 'Rerun for the reason the RM gave (Returned → Analysing)',
+    start: 'Confirmed the figures, started the analysis',
+    drafted: 'Finished the advice file (Draft)',
+    sent: 'Sent to the RM for review (Draft → Waiting for review)',
+    stepFailed: 'This step failed',
+    runFailed: (n: number) => `The run failed at step ${n}; the case keeps its previous status`,
+  },
+  vi: {
+    busy: 'Bizziz đang phân tích hồ sơ này',
+    pending: 'Hồ sơ đang chờ chuyên viên duyệt, chưa chạy lại được',
+    reviewed: 'Lời tư vấn đã được chuyên viên xem lại, không chạy lại',
+    consented: (at: string) => `Đồng ý lúc ${at}`,
+    submitDate: (d: string) => `Đổi ngày nộp hồ sơ thành ${d || 'ngày đánh giá'}`,
+    rerun: 'Chạy lại theo lý do chuyên viên trả lại (Trả lại → Đang phân tích)',
+    start: 'Xác nhận số liệu, bắt đầu phân tích',
+    drafted: 'Soạn xong Hồ sơ tư vấn (Nháp)',
+    sent: 'Gửi chuyên viên duyệt (Nháp → Chờ duyệt)',
+    stepFailed: 'Lỗi khi chạy bước này',
+    runFailed: (n: number) => `Chạy lỗi ở bước ${n}, hồ sơ giữ trạng thái cũ`,
+  },
+});
 
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
@@ -34,11 +63,11 @@ export async function runParams(ctx: Ctx, submitDate: string): Promise<Params> {
 export async function startRun(ctx: Ctx, caseId: string, body: { submitDate?: string }, who: Who | 'agent'): Promise<RunStarted> {
   const a = who === 'agent' ? AGENT : allow('startRun', who);
   await recoverSoon(ctx);
-  const st = await requireConsent(ctx, caseId);
-  if (ctx.active.has(caseId) || st.status === 'running' || st.status === 'draft') fail('INVALID_STATE', 'Bizziz đang phân tích hồ sơ này');
+  const st = await requireConsent(ctx, caseId), t = T();
+  if (ctx.active.has(caseId) || st.status === 'running' || st.status === 'draft') fail('INVALID_STATE', t.busy);
   // [ASM §6.4-P1] A new run only from consent or after an RM return: never under review, never over an approved advice.
-  if (st.status === 'pending') fail('INVALID_STATE', 'Hồ sơ đang chờ chuyên viên duyệt, chưa chạy lại được');
-  if (st.status === 'approved') fail('INVALID_STATE', 'Lời tư vấn đã được chuyên viên xem lại, không chạy lại');
+  if (st.status === 'pending') fail('INVALID_STATE', t.pending);
+  if (st.status === 'approved') fail('INVALID_STATE', t.reviewed);
   const submitDate = body.submitDate ?? st.submitDate;
   const params = await runParams(ctx, submitDate);
   const runId = `r-${randomUUID()}`;
@@ -47,13 +76,13 @@ export async function startRun(ctx: Ctx, caseId: string, body: { submitDate?: st
   // Compare and set on the case status: of two starts (two instances), one wins, the other is INVALID_STATE.
   const started = await s.tx(async () => {
     if (!(await s.moveCase(caseId, { status: st.status }, { status: 'running', runId, submitDate }))) return false;
-    await insertRun(s, { runId, caseId, origin, prevStatus: st.status, params }, `Đồng ý lúc ${demoTime(st.consentAt!, params.evalDate)}`);
+    await insertRun(s, { runId, caseId, origin, prevStatus: st.status, params }, t.consented(demoTime(st.consentAt!, params.evalDate)));
     const audit = (action: string) => s.audit({ actor: a.name, role: a.role, caseId, action });
-    if (submitDate !== st.submitDate) await audit(`Đổi ngày nộp hồ sơ thành ${submitDate || 'ngày đánh giá'}`);
-    await audit(origin === 'return' ? 'Chạy lại theo lý do chuyên viên trả lại (Trả lại → Đang phân tích)' : 'Xác nhận số liệu, bắt đầu phân tích');
+    if (submitDate !== st.submitDate) await audit(t.submitDate(submitDate));
+    await audit(origin === 'return' ? t.rerun : t.start);
     return true;
   });
-  if (!started) fail('INVALID_STATE', 'Bizziz đang phân tích hồ sơ này');
+  if (!started) fail('INVALID_STATE', t.busy);
   const run = (await getRun(s, runId))!;
   // Answers now; the run goes on in the background (kept alive by ctx.defer on Vercel).
   const done = ctx.background(async () => {
@@ -135,22 +164,22 @@ async function execute(ctx: Ctx, run: Run): Promise<void> {
     const kept = await store.tx(async () => {
       if (!(await finishRun(store, runId, { result, explanation: explained?.output ?? null, draft: drafted?.output ?? null }))) return false;
       await store.putCase(caseId, { status: 'draft', doneRunId: runId });
-      await agent('Soạn xong Hồ sơ tư vấn (Nháp)');
+      await agent(T().drafted);
       return true;
     });
     if (!kept) return;
     await store.tx(async () => {
-      await setStep(store, runId, 10, { status: 'pending', ...line.REVIEW_WAIT });
+      await setStep(store, runId, 10, { status: 'pending', ...line.reviewWait() });
       await store.putCase(caseId, { status: 'pending' });
-      await agent('Gửi chuyên viên duyệt (Nháp → Chờ duyệt)');
+      await agent(T().sent);
     });
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
     await store.tx(async () => {
       if (!(await failRun(store, runId, msg))) return; // already failed by recovery: nothing more to write
-      await setStep(store, runId, current, { status: 'failed', output: 'Lỗi khi chạy bước này' });
+      await setStep(store, runId, current, { status: 'failed', output: T().stepFailed });
       await store.putCase(caseId, { status: run.prevStatus });
-      await store.audit({ actor: AGENT.name, role: AGENT.role, caseId, action: `Chạy lỗi ở bước ${current}, hồ sơ giữ trạng thái cũ` });
+      await store.audit({ actor: AGENT.name, role: AGENT.role, caseId, action: T().runFailed(current) });
     });
   }
 }

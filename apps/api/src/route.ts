@@ -2,7 +2,7 @@
 // register() checks the role (X-Role against the "Vai" column), parses params, query and body with the
 // contract, and parses the handler's result with the contract's response before sending it.
 import { OrchestratorError, type Orchestrator } from '@biz/agent';
-import { CaseIdParam, ENDPOINTS, Role, type ErrorCode } from '@biz/contracts';
+import { CaseIdParam, ENDPOINTS, lang, Role, type ErrorCode } from '@biz/contracts';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { z } from 'zod';
 
@@ -50,8 +50,9 @@ function input(schema: z.ZodType | undefined, value: unknown) {
 
 function roleOf(req: FastifyRequest, allowed: readonly Role[], name: string): Role {
   const r = Role.safeParse(req.headers['x-role']);
-  if (!r.success) throw new OrchestratorError('FORBIDDEN_ROLE', 'Thiếu header X-Role hợp lệ (owner, accountant, rm, ops)');
-  if (!allowed.includes(r.data)) throw new OrchestratorError('FORBIDDEN_ROLE', `Vai ${r.data} không gọi được ${name}`);
+  const en = lang() === 'en';
+  if (!r.success) throw new OrchestratorError('FORBIDDEN_ROLE', en ? 'A valid X-Role header is missing (owner, accountant, rm, ops)' : 'Thiếu header X-Role hợp lệ (owner, accountant, rm, ops)');
+  if (!allowed.includes(r.data)) throw new OrchestratorError('FORBIDDEN_ROLE', en ? `Role ${r.data} cannot call ${name}` : `Vai ${r.data} không gọi được ${name}`);
   return r.data;
 }
 

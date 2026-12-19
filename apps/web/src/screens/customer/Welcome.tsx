@@ -3,7 +3,7 @@ import { HStack } from '@astryxdesign/core/HStack';
 import { Text } from '@astryxdesign/core/Text';
 import { VStack } from '@astryxdesign/core/VStack';
 import { Layers, ShieldCheck, TrendingUp } from 'lucide-react';
-import { vi } from '../../copy/vi.ts';
+import { ui } from '../../copy/index.ts';
 import { useDemo } from '../../demo/state.ts';
 import { useLanding } from '../../lib/landing.ts';
 import { usePersona } from '../../lib/persona.ts';
@@ -13,7 +13,7 @@ import { Logo } from '../../parts/Logo.tsx';
 import { Ico, Pill } from './bits.tsx';
 import { Lead, Onboarding } from './Onboarding.tsx';
 
-const copy = vi.app.welcome;
+const copy = ui.app.welcome;
 const PERK_ICONS = [TrendingUp, Layers, ShieldCheck];
 
 /** The prototype's hero: a 26-week balance that dips, the dip bridged in saffron. Decorative. */

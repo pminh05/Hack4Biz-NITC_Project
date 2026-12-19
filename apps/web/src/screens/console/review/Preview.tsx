@@ -6,22 +6,23 @@ import { HStack } from '@astryxdesign/core/HStack';
 import { Text } from '@astryxdesign/core/Text';
 import { VStack } from '@astryxdesign/core/VStack';
 import type { Res } from '../../../api.ts';
-import { vi } from '../../../copy/vi.ts';
+import { ui } from '../../../copy/index.ts';
 import { useDemo } from '../../../demo/state.ts';
 import { short } from '../../../lib/format.ts';
 import { customerSafe } from '../../../lib/plain.ts';
+import { optionName } from '../../../lib/words.ts';
 import { TypeToken } from '../Tokens.tsx';
 
 // "Khách sẽ thấy": the advice in the customer's words, as the app shows it after approval. Raw strings go
 // through plainText of @biz/contracts, the very function the server cleans the owner's dossier with, so the RM
 // reads what the customer gets (P12 finding 10); a line still unsafe is left out [ASM §6.4-P2].
 
-const T = vi.console.review.preview;
+const T = ui.console.review.preview;
 type Dossier = Res<'dossier'>;
 
 /** The line under the type, as the customer's plan screen words it. */
 export function customerLine(d: Dossier): string {
-  if ((d.type === 'borrow' || d.type === 'partial') && d.top) return T.loan(d.top.name, d.top.provider, short(d.top.amount));
+  if ((d.type === 'borrow' || d.type === 'partial') && d.top) return T.loan(optionName(d.top), d.top.provider, short(d.top.amount));
   return T.line[d.type];
 }
 

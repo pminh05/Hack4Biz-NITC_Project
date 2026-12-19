@@ -8,7 +8,7 @@ import { Theme } from '@astryxdesign/core/theme';
 import { ArrowRight, CircleCheck, Info, TriangleAlert } from 'lucide-react';
 import { useState } from 'react';
 import { themes } from '../../astryx-themes.ts';
-import { vi } from '../../copy/vi.ts';
+import { ui } from '../../copy/index.ts';
 import { useDemo } from '../../demo/state.ts';
 import { daysBetween, dm, short } from '../../lib/format.ts';
 import { usePersona } from '../../lib/persona.ts';
@@ -18,7 +18,7 @@ import { BalanceSpark } from '../../parts/charts/BalanceSpark.tsx';
 import { Callout, Ink } from './bits.tsx';
 import type { ForecastView } from './useForecast.ts';
 
-const copy = vi.app.home;
+const copy = ui.app.home;
 
 /** The dark card: money today, where it bottoms out, a way into Dòng tiền. Scrub the line to read any week. */
 export function BalanceCard({ view }: { view: ForecastView }) {
@@ -35,7 +35,7 @@ export function BalanceCard({ view }: { view: ForecastView }) {
       <Card padding={5} elevation="med">
         <VStack gap={2}>
           <Text type="supporting" color="secondary" aria-live="polite">
-            {week ? fill(vi.chart.weekEnd, { range: `${dm(week.start)}–${dm(week.end)}` }) : at === 0 ? fill(vi.chart.today, { date: dm(view.assess) }) : copy.balance}
+            {week ? fill(ui.chart.weekEnd, { range: `${dm(week.start)}–${dm(week.end)}` }) : at === 0 ? fill(ui.chart.today, { date: dm(view.assess) }) : copy.balance}
           </Text>
           {week ? (
             <Ink tone={week.b < 0 ? 'error' : undefined}>
@@ -82,7 +82,7 @@ export function AlertCard({ view }: { view: ForecastView }) {
   const { H } = usePersona();
   const { f, plain, num } = view;
   const low = num('minB') && <Num value={num('minB')!} label={copy.lowNeg} />;
-  const buffer = num('buffer') && <Num value={num('buffer')!} label={vi.app.cash.tiles.buffer[0]} />;
+  const buffer = num('buffer') && <Num value={num('buffer')!} label={ui.app.cash.tiles.buffer[0]} />;
   const range = plain.wkRange(f.minWeek);
   let tone: 'error' | 'info' | 'success' = 'success';
   let title: string = copy.okTitle;
@@ -93,7 +93,7 @@ export function AlertCard({ view }: { view: ForecastView }) {
     tone = 'error';
     title = fill(copy.deficitTitle, { date: dm(first?.start) });
     const lead = days > 0 ? fill(copy.daysLeft, { n: days }) : copy.thisWeek;
-    body = tpl(lead + copy.deficitText, { H, low, range, need: num('need') && <Num value={num('need')!} label={vi.app.cash.tiles.need[0]} /> });
+    body = tpl(lead + copy.deficitText, { H, low, range, need: num('need') && <Num value={num('need')!} label={ui.app.cash.tiles.need[0]} /> });
   } else if (f.status === 'thin') {
     tone = 'info';
     title = copy.thinTitle;

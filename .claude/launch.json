@@ -4,21 +4,69 @@
     {
       "name": "api",
       "runtimeExecutable": "pnpm",
-      "runtimeArgs": ["--filter", "@biz/api", "dev"],
-      "env": { "APP_STORE": "pglite", "APP_DB_PATH": "C:/Users/ADMIN/AppData/Local/Temp/claude/s/579377115377/scratchpad/pglite" },
+      "runtimeArgs": [
+        "--filter",
+        "@biz/api",
+        "dev"
+      ],
+      "env": {
+        "APP_STORE": "pglite",
+        "APP_DB_PATH": "C:/Users/ADMIN/AppData/Local/Temp/claude/s/579377115377/scratchpad/pglite"
+      },
       "port": 8787
     },
     {
       "name": "web",
       "runtimeExecutable": "pnpm",
-      "runtimeArgs": ["--filter", "@biz/web", "dev"],
+      "runtimeArgs": [
+        "--filter",
+        "@biz/web",
+        "dev"
+      ],
       "port": 5173
     },
     {
       "name": "proto",
       "runtimeExecutable": "python",
-      "runtimeArgs": ["-m", "http.server", "5199", "-d", "C:/Users/ADMIN/AppData/Local/Temp/claude/s/684911865024/scratchpad/proto"],
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "5199",
+        "-d",
+        "C:/Users/ADMIN/AppData/Local/Temp/claude/s/684911865024/scratchpad/proto"
+      ],
       "port": 5199
+    },
+    {
+      "name": "api-scratch",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "--filter",
+        "@biz/api",
+        "dev"
+      ],
+      "env": {
+        "APP_STORE": "pglite",
+        "APP_DB_PATH": "C:/Users/ADMIN/AppData/Local/Temp/claude/s/046557713639/scratchpad/pglite",
+        "LLM_MODE": "mock"
+      },
+      "port": 8787
+    },
+    {
+      "name": "api-en",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "--filter",
+        "@biz/api",
+        "dev"
+      ],
+      "env": {
+        "APP_STORE": "pglite",
+        "APP_DB_PATH": "C:/Users/ADMIN/AppData/Local/Temp/claude/s/189759606452/scratchpad/pglite-en",
+        "LLM_MODE": "mock",
+        "APP_LANG": "en"
+      },
+      "port": 8787
     }
   ]
 }

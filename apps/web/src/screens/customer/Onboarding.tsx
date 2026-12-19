@@ -9,7 +9,7 @@ import { Text } from '@astryxdesign/core/Text';
 import { VStack } from '@astryxdesign/core/VStack';
 import { ChevronLeft } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { vi, type AppScreen } from '../../copy/vi.ts';
+import { ui, type AppScreen } from '../../copy/index.ts';
 import { useDemo } from '../../demo/state.ts';
 import { fill } from '../../lib/tpl.tsx';
 import { usePhoneApp } from '../../lib/persona.ts';
@@ -17,10 +17,10 @@ import { usePhoneApp } from '../../lib/persona.ts';
 /** "Bước 2/3": a back button, three bars, the step count. */
 function Steps({ step, back }: { step: 1 | 2 | 3; back?: AppScreen }) {
   const { href } = useDemo();
-  const label = fill(vi.app.step, { n: step });
+  const label = fill(ui.app.step, { n: step });
   return (
     <HStack gap={3} vAlign="center">
-      {back && <IconButton label={vi.app.back} icon={<Icon icon={ChevronLeft} />} href={href(`/app/${back}`)} />}
+      {back && <IconButton label={ui.app.back} icon={<Icon icon={ChevronLeft} />} href={href(`/app/${back}`)} />}
       <StackItem size="fill">
         <HStack gap={1.5} aria-hidden>
           {[1, 2, 3].map((n) => (

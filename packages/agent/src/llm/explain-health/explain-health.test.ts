@@ -1,6 +1,6 @@
-import { HealthExplanation, LlmCall } from '@biz/contracts';
+import { HealthExplanation, inLang, LlmCall } from '@biz/contracts';
 import { describe, expect, it } from 'vitest';
-import { completion, evalCase, liveLlm, mockLlm, SITUATIONS } from '../test-support.ts';
+import { completion, evalCase, evalCaseEn, liveLlm, mockLlm, SITUATIONS } from '../test-support.ts';
 import { explainHealth } from './index.ts';
 
 describe('explainHealth [ASM §2-Q1] [ASM §2-Q2]', () => {
@@ -73,5 +73,31 @@ describe('explainHealth [ASM §2-Q1] [ASM §2-Q2]', () => {
     const { llm } = liveLlm(() => completion('{"title":"Có thể thiếu tiền","sentences":["Số dư', { finish: 'length' }));
     const r = await explainHealth(evalCase('SME1136'), { llm, caseId: 'SME1136' });
     expect(r.call.guard.failures).toEqual([{ check: 'schema', detail: 'reply is not JSON (cut at LLM_MAX_TOKENS)' }]);
+  });
+});
+
+describe('explainHealth in English (the default language)', () => {
+  it('mock: the English prompt version and an English explanation', async () => {
+    const ev = await evalCaseEn('SME1091');
+    await inLang('en', async () => {
+      const { llm } = mockLlm();
+      const r = await explainHealth(ev, { llm, caseId: 'SME1091' });
+      expect(r.call).toMatchObject({ promptVersion: 'explain-health@2.0.0', usedTemplate: true, guard: { pass: true } });
+      expect(r.output.title).toBe('Cash may run short from the week of 17 Dec');
+      expect(r.output.sentences[1]).toBe('With the recommended cash buffer of VND 877M, you need to prepare about VND 4.04B.');
+    });
+  });
+
+  it('live: an English answer is used; a wrong figure or talk of borrowing falls back', async () => {
+    const ev = await evalCaseEn('SME1091');
+    await inLang('en', async () => {
+      const good = { title: 'Cash may run short from 17 Dec', sentences: ['Your balance goes negative from the week of 17 Dec–23 Dec, at its lowest −VND 3.16B.', 'You need to prepare about VND 4.04B, including the cash buffer of VND 877M.'] };
+      const r = await explainHealth(ev, { llm: liveLlm(() => completion(good)).llm, caseId: 'SME1091' });
+      expect([r.call.usedTemplate, r.output]).toEqual([false, good]);
+      for (const s of ['You need to prepare about VND 4.5B.', 'You should borrow VND 4.04B.']) {
+        const bad = await explainHealth(ev, { llm: liveLlm(() => completion({ title: 'Short of cash', sentences: [s, 'The balance is negative for 8 weeks.'] })).llm, caseId: 'SME1091' });
+        expect([s, bad.call.usedTemplate]).toEqual([s, true]);
+      }
+    });
   });
 });

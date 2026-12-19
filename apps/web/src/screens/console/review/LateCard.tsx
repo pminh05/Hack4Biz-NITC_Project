@@ -5,7 +5,7 @@ import { MetadataList, MetadataListItem } from '@astryxdesign/core/MetadataList'
 import { Text } from '@astryxdesign/core/Text';
 import { VStack } from '@astryxdesign/core/VStack';
 import type { Res } from '../../../api.ts';
-import { vi } from '../../../copy/vi.ts';
+import { ui } from '../../../copy/index.ts';
 import { dm } from '../../../lib/format.ts';
 import { clean } from '../../../lib/plain.ts';
 import { Num } from '../../../parts/Num.tsx';
@@ -13,7 +13,7 @@ import { Num } from '../../../parts/Num.tsx';
 // RM › Duyệt › Dòng tiền: what late customer payments would do to the 26 weeks [ASM §6.2-Forecast]. A risk to
 // weigh, shown beside the reference; the need the advice uses stays that of B(k) [ASM §AppA-RefCash].
 
-const T = vi.console.review.health.late;
+const T = ui.console.review.health.late;
 type Health = Res<'health'>;
 
 /** A week value, with the reference one beside it when they differ. */

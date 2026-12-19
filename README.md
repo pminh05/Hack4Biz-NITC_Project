@@ -22,6 +22,8 @@ pnpm dev                # API ở :8787, web ở http://localhost:5173
 
 Khi `DATABASE_URL` để trống, app lưu dữ liệu ngay trên máy (PGlite) nên không cần Supabase. Cách đưa lên Vercel và Supabase xem trong [DEPLOY.md](DEPLOY.md).
 
+App chạy bằng tiếng Anh. Muốn bản tiếng Việt, đặt `APP_LANG=vi` trong `.env` (API và web cùng đọc), rồi đặt lại dữ liệu demo. Giọng văn và từ cố định của bản tiếng Anh: [docs/8. ENGLISH_COPY.md](docs/8.%20ENGLISH_COPY.md).
+
 Kiểm thử:
 - `pnpm typecheck`
 - `pnpm test`

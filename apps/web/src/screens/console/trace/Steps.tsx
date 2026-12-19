@@ -8,7 +8,7 @@ import { Token } from '@astryxdesign/core/Token';
 import { VStack } from '@astryxdesign/core/VStack';
 import { useMediaQuery } from '@astryxdesign/core/hooks';
 import type { ComponentProps } from 'react';
-import { vi } from '../../../copy/vi.ts';
+import { ui } from '../../../copy/index.ts';
 import { PHONE_QUERY } from '../../../demo/state.ts';
 import { dur } from '../../../lib/format.ts';
 import { plain } from '../../../lib/words.ts';
@@ -16,7 +16,7 @@ import { plain } from '../../../lib/words.ts';
 // The 10 steps of one run as a timeline: name, how long it took (bar against the slowest step), the masked
 // in/out summary (read through `plain`: products by name, no code) and the status [ASM §6.4-P1], [ASM §6.4-P4].
 
-const T = vi.console.trace;
+const T = ui.console.trace;
 const COLOR: Record<StepStatus, ComponentProps<typeof Token>['color']> = { pending: 'gray', running: 'blue', done: 'green', failed: 'red' };
 const Status = ({ s }: { s: StepStatus }) => <Token label={T.stepStatus[s]} color={COLOR[s]} size="sm" />;
 

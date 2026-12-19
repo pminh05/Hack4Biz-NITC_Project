@@ -13,7 +13,7 @@ import { VStack } from '@astryxdesign/core/VStack';
 import { Check, Circle, Info } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { call } from '../../api.ts';
-import { vi } from '../../copy/vi.ts';
+import { ui } from '../../copy/index.ts';
 import { useDemo } from '../../demo/state.ts';
 import { useLanding } from '../../lib/landing.ts';
 import { usePersona } from '../../lib/persona.ts';
@@ -24,7 +24,7 @@ import { useCase } from '../../useCase.tsx';
 import { Callout } from './bits.tsx';
 import { Lead, Onboarding } from './Onboarding.tsx';
 
-const copy = vi.app.analyzing;
+const copy = ui.app.analyzing;
 /** The ten agent steps shown as five groups: [first step index, end index) of the prototype. */
 const GROUPS = [[0, 2], [2, 3], [3, 5], [5, 8], [8, 10]] as const;
 const POLL_MS = 500;

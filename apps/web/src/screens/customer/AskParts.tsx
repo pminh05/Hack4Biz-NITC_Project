@@ -11,7 +11,7 @@ import { Text } from '@astryxdesign/core/Text';
 import { VStack } from '@astryxdesign/core/VStack';
 import { Check, ChevronRight, Lock, MessageSquare, Plus, ShieldCheck } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { vi } from '../../copy/vi.ts';
+import { ui } from '../../copy/index.ts';
 import { dmy } from '../../lib/format.ts';
 import { usePersona } from '../../lib/persona.ts';
 import { fill } from '../../lib/tpl.tsx';
@@ -21,7 +21,7 @@ import type { ForecastView } from './useForecast.ts';
 
 // The pieces around the chat on Hỏi Bizziz: the quick questions, the figures Bizziz is reading, the starters.
 
-const copy = vi.app.ask;
+const copy = ui.app.ask;
 
 /** One suggested question: its index, whether it is open (the last three wait for the RM), whether it was asked. */
 export type Question = { i: number; text: string; hint: string; isOpen: boolean; isAsked: boolean };
@@ -88,7 +88,7 @@ export function Seeing({ view, dossier, biz, hasDate = true }: { view: ForecastV
         <Kv k={copy.ctx.b0} v={n('b0', copy.ctx.b0)} />
         <Kv k={low} v={n('minB', low)} sub={fill(copy.ctx.week, { range: plain.wkRange(f.minWeek) })} />
         <Kv k={copy.ctx.buffer} v={n('buffer', copy.ctx.buffer)} />
-        <Kv k={copy.ctx.plan} v={dossier ? vi.app.home.types[dossier.type] : copy.ctx.waiting} />
+        <Kv k={copy.ctx.plan} v={dossier ? ui.app.home.types[dossier.type] : copy.ctx.waiting} />
       </List>
     </VStack>
   );

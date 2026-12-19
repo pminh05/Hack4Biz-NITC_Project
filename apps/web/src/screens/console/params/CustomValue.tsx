@@ -8,7 +8,7 @@ import { VStack } from '@astryxdesign/core/VStack';
 import { useMediaQuery } from '@astryxdesign/core/hooks';
 import { useState } from 'react';
 import { ApiFailure } from '../../../api.ts';
-import { vi } from '../../../copy/vi.ts';
+import { ui } from '../../../copy/index.ts';
 import { PHONE_QUERY } from '../../../demo/state.ts';
 import { NUMERIC, outOfRange } from './options.ts';
 
@@ -16,7 +16,7 @@ import { NUMERIC, outOfRange } from './options.ts';
 // answers INVALID_INPUT (422) for anything out of range or inconsistent (partialCover must stay below
 // loanCover), which shows on the field [ASM §5.3].
 
-const T = vi.console.params.custom;
+const T = ui.console.params.custom;
 type NumKey = (typeof NUMERIC)[number];
 
 export function CustomValue({ apply, isBusy }: { apply: (k: NumKey, v: number) => Promise<void>; isBusy: boolean }) {
@@ -33,7 +33,7 @@ export function CustomValue({ apply, isBusy }: { apply: (k: NumKey, v: number) =
       await apply(key, value);
       setValue(null);
     } catch (e) {
-      setError(e instanceof ApiFailure && e.code === 'INVALID_INPUT' ? T.refused : e instanceof ApiFailure ? e.message : vi.errors.UNKNOWN);
+      setError(e instanceof ApiFailure && e.code === 'INVALID_INPUT' ? T.refused : e instanceof ApiFailure ? e.message : ui.errors.UNKNOWN);
     }
   }
 
@@ -47,7 +47,7 @@ export function CustomValue({ apply, isBusy }: { apply: (k: NumKey, v: number) =
         <Selector
           label={T.param}
           value={key}
-          options={NUMERIC.map((k) => ({ value: k, label: vi.console.params.rows[k][0] }))}
+          options={NUMERIC.map((k) => ({ value: k, label: ui.console.params.rows[k][0] }))}
           onChange={(v) => {
             setKey(v as NumKey);
             setError(undefined);

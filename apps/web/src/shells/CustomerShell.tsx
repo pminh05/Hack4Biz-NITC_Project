@@ -10,8 +10,9 @@ import { VStack } from '@astryxdesign/core/VStack';
 import { useMediaQuery } from '@astryxdesign/core/hooks';
 import { Suspense } from 'react';
 import { Bell, Lock } from 'lucide-react';
-import { vi } from '../copy/vi.ts';
+import { ui } from '../copy/index.ts';
 import { useTabLock } from '../lib/landing.ts';
+import { bizOf } from '../lib/plain.ts';
 import { PHONE_QUERY, useDemo } from '../demo/state.ts';
 import { Disclaimer } from '../parts/Disclaimer.tsx';
 import { Logo } from '../parts/Logo.tsx';
@@ -28,7 +29,7 @@ function PhoneTabs({ screen }: { screen: AppScreenDef }) {
   const lock = useTabLock();
   const go = (v: string) => (lock ? lock.remind() : set({}, APP_TABS.find((t) => t.tab === v)?.path));
   return (
-    <TabList value={screen.tab ?? ''} onChange={go} layout="fill" size="lg" aria-label={vi.app.nav}>
+    <TabList value={screen.tab ?? ''} onChange={go} layout="fill" size="lg" aria-label={ui.app.nav}>
       {APP_TABS.map((t) => (
         <Tab
           key={t.tab}
@@ -53,7 +54,7 @@ function WebNav({ screen }: { screen: AppScreenDef }) {
   const { href, caseId } = useDemo();
   const { item } = useCase();
   const lock = useTabLock();
-  const persona = vi.demo.cases[caseId];
+  const persona = ui.demo.cases[caseId];
   const navItem = (t: (typeof APP_TABS)[number]) =>
     lock ? (
       <TopNavItem key={t.tab} label={t.label} icon={<Icon icon={Lock} size="sm" />} isSelected={t.tab === screen.tab} onClick={(e) => (e.preventDefault(), lock.remind())} />
@@ -62,20 +63,20 @@ function WebNav({ screen }: { screen: AppScreenDef }) {
     );
   return (
     <TopNav
-      label={vi.app.nav}
+      label={ui.app.nav}
       heading={<Logo />}
       startContent={screen.tab && <HStack gap={6} style={{ marginInlineStart: 'var(--spacing-3)' }}>{APP_TABS.map(navItem)}</HStack>}
       endContent={
         <HStack gap={3} vAlign="center">
           {screen.tab && (
-            <HStack role="img" aria-label={vi.shell.app.notifications}>
+            <HStack role="img" aria-label={ui.shell.app.notifications}>
               <Icon icon={Bell} size="md" color="secondary" />
             </HStack>
           )}
           <Avatar name={persona.name} size="md" tooltip={false} />
           <VStack gap={0}>
-            <Text type="supporting" weight="medium" color="primary">{item?.nganh ?? `${persona.title} ${persona.name}`}</Text>
-            {item && <Text type="supporting" color="secondary">{`${item.loai_hinh} · ${item.tinh_thanh}`}</Text>}
+            <Text type="supporting" weight="medium" color="primary">{item ? bizOf(item).industry : `${persona.title} ${persona.name}`}</Text>
+            {item && <Text type="supporting" color="secondary">{bizOf(item).where}</Text>}
           </VStack>
         </HStack>
       }

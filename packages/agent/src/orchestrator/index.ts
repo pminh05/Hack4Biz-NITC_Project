@@ -2,7 +2,7 @@
 // traces each step, snapshots each run and keeps everything in the store (Postgres; PGlite locally). This is
 // the agent seen from outside; P07 maps each method to one endpoint and each OrchestratorError to
 // ERROR_STATUS[code]. Every method is async.
-import type { ParamsPatch } from '@biz/contracts';
+import { byLang, type ParamsPatch } from '@biz/contracts';
 import { resolveParams } from '../../params.ts';
 import { demoTime } from './clock.ts';
 import { consent } from './consent/index.ts';
@@ -32,6 +32,11 @@ export { seesAdvice } from './view/index.ts';
 export { demoTime } from './clock.ts';
 export { SAMPLE_CASES } from './types.ts';
 
+const T = byLang({
+  en: { busy: 'A case is being analysed; reset it once the run finishes', audit: 'Reset the case for the demo' },
+  vi: { busy: 'Đang có hồ sơ chạy phân tích, chờ xong rồi đặt lại', audit: 'Đặt lại hồ sơ cho demo' },
+});
+
 /**
  * Demo bar: one case (or every case with a state) starts over; resetting every case also puts the params back
  * to their defaults, so a demo or a test run starts clean. Runs, reviews and audit stay.
@@ -41,11 +46,11 @@ async function reset(ctx: Ctx, caseId: string | undefined, who: Who) {
   const ids = caseId ? [caseId] : await ctx.store.caseIds();
   // A run of this process, or of another instance (the store says "running").
   const running = new Set((await ctx.store.all<{ case_id: string }>(`SELECT case_id FROM case_state WHERE status = 'running'`)).map((r) => r.case_id));
-  if (ids.some((id) => ctx.active.has(id) || running.has(id))) fail('INVALID_STATE', 'Đang có hồ sơ chạy phân tích, chờ xong rồi đặt lại');
+  if (ids.some((id) => ctx.active.has(id) || running.has(id))) fail('INVALID_STATE', T().busy);
   await ctx.store.tx(async () => {
     for (const id of ids) {
       await ctx.store.dropCase(id);
-      await ctx.store.audit({ actor: a.name, role: a.role, caseId: id, action: 'Đặt lại hồ sơ cho demo' });
+      await ctx.store.audit({ actor: a.name, role: a.role, caseId: id, action: T().audit });
     }
     if (!caseId) await restoreDefaults(ctx, a);
   });

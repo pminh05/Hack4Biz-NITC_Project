@@ -1,5 +1,7 @@
 // D01 slides → PowerPoint (.pptx), 16:9, ≤ 10 slides [ASM §8-D1]. Slide 1 is the title slide; text sits on top,
 // tables, images and diagrams share the space below; `Note:` becomes the speaker notes.
+// Look: the Biziness design system (final/README.md, "Branding rules"): Biziness wordmark left and the
+// Hack4Biz × VPBank logo right above a hairline on every slide, titles in a serif, Iris; "n / N" in mono.
 import JSZip from 'jszip';
 import { Lexer } from 'marked';
 import PptxGenJS from 'pptxgenjs';
@@ -7,7 +9,7 @@ import type { Slide } from './blocks.ts';
 import type { RenderOpts } from './docx.ts';
 import { fit, loadImage } from './images.ts';
 import { colWeights, itemTokens, lex, onlyImages, plainText, type Run, runs, type T } from './runs.ts';
-import { BRAND, CODE_FONT, FONT, HEADER_FILL, MARK, MUTED, TEXT } from './theme.ts';
+import { ACCENT, BRAND, CODE_FONT, FONT, HAIRLINE, HEADER_FILL, MARK, MUTED, TEXT } from './theme.ts';
 
 type TextProps = PptxGenJS.TextProps;
 type Pic = { data: string; w: number; h: number; grow: number }; // natural size in inches at 96 dpi, how far it may grow
@@ -16,8 +18,14 @@ type Visual = { table: T } | { pics: Pic[] };
 const W = 10;
 const H = 5.625;
 const M = 0.5;
-const TOP = 1.2;
+const TOP = 1.3;
 const BOTTOM = H - 0.4;
+/** Newsreader is not on the judges' machines; Cambria ships with Office (Georgia breaks Vietnamese marks). */
+const HEADING_FONT = 'Cambria';
+/** The logos, as PNG: PowerPoint shows an SVG only beside a raster copy. */
+const LOGOS = { left: 'assets/brand/biziness-wordmark-ink.png', right: 'assets/brand/hack4biz-vpbank.png' };
+const LOGO_H = 0.22;
+const OVERLINE = 'D01 · PROJECT OVERVIEW';
 
 function textRuns(list: Run[], base: TextProps['options'] = {}): TextProps[] {
   return list.map((r) => ({
@@ -144,33 +152,49 @@ function addPics(slide: PptxGenJS.Slide, pics: Pic[], y: number, h: number): num
   return Math.max(...sizes.map((z) => z.height / 100));
 }
 
-function addSlide(pptx: PptxGenJS, s: Slide, index: number, o: RenderOpts) {
+/** Wordmark left, Hack4Biz × VPBank right, a hairline under them; "n / N" bottom right. */
+function addFrame(pptx: PptxGenJS, slide: PptxGenJS.Slide, index: number, total: number, o: RenderOpts) {
+  for (const side of ['left', 'right'] as const) {
+    const img = loadImage(LOGOS[side], o.dir);
+    if (!img) {
+      if (index === 0) o.warn(`thiếu logo cho .pptx: ${LOGOS[side]}`);
+      continue;
+    }
+    const w = (LOGO_H * img.width) / img.height;
+    slide.addImage({ data: `${img.mime};base64,${img.data.toString('base64')}`, x: side === 'left' ? M : W - M - w, y: 0.2, w, h: LOGO_H });
+  }
+  slide.addShape(pptx.ShapeType.line, { x: M, y: 0.55, w: W - 2 * M, h: 0, line: { color: HAIRLINE, width: 0.75 } });
+  slide.addText(`${index + 1} / ${total}`, { x: W - M - 1, y: H - 0.38, w: 1, h: 0.25, fontFace: CODE_FONT, fontSize: 9, color: MUTED, align: 'right' });
+}
+
+function addSlide(pptx: PptxGenJS, s: Slide, index: number, total: number, o: RenderOpts) {
   const slide = pptx.addSlide();
   const first = index === 0;
   const text: TextProps[] = [];
   const visuals: Visual[] = [];
   collect(lex(s.body), o, text, visuals);
   if (s.notes) slide.addNotes(lex(s.notes).map((t) => (t.type === 'list' ? (t.items as T[]).map((i) => `• ${plainText(i.tokens)}`).join('\n') : plainText(t.tokens ?? [t]))).filter(Boolean).join('\n\n'));
-  slide.slideNumber = { x: W - 0.9, y: H - 0.35, w: 0.6, h: 0.25, fontFace: FONT, fontSize: 9, color: MUTED, align: 'right' };
+  addFrame(pptx, slide, index, total, o);
 
   const title = textRuns(runs(Lexer.lexInline(s.title)));
   let y = TOP;
   if (first) {
-    slide.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: 0.18, h: H, fill: { color: BRAND } });
-    slide.addText(title, { x: M + 0.3, y: 1.1, w: W - 2 * M - 0.3, h: 1.5, fontFace: FONT, fontSize: 36, bold: true, color: BRAND, valign: 'bottom', fit: 'shrink' });
-    y = 2.8;
+    // The overline: one Saffron dot, then the product code and name in mono.
+    slide.addShape(pptx.ShapeType.ellipse, { x: M, y: 1.26, w: 0.11, h: 0.11, fill: { color: ACCENT }, line: { color: ACCENT, width: 0 } });
+    slide.addText(OVERLINE, { x: M + 0.2, y: 1.17, w: 5, h: 0.3, fontFace: CODE_FONT, fontSize: 11, color: MUTED, charSpacing: 1, margin: 0, valign: 'middle' });
+    slide.addText(title, { x: M, y: 1.5, w: W - 2 * M, h: 1.35, fontFace: HEADING_FONT, fontSize: 38, color: BRAND, valign: 'top', fit: 'shrink', margin: 0 });
+    y = 2.95;
   } else if (s.title) {
-    slide.addText(title, { x: M, y: 0.3, w: W - 2 * M, h: 0.7, fontFace: FONT, fontSize: 24, bold: true, color: BRAND, valign: 'middle', fit: 'shrink' });
-    slide.addShape(pptx.ShapeType.rect, { x: M, y: 1.02, w: 0.6, h: 0.05, fill: { color: BRAND } });
+    slide.addText(title, { x: M, y: 0.62, w: W - 2 * M, h: 0.6, fontFace: HEADING_FONT, fontSize: 26, color: BRAND, valign: 'middle', fit: 'shrink', margin: 0 });
   }
   const area = BOTTOM - y;
-  const tw = W - 2 * M - (first ? 0.3 : 0);
+  const tw = W - 2 * M;
   if (text.length) {
-    const sizes = first ? [18, 16, 14] : [18, 16, 14, 12, 11];
+    const sizes = first ? [16, 14, 13] : [18, 16, 14, 12, 11];
     const room = visuals.length ? area * 0.45 : area;
     const size = sizes.find((f) => height(text, f, tw) <= room) ?? sizes.at(-1)!;
     const h = Math.min(room, Math.max(0.5, height(text, size, tw)));
-    slide.addText(text, { x: M + (first ? 0.3 : 0), y, w: tw, h: visuals.length ? h : area, fontFace: FONT, fontSize: size, color: TEXT, valign: 'top', fit: 'shrink' });
+    slide.addText(text, { x: M, y, w: tw, h: visuals.length ? h : area, fontFace: FONT, fontSize: size, color: TEXT, valign: 'top', fit: 'shrink' });
     y += h + 0.1;
   }
   // Tables take the height they need; rows of pictures share what is left.
@@ -187,8 +211,8 @@ export async function toPptx(slides: Slide[], o: RenderOpts): Promise<Buffer> {
   const pptx = new PptxGenJS();
   pptx.layout = 'LAYOUT_16x9';
   pptx.title = o.title;
-  pptx.theme = { headFontFace: FONT, bodyFontFace: FONT };
-  slides.forEach((s, i) => addSlide(pptx, s, i, o));
+  pptx.theme = { headFontFace: HEADING_FONT, bodyFontFace: FONT };
+  slides.forEach((s, i) => addSlide(pptx, s, i, slides.length, o));
   return oneParagraphProps((await pptx.write({ outputType: 'nodebuffer' })) as Uint8Array);
 }
 

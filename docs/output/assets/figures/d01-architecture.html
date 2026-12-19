@@ -1,0 +1,38 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><link rel="stylesheet" href="figures.css"></head><body>
+<div id="figure" class="slide">
+  <div class="grid" style="grid-template-columns: repeat(5, 1fr); gap: 20px 40px">
+    <div></div><div></div><div></div>
+    <div class="box rules" id="engine"><b>Rules engine</b><small>Steps 2–9: every figure and decision, tested code</small></div>
+    <div class="box sys" id="data"><b>Data pack</b><small>Read-only, simulated core banking, CIC, e-invoices</small></div>
+
+    <div class="box sys" id="web"><b>Web app</b><small>React + Vite. Owner, accountant, RM, operations</small></div>
+    <div class="box sys" id="api"><b>API</b><small>Fastify on Vercel. Consent and role checks</small></div>
+    <div class="box sys" id="orch"><b>Orchestrator</b><small>Runs the 10 steps, keeps status and trace</small></div>
+    <div class="box ai" id="llm"><b>Bizziz</b><small>4 LLM jobs, each behind a guard</small></div>
+    <div class="box sys" id="router"><b>OpenRouter</b><small>Main model and a fallback</small></div>
+
+    <div></div><div></div><div></div>
+    <div class="box sys" id="store"><b>Postgres</b><small>Consents, runs, reviews, activity log</small></div>
+    <div></div>
+  </div>
+  <ul class="facts">
+    <li>If the LLM fails, times out or runs out of budget, a sentence written by code is shown and the run goes on.</li>
+    <li>No endpoint moves money, signs anything or grants a loan.</li>
+  </ul>
+  <div class="legend" style="margin: 12px 0 0">
+    <span style="--b:#837F78;--f:#ECE9E3">System</span><span style="--b:#2F7A4B;--f:#E6F0E7">Rules engine</span><span style="--b:#6043D4;--f:#ECE9FB">AI</span>
+  </div>
+</div>
+<script>
+window.LINKS = [
+  { from: 'web', to: 'api' },
+  { from: 'api', to: 'orch' },
+  { from: 'orch', to: 'engine', fs: 'right', ts: 'left' },
+  { from: 'orch', to: 'llm' },
+  { from: 'orch', to: 'store', fs: 'right', ts: 'left' },
+  { from: 'engine', to: 'data' },
+  { from: 'llm', to: 'router' },
+];
+</script>
+<script src="connectors.js"></script>
+</body></html>

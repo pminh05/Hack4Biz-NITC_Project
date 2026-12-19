@@ -1,9 +1,10 @@
 import { DatabaseSync } from 'node:sqlite';
+import { inLang } from '@biz/contracts';
 import { datasetPath } from '@biz/data';
 import { describe, expect, it } from 'vitest';
 import { healthFacts } from '../facts.ts';
 import { evalCase, SITUATIONS } from '../test-support.ts';
-import { checkBanned, checkCodes, checkNumbers, DISCLAIMER, fold, guardText, leaks, mask, maskDict, withDisclaimer } from './index.ts';
+import { checkBanned, checkCodes, checkNumbers, DISCLAIMER, disclaimer, fold, guardText, leaks, mask, maskDict, talksLoan, withDisclaimer } from './index.ts';
 
 // The DATA_MAPPING §10 fields, read here with plain SQL so the test does not reuse maskDict's queries.
 function rawPii(smeId: string): string[] {
@@ -126,4 +127,49 @@ describe('guardText', () => {
     expect(withDisclaimer('Dạ có.')).toBe(`Dạ có. ${DISCLAIMER}`);
     expect(withDisclaimer(`Dạ có. ${DISCLAIMER}`)).toBe(`Dạ có. ${DISCLAIMER}`);
   });
+});
+
+describe('in English (the default language) [ASM §6.4-P5]', () => {
+  const given = [
+    { value: 5_306_000_000, display: 'VND 5.31B' }, { value: -4_960_000_000, display: '−VND 4.96B' }, { value: 346_000_000, display: 'VND 346M' },
+    { value: 45_000, display: 'VND 45K' }, { value: 1_234_567, display: 'VND 1,234,567' }, { value: 0.104, display: '10.4%/year' },
+    { value: '2026-12-25', display: '25 Dec 2026' }, { value: '2026-12-24', display: '24 Dec–30 Dec' }, { value: 26, display: '26 weeks' },
+    { value: 14, display: '14 days' },
+  ];
+
+  it('accepts figures quoted as computed, in full or as a positive shortfall', () =>
+    inLang('en', () => {
+      const text = 'You are short VND 4.96B from the week of 24 Dec–30 Dec (−VND 4.96B at the lowest); prepare VND 5.31B (VND 5,306,000,000), ' +
+        'with a cash buffer of VND 346M, a fee of VND 45K and VND 1,234,567 owed; 10.4% a year; the payment is on 25 Dec 2026, or 25 Dec; 26 weeks, 14 days, KH-01.';
+      expect(checkNumbers(text, given)).toEqual([]);
+    }));
+
+  it('catches a wrong amount, a wrong date, a coarser figure and amounts in words', () =>
+    inLang('en', () => {
+      expect(checkNumbers('You need VND 6B.', given)).toEqual(['6B']);
+      expect(checkNumbers('You need VND 5.4B, or about VND 5B.', given)).toEqual(['5.4B', '5B']);
+      expect(checkNumbers('Funds arrive on 13 Dec 2026; the balance turns negative on 20 Dec.', given)).toEqual(['13/12/2026', '20/12']);
+      expect(checkNumbers('Due on 25 Dec 2027.', given)).toEqual(['25/12/2027']);
+      expect(checkNumbers('A rate of 9.5%, a gap of VND 350M, 12 days left.', given)).toEqual(['9.5%', '350M', '12']);
+      expect(checkNumbers('About five billion, a few hundred million, or ten per cent.', given)).toEqual(['five billion', 'hundred million', 'ten per cent']);
+      expect(checkNumbers('Two weeks below the cash buffer.', given)).toEqual([]);
+    }));
+
+  it('reads the English facts of a real case', () =>
+    inLang('en', () => {
+      const facts = healthFacts(evalCase('SME0009'));
+      const text = 'Short of VND 4.96B from the week of 24 Dec–30 Dec; prepare VND 5.31B (VND 5,306,000,000) with a cash buffer of VND 346M; 17 weeks; payment on 25 Dec 2026.';
+      expect(checkNumbers(text, facts)).toEqual([]);
+      expect(checkNumbers('Prepare VND 5.4B by 20 Dec.', facts)).toEqual(['20/12', '5.4B']);
+    }));
+
+  it('adds the English disclaimer, blocks English banned words, hears English talk of borrowing', () =>
+    inLang('en', () => {
+      expect(disclaimer()).toBe('This is advice, not a lending decision.');
+      expect(withDisclaimer('Yes.')).toBe('Yes. This is advice, not a lending decision.');
+      expect(withDisclaimer(`Yes. ${disclaimer()}`)).toBe(`Yes. ${disclaimer()}`);
+      for (const t of ['Your loan is approved.', 'The bank will lend you VND 5.31B.', 'Funds are disbursed on 13 Dec 2026.']) expect(checkBanned(t).length).toBeGreaterThan(0);
+      for (const t of ['You should borrow VND 5.31B.', 'A loan would help.', 'The interest rate is low.']) expect(talksLoan(t)).toBe(true);
+      expect(talksLoan('Your balance goes negative from the week of 24 Dec–30 Dec.')).toBe(false);
+    }));
 });

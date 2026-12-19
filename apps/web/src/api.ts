@@ -1,6 +1,6 @@
 import { ApiError, ENDPOINTS, type ErrorCode, type Role } from '@biz/contracts';
 import type { z } from 'zod';
-import { vi } from './copy/vi.ts';
+import { ui } from './copy/index.ts';
 
 // Typed client for /api/v1 (P07), built from the ENDPOINTS table of @biz/contracts.
 // Each call names one case at most [ASM §Crit-Penalty] and says who is acting with X-Role.
@@ -20,19 +20,19 @@ export type Res<N extends EndpointName> = z.output<Def<N>['response']>;
 
 export type FailCode = ErrorCode | 'NETWORK' | 'BAD_RESPONSE' | 'UNKNOWN';
 
-/** Any failed call. `message` is the Vietnamese sentence to show. */
+/** Any failed call. `message` is the sentence to show, in the app's language. */
 export class ApiFailure extends Error {
   constructor(
     readonly code: FailCode,
     readonly status = 0,
     readonly traceId?: string,
   ) {
-    super(vi.errors[code]);
+    super(ui.errors[code]);
     this.name = 'ApiFailure';
   }
 }
 
-export const messageOf = (e: unknown): string => (e instanceof ApiFailure ? e.message : vi.errors.UNKNOWN);
+export const messageOf = (e: unknown): string => (e instanceof ApiFailure ? e.message : ui.errors.UNKNOWN);
 
 type Loose = { params?: Record<string, string>; body?: unknown; query?: Record<string, string | undefined> };
 

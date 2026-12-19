@@ -7,11 +7,12 @@ import { StackItem } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
 import { VStack } from '@astryxdesign/core/VStack';
 import { Bell } from 'lucide-react';
-import { vi } from '../../copy/vi.ts';
+import { ui } from '../../copy/index.ts';
 import { useDemo } from '../../demo/state.ts';
 import { dmy, weekday } from '../../lib/format.ts';
 import { useLanding } from '../../lib/landing.ts';
 import { usePersona, usePhoneApp } from '../../lib/persona.ts';
+import { bizOf } from '../../lib/plain.ts';
 import { fill } from '../../lib/tpl.tsx';
 import { useCase } from '../../useCase.tsx';
 import { AlertCard, BalanceCard } from './HomeCards.tsx';
@@ -20,7 +21,7 @@ import { AskCard, ReadyCard, Tracker, useApprovedDossier } from './HomeSide.tsx'
 import { LoadError, Loading, Locked } from './States.tsx';
 import { useForecast } from './useForecast.ts';
 
-const copy = vi.app.home;
+const copy = ui.app.home;
 
 /** The prototype's round bell with a red dot: decorative, the app sends no notifications yet. */
 function Bell40() {
@@ -64,13 +65,14 @@ function BusinessRow() {
   const { item } = useCase();
   const { caseId } = useDemo();
   if (!item) return null;
+  const biz = bizOf(item);
   return (
     <HStack gap={3} vAlign="center" paddingBlockStart={1}>
-      <Avatar name={vi.demo.cases[caseId].name} size={40} tooltip={false} />
+      <Avatar name={ui.demo.cases[caseId].name} size={40} tooltip={false} />
       <StackItem size="fill">
         <VStack gap={0}>
-          <Text weight="semibold">{item.nganh}</Text>
-          <Text type="supporting" color="secondary">{`${item.loai_hinh} · ${item.tinh_thanh}`}</Text>
+          <Text weight="semibold">{biz.industry}</Text>
+          <Text type="supporting" color="secondary">{biz.where}</Text>
         </VStack>
       </StackItem>
       <Bell40 />

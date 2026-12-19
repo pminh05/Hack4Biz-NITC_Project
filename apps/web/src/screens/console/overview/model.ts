@@ -1,4 +1,5 @@
-import type { AttentionLevel, PortfolioRow } from '@biz/contracts';
+import { nameOf, type AttentionLevel, type PortfolioRow } from '@biz/contracts';
+import { LANG } from '../../../copy/index.ts';
 import { daysBetween } from '../../../lib/format.ts';
 
 // RM › Tổng quan, worked out from GET /portfolio alone: how many customers need a call, when their shortages start,
@@ -13,6 +14,8 @@ export const NO_FILTER: Filter = { industry: null, province: null, week: null };
 
 const LEVELS: readonly AttentionLevel[] = ['call', 'watch', 'ok'];
 const zero = (): Levels => ({ call: 0, watch: 0, ok: 0 });
+/** Industries in the app's language and alphabet (the dataset names them in Vietnamese). */
+const byName = (a: string, b: string) => nameOf('industry', a).localeCompare(nameOf('industry', b), LANG);
 const addDays = (iso: string, n: number) => new Date(Date.parse(`${iso}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
 
 /**
@@ -58,7 +61,7 @@ export type WeekBucket = Levels & { start: string; end: string; n: number; need:
 function topIndustry(rows: readonly Row[]): { name: string; n: number } | null {
   const m = new Map<string, number>();
   for (const r of rows) m.set(r.nganh, (m.get(r.nganh) ?? 0) + 1);
-  const [name, n] = [...m].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'vi'))[0] ?? [];
+  const [name, n] = [...m].sort((a, b) => b[1] - a[1] || byName(a[0], b[0]))[0] ?? [];
   return name ? { name, n: n! } : null;
 }
 
@@ -96,7 +99,7 @@ export function byIndustry(rows: readonly Row[]): IndustryBucket[] {
     b.need += r.need;
     m.set(r.nganh, b);
   }
-  return [...m.values()].sort((a, b) => b.call - a.call || b.watch - a.watch || b.n - a.n || a.name.localeCompare(b.name, 'vi'));
+  return [...m.values()].sort((a, b) => b.call - a.call || b.watch - a.watch || b.n - a.n || byName(a.name, b.name));
 }
 
 const rank = (l: AttentionLevel) => LEVELS.indexOf(l);

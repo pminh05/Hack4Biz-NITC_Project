@@ -1,6 +1,6 @@
 // Step 9. Recommendation: type, lead option, what remains uncovered, non-loan plan, documents, conditional advice.
 // [ASM §6.2-Recommend] [ASM §2-Q5]
-import type { Analysis, Atom, CaseData, Forecast, Params, RecoType } from '@biz/contracts';
+import { lang, type Analysis, type Atom, type CaseData, type Forecast, type Params, type RecoType } from '@biz/contracts';
 import { resolveParams } from '../../../params.ts';
 import type { CaseContext } from '../analyze/index.ts';
 import type { TracedEval } from '../feasibility/index.ts';
@@ -26,7 +26,9 @@ export function conditionalAdvice(eligible: readonly TracedEval[], excluded: rea
   const fixable = excluded.filter((x) => x.fails.length === 1 && ['§AppA-7', '§AppA-8', '§AppA-6'].includes(x.fails[0]!.code));
   for (const e of fixable.slice(0, 2)) {
     const f = e.fails[0]!;
-    out.push('Đủ điều kiện ' + e.id + ' nếu khắc phục: ' + f.text.toLowerCase() + ' (' + f.code + ')');
+    out.push(lang() === 'en'
+      ? `Eligible for ${e.id} once this is fixed: ${f.text.charAt(0).toLowerCase() + f.text.slice(1)} (${f.code})`
+      : 'Đủ điều kiện ' + e.id + ' nếu khắc phục: ' + f.text.toLowerCase() + ' (' + f.code + ')');
   }
   return out;
 }

@@ -8,7 +8,7 @@ import { HStack } from '@astryxdesign/core/HStack';
 import { Step, Stepper } from '@astryxdesign/core/Stepper';
 import { Text } from '@astryxdesign/core/Text';
 import { VStack } from '@astryxdesign/core/VStack';
-import { vi } from '../../copy/vi.ts';
+import { ui } from '../../copy/index.ts';
 import { useDemo } from '../../demo/state.ts';
 import { short } from '../../lib/format.ts';
 import { usePersona } from '../../lib/persona.ts';
@@ -21,7 +21,7 @@ import { actsOf, pn } from './planView.ts';
 import { useDocTicks } from './usePlan.ts';
 import type { ForecastView } from './useForecast.ts';
 
-const copy = vi.app.home;
+const copy = ui.app.home;
 type Dossier = z.infer<typeof DossierResponse>;
 type StepState = 'success' | 'warning' | 'error' | 'accent' | undefined;
 const PLAN_TYPES = ['no_borrow', 'none', 'none_thin'];

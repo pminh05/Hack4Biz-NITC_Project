@@ -9,10 +9,11 @@ import { Text } from '@astryxdesign/core/Text';
 import { VStack } from '@astryxdesign/core/VStack';
 import { Info } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { vi } from '../../copy/vi.ts';
+import { ui } from '../../copy/index.ts';
 import { dm, dmy, short } from '../../lib/format.ts';
 import { useLanding } from '../../lib/landing.ts';
 import { usePhoneApp } from '../../lib/persona.ts';
+import { lowerFirst } from '../../lib/plain.ts';
 import { fill, tpl } from '../../lib/tpl.tsx';
 import { Bizziz, stateFor } from '../../parts/Bizziz.ts';
 import { Num } from '../../parts/Num.tsx';
@@ -22,7 +23,7 @@ import { LoadError, Loading, Locked } from './States.tsx';
 import { useForecast, type ForecastView } from './useForecast.ts';
 import { WeekList } from './WeekList.tsx';
 
-const copy = vi.app.cash;
+const copy = ui.app.cash;
 
 /** The days of operating cost the buffer covers, from the server with its source [ASM §6.4-P5]. */
 const daysOf = (view: ForecastView) => view.bufferDays && <Num value={view.bufferDays} label={copy.bufferDays} />;
@@ -58,7 +59,7 @@ function Tiles({ view, isPhone }: { view: ForecastView; isPhone: boolean }) {
 function Insight({ view }: { view: ForecastView }) {
   const { f, plain, causes } = view;
   if (f.status === 'ok') return null;
-  const cause = causes[0] ? fill(copy.insightCause, { cause: causes[0].k.charAt(0).toLowerCase() + causes[0].k.slice(1) }) : '';
+  const cause = causes[0] ? fill(copy.insightCause, { cause: lowerFirst(causes[0].k) }) : '';
   const crit = f.critical ? fill(copy.insightCrit, { date: dmy(f.critical) }) : '';
   return (
     <Callout tone={f.status === 'deficit' ? 'error' : 'info'} icon={<Bizziz {...stateFor('overview', { shortfall: f.status === 'deficit' })} size={32} />}>

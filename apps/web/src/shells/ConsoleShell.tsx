@@ -11,7 +11,7 @@ import { VStack } from '@astryxdesign/core/VStack';
 import { useMediaQuery } from '@astryxdesign/core/hooks';
 import { Check, ShieldCheck, UserRound } from 'lucide-react';
 import { Suspense } from 'react';
-import { vi } from '../copy/vi.ts';
+import { ui } from '../copy/index.ts';
 import { PHONE_QUERY, useDemo } from '../demo/state.ts';
 import { Disclaimer } from '../parts/Disclaimer.tsx';
 import { Logo } from '../parts/Logo.tsx';
@@ -22,7 +22,7 @@ import { ScreenContext } from '../screens/context.ts';
 import { Loading } from '../screens/customer/States.tsx';
 import { useCase } from '../useCase.tsx';
 
-const T = vi.shell.console;
+const T = ui.shell.console;
 
 /** A round glyph on a tint: the user's seat (Ink) and the protections' shield (green). */
 function Glyph({ icon, tone }: { icon: typeof UserRound; tone: 'ink' | 'success' }) {
@@ -74,7 +74,7 @@ function useNav(screen: ConsoleScreenDef) {
   const { role, caseId, href } = useDemo();
   const { cases } = useCase();
   const pending = cases.filter((c) => c.status === 'pending').length;
-  const c = vi.demo.cases[caseId];
+  const c = ui.demo.cases[caseId];
   return {
     role,
     pending,
@@ -163,7 +163,7 @@ export function ConsoleShell({ screen }: { screen: ConsoleScreenDef }) {
         <VStack gap={5} maxWidth={1240} width="100%" style={{ padding: pad, marginInline: 'auto', boxSizing: 'border-box' }}>
           {isPhone && <PhoneHead screen={screen} />}
           <ServerBanner />
-          {!screen.ownHead && <PageHeader {...vi.console.heads[screen.key]} />}
+          {!screen.ownHead && <PageHeader {...ui.console.heads[screen.key]} />}
           <Suspense fallback={<Loading />}>
             <screen.Component />
           </Suspense>

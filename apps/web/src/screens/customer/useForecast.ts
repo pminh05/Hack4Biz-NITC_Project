@@ -1,7 +1,7 @@
 import type { HealthResponse, TracedNumber } from '@biz/contracts';
 import type { z } from 'zod';
 import { useMemo } from 'react';
-import { vi } from '../../copy/vi.ts';
+import { ui } from '../../copy/index.ts';
 import { dm, short, vnd } from '../../lib/format.ts';
 import { lockOf, useStatus } from '../../lib/landing.ts';
 import { usePersona } from '../../lib/persona.ts';
@@ -21,7 +21,7 @@ export function viewOf(data: Health, h: string) {
   const plain = plainFor(f.weeks, h);
   const num = (k: Key): TracedNumber | null => {
     const n = f.traced?.[k];
-    return n ? plainTrace(n, vi.app.caseRows) : null;
+    return n ? plainTrace(n, ui.app.caseRows) : null;
   };
   /** A week's closing balance, with the sum behind it [ASM §AppA-RefCash]. */
   const weekNum = (w: Week): TracedNumber => {
@@ -29,8 +29,8 @@ export function viewOf(data: Health, h: string) {
     return {
       value: w.b,
       display: short(w.b),
-      source: { table: 'weekly_cashflow_forecast', column: 'thu_ky_vong_vnd, chi_ky_vong_vnd', rows: fill(vi.app.cash.weekTrace, { range }) },
-      formula: fill(vi.app.cash.weekFormula, { in: vnd(w.thu), out: vnd(w.chi), b: vnd(w.b) }),
+      source: { table: 'weekly_cashflow_forecast', column: 'thu_ky_vong_vnd, chi_ky_vong_vnd', rows: fill(ui.app.cash.weekTrace, { range }) },
+      formula: fill(ui.app.cash.weekFormula, { in: vnd(w.thu), out: vnd(w.chi), b: vnd(w.b) }),
     };
   };
   return {
@@ -40,7 +40,7 @@ export function viewOf(data: Health, h: string) {
     /** The five common documents on file, each with who gets it [ASM §AppC-N6]. */
     baseDocs: data.file?.docs ?? [],
     /** Labelled traced figures by key (b0, minB, need …), cleaned for the customer. */
-    kpis: data.kpis.map((k) => ({ ...k, value: plainTrace(k.value, vi.app.caseRows) })),
+    kpis: data.kpis.map((k) => ({ ...k, value: plainTrace(k.value, ui.app.caseRows) })),
     plain,
     num,
     weekNum,
@@ -48,7 +48,7 @@ export function viewOf(data: Health, h: string) {
     assess: f.weeks[0]?.start ?? '',
     wk: (k: number | null) => (k ? f.weeks[k - 1] ?? null : null),
     /** Days of operating cost the buffer covers ("Đủ chi 14 ngày vận hành"), worked out by the server with its source. */
-    bufferDays: data.bufferDays ? plainTrace(data.bufferDays, vi.app.caseRows) : null,
+    bufferDays: data.bufferDays ? plainTrace(data.bufferDays, ui.app.caseRows) : null,
     causes: data.causes.map((c) => ({ k: c.k, ev: plain.plainNum(c.ev) })),
   };
 }

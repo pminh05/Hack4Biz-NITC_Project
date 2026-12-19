@@ -1,3 +1,4 @@
+import { inLang } from '@biz/contracts';
 import { describe, expect, it } from 'vitest';
 import { completion, liveLlm, mockLlm } from '../test-support.ts';
 import { classifyFlag, flagTemplate } from './index.ts';
@@ -34,4 +35,20 @@ describe('classifyFlag [ASM §6.4-P1]', () => {
     expect(flagTemplate('a'.repeat(300)).summary.length).toBeLessThanOrEqual(175);
     expect(flagTemplate('   ').summary).toBe('Kế toán báo: Không có nội dung');
   });
+});
+
+describe('classifyFlag in English (the default language)', () => {
+  it.each([
+    ["Khách hàng siêu thị chuỗi 01's invoice shows VND 3.2B in the file, but the books say VND 2.9B.", 'so_lieu_sai', "Accountant reports: KH-01's invoice shows VND 3.2B in the file, but the books say VND 2.9B."],
+    ['The November bank statement is missing.', 'thieu_du_lieu', 'Accountant reports: The November bank statement is missing.'],
+    ['Hóa đơn của Khách hàng siêu thị chuỗi 01 lệch với sổ.', 'so_lieu_sai', 'Accountant reports: Hóa đơn của KH-01 lệch với sổ.'],
+    ['Please call me back this afternoon.', 'khac', 'Accountant reports: Please call me back this afternoon.'],
+    ['   ', 'khac', 'Accountant reports: No content'],
+  ])('mock mode: "%s" -> %s', (note, category, summary) =>
+    inLang('en', async () => {
+      const { llm } = mockLlm();
+      const r = await classifyFlag(note, { llm, caseId: 'SME0009', dict });
+      expect(r.output).toEqual({ category, summary });
+      expect(r.call).toMatchObject({ promptVersion: 'classify-flag@2.0.0', usedTemplate: true, guard: { pass: true } });
+    }));
 });

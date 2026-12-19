@@ -1,4 +1,4 @@
-import type { ProductEval } from '@biz/contracts';
+import { nameOf, type ProductEval } from '@biz/contracts';
 import { Card } from '@astryxdesign/core/Card';
 import { Divider } from '@astryxdesign/core/Divider';
 import { Grid } from '@astryxdesign/core/Grid';
@@ -13,12 +13,12 @@ import { useMediaQuery } from '@astryxdesign/core/hooks';
 import type { ReactNode } from 'react';
 import type { z } from 'zod';
 import type { Res } from '../../../api.ts';
-import { vi } from '../../../copy/vi.ts';
+import { LANG, ui } from '../../../copy/index.ts';
 import { PHONE_QUERY } from '../../../demo/state.ts';
 import { Num } from '../../../parts/Num.tsx';
 import { dm, dmy, pct, short } from '../../../lib/format.ts';
 import { TypeToken } from '../Tokens.tsx';
-import { plain } from '../../../lib/words.ts';
+import { optionName, plain } from '../../../lib/words.ts';
 import { OptionsSection } from './OptionsSection.tsx';
 import { sectionId } from './Summary.tsx';
 import { share } from '../cols.ts';
@@ -27,7 +27,7 @@ import { share } from '../cols.ts';
 // the comparison of eligible options [ASM §6.2-Evaluate], [ASM §6.2-Recommend]. As the design: one card with the
 // headline and six figures, three cards side by side, then the comparison table; products by name, never by id.
 
-const T = vi.console.review.reco;
+const T = ui.console.review.reco;
 type Dossier = Res<'dossier'>;
 type Health = Res<'health'>;
 type Weeks = Health['forecast']['weeks'];
@@ -44,7 +44,7 @@ export function headline(d: Dossier, h: Health): { title: string; sub: string } 
   const cf = h.forecast, top = d.top;
   if ((d.type === 'borrow' || d.type === 'partial') && top) {
     const sub = T.subLoan(dmy(cf.critical), repayOf(top, cf.weeks)) + (d.type === 'partial' ? ` ${T.remaining(short(d.remaining))}` : '');
-    return { title: T.headline[d.type](top.name, short(top.amount)), sub };
+    return { title: T.headline[d.type](optionName(top), short(top.amount)), sub };
   }
   if (d.type === 'no_borrow') return { title: T.headline.no_borrow, sub: T.subNoBorrow(d.gate.map((g) => g.k.toLowerCase()).join(', ')) };
   if (d.type === 'not_eligible') return { title: T.headline.not_eligible, sub: T.subNotEligible(short(cf.need)) };
@@ -91,7 +91,7 @@ function Figures({ d, h }: { d: Dossier; h: Health }) {
       <Fig label={T.figs.need}>{num('need', T.figs.need) ?? <Text hasTabularNumbers>{short(cf.need)}</Text>}</Fig>
       <Fig label={T.figs.amount}>{num('amount', T.figs.amount) ?? <Text hasTabularNumbers>{short(top.amount)}</Text>}</Fig>
       <Fig label={T.figs.when}><Text type="code">{dmy(cf.critical)}</Text></Fig>
-      <Fig label={T.figs.product}><Text>{`${top.name} · ${top.provider}`}</Text></Fig>
+      <Fig label={T.figs.product}><Text>{`${optionName(top)} · ${nameOf('provider', top.provider)}`}</Text></Fig>
       <Fig label={T.figs.repay}><Text>{repayOf(top, cf.weeks)}</Text></Fig>
       <Fig label={T.figs.cost}>{num('cost', T.figs.cost) ?? <Text hasTabularNumbers>{top.cost == null ? '—' : short(top.cost)}</Text>}</Fig>
     </Grid>
@@ -100,28 +100,28 @@ function Figures({ d, h }: { d: Dossier; h: Health }) {
 
 const money = (e: Product, key: 'amount' | 'cost', fallback: string, label: string) => {
   const n = e.traced?.[key];
-  return n ? <Num value={{ ...n, formula: plain(n.formula) }} label={`${label} · ${e.name}`} /> : <Text hasTabularNumbers>{fallback}</Text>;
+  return n ? <Num value={{ ...n, formula: plain(n.formula) }} label={`${label} · ${optionName(e)}`} /> : <Text hasTabularNumbers>{fallback}</Text>;
 };
-const score = (e: Product) => String(e.score).replace('.', ',');
+const score = (e: Product) => (LANG === 'vi' ? String(e.score).replace('.', ',') : String(e.score));
 
 const columns = (topId: string | undefined, cf: Health['forecast']) => [
   {
     key: 'id', header: T.cols.option, width: share(2.4), renderCell: (e: Product) => (
       <VStack gap={0.5}>
         <HStack gap={1.5} vAlign="center" wrap="wrap">
-          <Text weight="medium">{e.name}</Text>
+          <Text weight="medium">{optionName(e)}</Text>
           {e.id === topId && <Token label={T.top} color="purple" size="sm" />}
         </HStack>
-        <Text type="supporting" color="secondary">{T.by(e.provider, score(e))}</Text>
+        <Text type="supporting" color="secondary">{T.by(nameOf('provider', e.provider), score(e))}</Text>
       </VStack>
     ),
   },
   { key: 'amount', header: T.cols.amount, width: share(1.2), renderCell: (e: Product) => <VStack gap={0} hAlign="start">{money(e, 'amount', short(e.amount), T.cols.amount)}<Text type="supporting" color="secondary">{T.cover(pct(e.cover))}</Text></VStack> },
-  { key: 'cost', header: T.cols.cost, width: share(1), renderCell: (e: Product) => money(e, 'cost', e.cost == null ? vi.console.review.health.na : short(e.cost), T.cols.cost) },
-  { key: 'rate', header: T.cols.rate, width: share(1.1), renderCell: (e: Product) => <VStack gap={0}><Text hasTabularNumbers>{pct(e.rate)}</Text><Text type="supporting" color="secondary">{T.basis[e.rateBasis] ?? plain(e.rateBasis)}</Text></VStack> },
+  { key: 'cost', header: T.cols.cost, width: share(1), renderCell: (e: Product) => money(e, 'cost', e.cost == null ? ui.console.review.health.na : short(e.cost), T.cols.cost) },
+  { key: 'rate', header: T.cols.rate, width: share(1.1), renderCell: (e: Product) => <VStack gap={0}><Text hasTabularNumbers>{pct(e.rate)}</Text><Text type="supporting" color="secondary">{T.basis[e.rateBasis] ?? nameOf('rateBasis', e.rateBasis, plain(e.rateBasis))}</Text></VStack> },
   { key: 'speed', header: T.cols.speed, width: share(0.9), renderCell: (e: Product) => T.days(e.speed) },
   { key: 'use', header: T.cols.use, width: share(1.2), renderCell: (e: Product) => T.useTenor(e.useDays == null ? '—' : T.days(e.useDays), e.tenor) },
-  { key: 'coll', header: T.cols.collateral, width: share(1.1), renderCell: (e: Product) => T.coll[e.collateral] ?? plain(e.collateral) },
+  { key: 'coll', header: T.cols.collateral, width: share(1.1), renderCell: (e: Product) => T.coll[e.collateral] ?? nameOf('collateral', e.collateral, plain(e.collateral)) },
   { key: 'risk', header: T.cols.risk, width: share(1.8), renderCell: (e: Product) => <Text type="supporting">{riskOf(e, cf)}</Text> },
   {
     key: 'verdict', header: T.cols.verdict, width: share(1), renderCell: (e: Product) => (
@@ -183,9 +183,9 @@ export function RecoSection({ d, h }: { d: Dossier; h: Health }) {
               <Card padding={0}>
                 <List hasDividers>
                   {d.ranking.map((e) => (
-                    <ListItem key={e.id} align="start" label={<Text weight="medium">{e.name}</Text>}
+                    <ListItem key={e.id} align="start" label={<Text weight="medium">{optionName(e)}</Text>}
                       description={<VStack gap={0.5}>
-                        <Text type="supporting" color="secondary">{T.by(e.provider, score(e))}</Text>
+                        <Text type="supporting" color="secondary">{T.by(nameOf('provider', e.provider), score(e))}</Text>
                         <Text type="supporting" color="secondary">{T.line(short(e.amount), pct(e.cover), e.cost == null ? '—' : short(e.cost), pct(e.rate), e.speed)}</Text>
                       </VStack>}
                       endContent={e.id === d.top?.id ? <Token label={T.top} color="purple" size="sm" /> : undefined} />

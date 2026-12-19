@@ -6,6 +6,8 @@ import { defineConfig } from '@playwright/test';
 // The app as `pnpm dev` runs it, on its own ports and a throwaway PGlite store, LLM mocked:
 // API 8827, web 5213. A second API on 8828 runs the LLM "live" against a closed local port,
 // so every LLM call fails and the code-written sentences must take over. [ASM §Crit-MVP]
+// The specs read the Vietnamese labels, so both servers run the Vietnamese product (APP_LANG=vi); English is
+// the default everywhere else.
 export const PORTS = { api: 8827, web: 5213, brokenApi: 8828, closed: 8829 } as const;
 
 const root = resolve(import.meta.dirname, '../..');
@@ -19,7 +21,7 @@ const api = (port: number, db: string, extra: Record<string, string> = {}) => ({
   reuseExistingServer: false,
   timeout: 120_000,
   // APP_STORE=pglite: a throwaway local store even when .env points DATABASE_URL at Supabase.
-  env: { API_PORT: String(port), APP_STORE: 'pglite', APP_DB_PATH: join(dir, db), LLM_MODE: 'mock', RUN_STEP_DELAY_MS: '50', LOG_LEVEL: 'warn', ...extra },
+  env: { APP_LANG: 'vi', API_PORT: String(port), APP_STORE: 'pglite', APP_DB_PATH: join(dir, db), LLM_MODE: 'mock', RUN_STEP_DELAY_MS: '50', LOG_LEVEL: 'warn', ...extra },
 });
 
 export default defineConfig({
@@ -55,7 +57,7 @@ export default defineConfig({
       url: `http://localhost:${PORTS.web}`,
       reuseExistingServer: false,
       timeout: 120_000,
-      env: { WEB_PORT: String(PORTS.web), API_PORT: String(PORTS.api) },
+      env: { APP_LANG: 'vi', WEB_PORT: String(PORTS.web), API_PORT: String(PORTS.api) },
     },
   ],
 });

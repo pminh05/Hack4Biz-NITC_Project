@@ -12,7 +12,7 @@ import { VStack } from '@astryxdesign/core/VStack';
 import { useMediaQuery } from '@astryxdesign/core/hooks';
 import { useState } from 'react';
 import type { z } from 'zod';
-import { vi } from '../../copy/vi.ts';
+import { ui } from '../../copy/index.ts';
 import { PHONE_QUERY } from '../../demo/state.ts';
 import { useApiData, useCase } from '../../useCase.tsx';
 import { clock } from '../../lib/format.ts';
@@ -23,7 +23,7 @@ import { byPersona, persona, plain } from '../../lib/words.ts';
 // Names are masked before they are written [ASM §6.4-P4]; who did what, when [ASM §6.4-P1]. Cases go by
 // persona, actors by role, and the action is read through `plain` (no code).
 
-const T = vi.console.log;
+const T = ui.console.log;
 type Event = z.infer<typeof AuditEvent>;
 type Range = keyof typeof T.ranges;
 const ALL = 'all';
@@ -45,15 +45,16 @@ const when = (e: Event) => e.shownAt ?? clock(e.at);
 const who = (e: Event) => T.roles[e.role] ?? e.actor;
 const caseOf = (e: Event) => (e.caseId ? persona(e.caseId) : T.system);
 
-/** "Đổi tham số submitDate thành "2026-12-15"" → "Đổi Ngày nộp hồ sơ thành 15/12": the parameter by its label. */
+/** "Đổi tham số submitDate thành "2026-12-15"" → "Đổi Ngày nộp hồ sơ thành 15/12": the parameter by its label.
+ *  English: "Changed parameter submitDate to "2026-12-15"" → "Changed File submission date to 15 Dec". */
 function what(e: Event): string {
-  const m = /^Đổi tham số (\w+) thành (.+)$/.exec(e.action);
+  const m = /^(?:Đổi tham số|Changed? parameter) (\w+) (?:thành|to) (.+)$/.exec(e.action);
   const k = m?.[1] as Key | undefined;
   if (m && k && k in OPTIONS) {
     let v: unknown = m[2];
     try { v = JSON.parse(m[2]!); } catch { /* the raw text */ }
     const o = OPTIONS[k].find((x) => JSON.stringify(x.value) === JSON.stringify(v));
-    return vi.console.params.logLine(vi.console.params.rows[k][0], o ? o.label : String(v));
+    return ui.console.params.logLine(ui.console.params.rows[k][0], o ? o.label : String(v));
   }
   return plain(e.action);
 }

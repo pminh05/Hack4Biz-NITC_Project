@@ -11,7 +11,7 @@ import { VStack } from '@astryxdesign/core/VStack';
 import { useState } from 'react';
 import type { z } from 'zod';
 import { ApiFailure } from '../../../api.ts';
-import { vi } from '../../../copy/vi.ts';
+import { ui } from '../../../copy/index.ts';
 import { useNotify } from '../../../parts/Toast.tsx';
 import { useCase } from '../../../useCase.tsx';
 import { StatusToken } from '../Tokens.tsx';
@@ -23,7 +23,7 @@ import { History } from './History.tsx';
 // The note to the customer is the only thing the RM writes; every edit is logged. No number can be edited.
 // Both decisions name the run on screen: if Bizziz has run again since, the server refuses (INVALID_STATE).
 
-const T = vi.console.review.decision;
+const T = ui.console.review.decision;
 type Props = { runId: string; status: CaseStatus; rmNote: string; suggestion?: string; hasFlag: boolean };
 type Busy = 'approve' | 'return' | 'note' | null;
 /** The shortest reason the design asks for ("ít nhất 5 ký tự"). */

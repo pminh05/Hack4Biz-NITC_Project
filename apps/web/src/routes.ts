@@ -3,7 +3,7 @@ import { lazy, type ComponentType } from 'react';
 import {
   Activity, FileText, House, Inbox, LayoutDashboard, Layers, MessageSquare, ScrollText, ShieldCheck, SlidersHorizontal, TrendingUp, type LucideIcon,
 } from 'lucide-react';
-import { vi, type AppScreen, type ConsoleScreen } from './copy/vi.ts';
+import { ui, type AppScreen, type ConsoleScreen } from './copy/index.ts';
 import { Building } from './screens/Building.tsx';
 
 // One path per screen. P08–P10 plug a screen in by passing its component as the last
@@ -17,7 +17,7 @@ type Base = { path: string; title: string; roles: readonly Role[]; Component: Co
  * says the disclaimer itself, where the design puts it (the chat's foot, the plan's closing note).
  */
 export type AppScreenDef = Base & { shell: 'app'; key: AppScreen; tab?: AppTab; ownFoot?: boolean };
-/** Console. Its header comes from vi.console.heads[key], unless `ownHead`: the screen draws it (the open case). */
+/** Console. Its header comes from ui.console.heads[key], unless `ownHead`: the screen draws it (the open case). */
 export type ConsoleScreenDef = Base & { shell: 'console'; key: ConsoleScreen; icon: LucideIcon; ownHead?: boolean };
 export type ScreenDef = AppScreenDef | ConsoleScreenDef;
 
@@ -28,11 +28,11 @@ const page = <K extends string>(load: () => Promise<{ [P in K]: ComponentType }>
   lazy(async (): Promise<{ default: ComponentType }> => ({ default: (await load())[name] }));
 
 const app = (key: AppScreen, tab?: AppTab, Component: ComponentType = Building): AppScreenDef => ({
-  shell: 'app', key, tab, Component, path: `/app/${key}`, title: vi.app.screens[key], roles: SME,
+  shell: 'app', key, tab, Component, path: `/app/${key}`, title: ui.app.screens[key], roles: SME,
 });
 
 const con = (key: ConsoleScreen, roles: readonly Role[], icon: LucideIcon, Component: ComponentType = Building): ConsoleScreenDef => ({
-  shell: 'console', key, icon, Component, roles, path: `/console/${key}`, title: vi.console.items[key],
+  shell: 'console', key, icon, Component, roles, path: `/console/${key}`, title: ui.console.items[key],
 });
 
 export const SCREENS: readonly ScreenDef[] = [
@@ -63,10 +63,10 @@ export const HOME_PATH: Record<Role, string> = {
 };
 
 export const APP_TABS: readonly { tab: AppTab; path: string; label: string; icon: LucideIcon }[] = [
-  { tab: 'home', path: '/app/home', label: vi.app.tabs.home, icon: House },
-  { tab: 'cash', path: '/app/cash', label: vi.app.tabs.cash, icon: TrendingUp },
-  { tab: 'plan', path: '/app/plan', label: vi.app.tabs.plan, icon: Layers },
-  { tab: 'ask', path: '/app/ask', label: vi.app.tabs.ask, icon: MessageSquare },
+  { tab: 'home', path: '/app/home', label: ui.app.tabs.home, icon: House },
+  { tab: 'cash', path: '/app/cash', label: ui.app.tabs.cash, icon: TrendingUp },
+  { tab: 'plan', path: '/app/plan', label: ui.app.tabs.plan, icon: Layers },
+  { tab: 'ask', path: '/app/ask', label: ui.app.tabs.ask, icon: MessageSquare },
 ];
 
 /** The screen for a path if the role may open it, else null (the app then goes to HOME_PATH). */

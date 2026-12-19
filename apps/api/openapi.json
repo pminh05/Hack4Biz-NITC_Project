@@ -20,6 +20,7 @@
     "/cases": {
       "get": {
         "operationId": "cases",
+        "summary": "Case list: the RM's review queue and the demo's cases",
         "x-roles": [
           "owner",
           "accountant",
@@ -74,6 +75,7 @@
     "/portfolio": {
       "get": {
         "operationId": "portfolio",
+        "summary": "The RM's customers, by how much attention each needs",
         "x-roles": [
           "rm"
         ],
@@ -125,6 +127,7 @@
     "/cases/{id}/consent": {
       "post": {
         "operationId": "consent",
+        "summary": "Owner agrees to the CIC check and to reading accounts and e-invoices",
         "x-roles": [
           "owner"
         ],
@@ -215,6 +218,7 @@
     "/cases/{id}/snapshot": {
       "get": {
         "operationId": "snapshot",
+        "summary": "The 7 input figures the accountant checks, each with its source",
         "x-roles": [
           "accountant"
         ],
@@ -285,6 +289,7 @@
     "/cases/{id}/flags": {
       "post": {
         "operationId": "flag",
+        "summary": "Accountant flags a wrong figure for the RM; the flow goes on",
         "x-roles": [
           "accountant"
         ],
@@ -365,6 +370,7 @@
     "/cases/{id}/runs": {
       "post": {
         "operationId": "startRun",
+        "summary": "Starts the analysis, steps 2 to 9, in the background",
         "x-roles": [
           "accountant"
         ],
@@ -455,6 +461,7 @@
     "/cases/{id}/health": {
       "get": {
         "operationId": "health",
+        "summary": "Financial position and 26-week cash flow, with causes and sources",
         "x-roles": [
           "owner",
           "accountant",
@@ -527,6 +534,7 @@
     "/cases/{id}/dossier": {
       "get": {
         "operationId": "dossier",
+        "summary": "The advice: recommendation, options, documents (SME side after RM approval)",
         "x-roles": [
           "owner",
           "accountant",
@@ -609,6 +617,7 @@
     "/cases/{id}/ask": {
       "post": {
         "operationId": "ask",
+        "summary": "Ask Bizziz: an answer from the computed figures only",
         "x-roles": [
           "owner",
           "accountant",
@@ -701,6 +710,7 @@
     "/runs/{runId}": {
       "get": {
         "operationId": "run",
+        "summary": "Progress of a run: its 10 steps and the current one",
         "x-roles": [
           "owner",
           "accountant",
@@ -782,6 +792,7 @@
     "/runs/{runId}/trace": {
       "get": {
         "operationId": "trace",
+        "summary": "A run's steps and LLM calls, names masked, for audit",
         "x-roles": [
           "ops",
           "rm"
@@ -862,6 +873,7 @@
     "/cases/{id}/review": {
       "post": {
         "operationId": "review",
+        "summary": "RM approves the advice or returns it with a reason",
         "x-roles": [
           "rm"
         ],
@@ -952,6 +964,7 @@
     "/cases/{id}/note": {
       "patch": {
         "operationId": "note",
+        "summary": "RM's note to the customer, logged as an edit",
         "x-roles": [
           "rm"
         ],
@@ -1042,6 +1055,7 @@
     "/params": {
       "get": {
         "operationId": "getParams",
+        "summary": "Current model parameters and their defaults",
         "x-roles": [
           "ops"
         ],
@@ -1091,6 +1105,7 @@
       },
       "put": {
         "operationId": "putParams",
+        "summary": "Changes parameters and shows their effect on seven sample cases",
         "x-roles": [
           "ops"
         ],
@@ -1152,6 +1167,7 @@
     "/audit": {
       "get": {
         "operationId": "audit",
+        "summary": "Activity log, append-only, names masked; filter by case and date",
         "x-roles": [
           "ops",
           "rm"
@@ -1233,6 +1249,7 @@
     "/selftest": {
       "get": {
         "operationId": "selftest",
+        "summary": "Runs the engine's built-in checks and the practice-set checks",
         "x-roles": [
           "ops"
         ],
@@ -1284,6 +1301,7 @@
     "/demo/reset": {
       "post": {
         "operationId": "demoReset",
+        "summary": "Demo only: resets one case, or every case and the parameters",
         "x-roles": [
           "owner",
           "accountant",

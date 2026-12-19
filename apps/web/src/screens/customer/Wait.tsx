@@ -7,7 +7,7 @@ import { Step, Stepper } from '@astryxdesign/core/Stepper';
 import { Text } from '@astryxdesign/core/Text';
 import { VStack } from '@astryxdesign/core/VStack';
 import { ChevronRight, MessageSquare, ShieldCheck, TrendingUp, type LucideIcon } from 'lucide-react';
-import { vi } from '../../copy/vi.ts';
+import { ui } from '../../copy/index.ts';
 import { useDemo } from '../../demo/state.ts';
 import { usePersona } from '../../lib/persona.ts';
 import { fill } from '../../lib/tpl.tsx';
@@ -15,7 +15,7 @@ import { Bizziz, stateFor } from '../../parts/Bizziz.ts';
 import { Callout, Ico } from './bits.tsx';
 import { SideCard, TwoCol } from './PlanParts.tsx';
 
-const copy = vi.app.wait;
+const copy = ui.app.wait;
 
 /** One "while you wait" row: icon, two lines, chevron; the whole row is a link. */
 function Go({ href, icon, lines }: { href: string; icon: LucideIcon; lines: readonly string[] }) {
@@ -38,7 +38,7 @@ export function Wait({ status }: { status: CaseStatus }) {
   const { href } = useDemo();
   const { h, H } = usePersona();
   const isReturned = status === 'returned';
-  const review = isReturned ? copy.returned : status === 'draft' ? vi.app.home.review.draft : copy.reviewing;
+  const review = isReturned ? copy.returned : status === 'draft' ? ui.app.home.review.draft : copy.reviewing;
   const left = (
     <Card padding={6}>
       <VStack gap={4}>

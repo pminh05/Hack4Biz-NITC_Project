@@ -10,3 +10,5 @@ export * from './trace.ts';
 export * from './api.ts';
 export * from './atom.ts';
 export * from './wording.ts';
+export * from './lang.ts';
+export * from './names.ts';

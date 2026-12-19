@@ -4,6 +4,9 @@ import type { CaseRow } from '@biz/contracts';
 
 const DAY = 86_400_000;
 
+/** An English count with its noun: "1 day", "3 days" (`more` for an irregular plural). */
+export const many = (n: number, one: string, more = one + 's') => `${n} ${n === 1 ? one : more}`;
+
 /** Whole days since 1970-01-01 UTC of an ISO date (first 10 chars); null when empty. */
 export const toN = (s: string | null | undefined): number | null =>
   s ? Math.round(Date.parse(s.slice(0, 10) + 'T00:00:00Z') / DAY) : null;

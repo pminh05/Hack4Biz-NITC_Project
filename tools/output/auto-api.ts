@@ -1,8 +1,9 @@
-// `<!-- auto:api -->`: a one-page table of the MVP's API from apps/api/openapi.json: inputs, outputs, errors [ASM §8-D7].
+// `<!-- auto:api -->`, in English (D07 is a submission draft): a one-page table of the MVP's API from apps/api/openapi.json: inputs, outputs, errors [ASM §8-D7].
 type Schema = { $ref?: string; type?: string; properties?: Record<string, Schema>; required?: string[]; items?: Schema; enum?: string[] };
 type Param = { name: string; in: string; required?: boolean };
 type Op = {
   operationId?: string;
+  summary?: string;
   'x-roles'?: string[];
   parameters?: Param[];
   requestBody?: { content?: Record<string, { schema?: Schema }> };
@@ -53,29 +54,20 @@ export function apiTable(spec: Spec): string {
     const ok = Object.entries(op.responses ?? {}).find(([s]) => s.startsWith('2'));
     const output = ok ? `${ok[0] === '200' ? '' : `${ok[0]} `}${shape(ok[1].content?.['application/json']?.schema, spec)}` : '—';
     const own = all[i]!.filter((e) => !common.includes(e));
-    return `| ${method.toUpperCase()} | \`${path}\` | ${(op['x-roles'] ?? []).join(', ') || '—'} | ${input.join(', ') || '—'} | ${output} | ${joinErrors(own)} |`;
+    return `| ${method.toUpperCase()} | \`${path}\` | ${op.summary ?? '—'} | ${(op['x-roles'] ?? []).join(', ') || '—'} | ${input.join(', ') || '—'} | ${output} | ${own.join('<br>') || '—'} |`; // one error per line in the cell
   });
 
   const base = spec.servers?.[0]?.url ?? '';
   const out = [
-    `Đường gốc \`${base}\`. Mọi request gửi header \`X-Role\` (${(spec['x-roles'] ?? []).join(', ')}); cột "Vai trò" là các vai được gọi.` +
-      ` Lỗi chung của mọi endpoint: ${joinErrors(common)}. Thân lỗi: ${shape(spec.components?.schemas?.ApiError ? { $ref: '#/components/schemas/ApiError' } : undefined, spec)}, trong đó \`error\` = {code, message, trace_id}.`,
+    `Base path \`${base}\`. Every request sends the \`X-Role\` header (${(spec['x-roles'] ?? []).join(', ')}); the "Roles" column lists the roles that may call it.` +
+      ` Errors every endpoint can return: ${joinErrors(common)}. Error body: ${shape(spec.components?.schemas?.ApiError ? { $ref: '#/components/schemas/ApiError' } : undefined, spec)}, where \`error\` = \`{code, message, trace_id}\`.`,
     '',
-    '| Method | Path | Vai trò | Vào | Ra | Lỗi riêng |',
-    '| --- | --- | --- | --- | --- | --- |',
+    '| Method | Path | Purpose | Roles | Input | Output | Other errors |',
+    '| --- | --- | --- | --- | --- | --- | --- |',
     ...rows,
   ];
 
-  const codes = spec.components?.schemas?.ErrorCode?.enum;
-  if (codes?.length) {
-    out.push('', '| Mã lỗi | HTTP | Endpoint trả mã này |', '| --- | --- | --- |');
-    for (const code of codes) {
-      const where = ops.filter((o) => errors(o.op).some((e) => e.endsWith(` ${code}`)));
-      const statuses = [...new Set(where.flatMap((o) => errors(o.op).filter((e) => e.endsWith(` ${code}`)).map((e) => e.split(' ')[0])))];
-      const names = where.length === ops.length ? 'mọi endpoint' : where.map((o) => o.op.operationId ?? `${o.method} ${o.path}`).join(', ');
-      out.push(`| \`${code}\` | ${statuses.join(', ') || '—'} | ${names || 'không endpoint nào khai báo'} |`);
-    }
-  }
-  out.push('', '_Tự sinh từ `apps/api/openapi.json`._');
+  // Which code each endpoint returns is in its "Other errors" cell; what each code means, and that the table is
+  // generated, is D07's own text.
   return out.join('\n');
 }

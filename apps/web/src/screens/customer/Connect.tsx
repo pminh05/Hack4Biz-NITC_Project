@@ -10,7 +10,7 @@ import { Text } from '@astryxdesign/core/Text';
 import { VStack } from '@astryxdesign/core/VStack';
 import { CircleCheck, FileText, Info, Landmark, Search, ShieldCheck } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { vi } from '../../copy/vi.ts';
+import { ui } from '../../copy/index.ts';
 import { useDemo } from '../../demo/state.ts';
 import { vnTime } from '../../lib/format.ts';
 import { bestScreen, useLanding, useStatus } from '../../lib/landing.ts';
@@ -23,7 +23,7 @@ import { Ico, Ink, Pill } from './bits.tsx';
 import { Handoff } from './States.tsx';
 import { Lead, Onboarding } from './Onboarding.tsx';
 
-const copy = vi.app.connect;
+const copy = ui.app.connect;
 const SOURCES = [
   ['acct', Landmark],
   ['inv', FileText],

@@ -1,4 +1,4 @@
-import type { AttentionLevel } from '@biz/contracts';
+import { nameOf, type AttentionLevel, type NameKind } from '@biz/contracts';
 import { Button } from '@astryxdesign/core/Button';
 import { Card } from '@astryxdesign/core/Card';
 import { ClickableCard } from '@astryxdesign/core/ClickableCard';
@@ -19,7 +19,7 @@ import { useMemo, useState, type ReactNode } from 'react';
 import {
   Bar, BarChart, CartesianGrid, LabelList, Rectangle, ResponsiveContainer, Tooltip, XAxis, YAxis, type BarShapeProps, type MouseHandlerDataParam,
 } from 'recharts';
-import { vi } from '../../../copy/vi.ts';
+import { LANG, ui } from '../../../copy/index.ts';
 import { PHONE_QUERY, useDemo } from '../../../demo/state.ts';
 import { dm, dmy, short } from '../../../lib/format.ts';
 import { fill } from '../../../lib/tpl.tsx';
@@ -39,9 +39,9 @@ import {
 // A click on a column or an industry narrows the whole page; the selectors do the same, and a chip undoes each.
 // Every figure comes from GET /portfolio (model.ts); nothing here is estimated.
 
-const O = vi.console.overview;
-const A = vi.console.attention;
-const C = vi.chart;
+const O = ui.console.overview;
+const A = ui.console.attention;
+const C = ui.chart;
 const LEVELS: readonly AttentionLevel[] = ['call', 'watch', 'ok'];
 const COLOR: Record<AttentionLevel, string> = { call: 'var(--vona-chart-call)', watch: 'var(--vona-chart-watch)', ok: 'var(--vona-chart-ok)' };
 const DOT = { call: 'error', watch: 'warning', pending: 'accent', need: 'neutral' } as const;
@@ -57,7 +57,8 @@ type Tile = keyof typeof O.tiles;
 /** What a stack draws: a value per level, the total, its label, and the level on top (rounded, labelled). */
 type Mark = Record<AttentionLevel, number> & { total: number; tag: string; last: AttentionLevel | null };
 
-const sort = (xs: Iterable<string>) => [...new Set(xs)].sort((a, b) => a.localeCompare(b, 'vi'));
+/** Dataset values (industries, provinces) in the app's language and alphabet. */
+const sort = (kind: NameKind, xs: Iterable<string>) => [...new Set(xs)].sort((a, b) => nameOf(kind, a).localeCompare(nameOf(kind, b), LANG));
 const range = (b: WeekBucket) => `${dm(b.start)}–${dm(b.end)}`;
 const valueOf = (m: Metric, v: number) => (m === 'n' ? String(v) : short(v));
 /** The marks one metric draws: customers per level, or what they need per level. */
@@ -148,7 +149,7 @@ function WeeksChart({ buckets, metric, week, onPick, isPhone }: { buckets: WeekB
       <ChartTip
         title={`${fill(C.weekRange, { range: range(b) })} · ${fill(O.weeks.tipCount, { n: b.n })}`}
         rows={[...levelRows(b, metric), { label: O.weeks.tipNeed, value: short(b.need), strong: true }]}
-        notes={[...(b.top ? [fill(O.weeks.tipTop, b.top)] : []), O.weeks.tipClick]}
+        notes={[...(b.top ? [fill(O.weeks.tipTop, { name: nameOf('industry', b.top.name), n: b.top.n })] : []), O.weeks.tipClick]}
       />
     );
   };
@@ -185,8 +186,8 @@ function IndustryChart({ buckets, metric, industry, onPick, isPhone }: { buckets
     if (!active || !b) return null;
     return (
       <ChartTip
-        title={`${b.name} · ${fill(O.weeks.tipCount, { n: b.n })}`}
-        rows={[...levelRows(b, metric), { label: O.industries.tipNeed, value: b.need > 0 ? short(b.need) : vi.console.queue.noShort, strong: true }]}
+        title={`${nameOf('industry', b.name)} · ${fill(O.weeks.tipCount, { n: b.n })}`}
+        rows={[...levelRows(b, metric), { label: O.industries.tipNeed, value: b.need > 0 ? short(b.need) : ui.console.queue.noShort, strong: true }]}
         notes={[O.industries.tipClick]}
       />
     );
@@ -196,7 +197,7 @@ function IndustryChart({ buckets, metric, industry, onPick, isPhone }: { buckets
       <ResponsiveContainer width="100%" height={data.length * (isPhone ? 40 : 32) + 12}>
         <BarChart data={data} layout="vertical" margin={{ top: 0, right: metric === 'n' ? 36 : 72, bottom: 0, left: 0 }} onClick={pick} barCategoryGap="26%" style={{ cursor: 'pointer' }}>
           <XAxis type="number" hide domain={[0, hi || 1]} />
-          <YAxis type="category" dataKey="name" width={isPhone ? 112 : 176} tickLine={false} axisLine={false} interval={0}
+          <YAxis type="category" dataKey="name" width={isPhone ? 112 : 176} tickLine={false} axisLine={false} interval={0} tickFormatter={(n: string) => nameOf('industry', n)}
             tick={{ ...AXIS_TICK, fill: 'var(--color-text-primary)' }} />
           {/* The plot is narrower than the card: the card sits over the industry names, by the row it describes. */}
           <Tooltip content={Tip} cursor={{ fill: 'var(--color-overlay-hover)' }} isAnimationActive={false} position={{ x: 0 }} offset={16} />
@@ -219,7 +220,7 @@ const callColumns = [
   { key: 'who', header: O.cols.who, width: share(2, 80), renderCell: (r: Row) => <Who r={r} /> },
   { key: 'level', header: O.cols.level, width: share(1.5, 80), renderCell: (r: Row) => <LevelToken level={r.attention.level} /> },
   { key: 'reason', header: O.cols.reason, width: share(2.2, 80), renderCell: (r: Row) => <Reason r={r} /> },
-  { key: 'need', header: O.cols.need, width: share(0.8, 80), align: 'end' as const, renderCell: (r: Row) => <Text hasTabularNumbers>{r.need > 0 ? short(r.need) : vi.console.queue.noShort}</Text> },
+  { key: 'need', header: O.cols.need, width: share(0.8, 80), align: 'end' as const, renderCell: (r: Row) => <Text hasTabularNumbers>{r.need > 0 ? short(r.need) : ui.console.queue.noShort}</Text> },
   { key: 'action', header: O.cols.action, width: share(1.6, 80), align: 'end' as const, renderCell: (r: Row) => <Action r={r} /> },
 ];
 
@@ -233,8 +234,8 @@ export function OverviewScreen() {
   const [metric, setMetric] = useState<Metric>('n');
   const all = useMemo(() => load.data?.rows ?? [], [load.data]);
   const assess = useMemo(() => assessOf(all), [all]);
-  const industries = useMemo(() => sort(all.map((r) => r.nganh)), [all]);
-  const provinces = useMemo(() => sort(all.map((r) => r.tinh_thanh)), [all]);
+  const industries = useMemo(() => sort('industry', all.map((r) => r.nganh)), [all]);
+  const provinces = useMemo(() => sort('province', all.map((r) => r.tinh_thanh)), [all]);
 
   // Each chart leaves out its own filter, so the picked column or industry stays visible among the others.
   const rows = applyFilter(all, f, assess);
@@ -251,8 +252,8 @@ export function OverviewScreen() {
   };
   const week = weeks.find((w) => w.start === f.week);
   const chips: { key: keyof Filter; label: string }[] = [
-    ...(f.industry ? [{ key: 'industry' as const, label: f.industry }] : []),
-    ...(f.province ? [{ key: 'province' as const, label: f.province }] : []),
+    ...(f.industry ? [{ key: 'industry' as const, label: nameOf('industry', f.industry) }] : []),
+    ...(f.province ? [{ key: 'province' as const, label: nameOf('province', f.province) }] : []),
     ...(week ? [{ key: 'week' as const, label: fill(O.weekChip, { range: range(week) }) }] : []),
   ];
 
@@ -275,9 +276,9 @@ export function OverviewScreen() {
         <HStack gap={3} wrap="wrap" vAlign="end" justify="between">
           <HStack gap={3} wrap="wrap" vAlign="end">
             <Selector label={O.industry} value={f.industry ?? 'all'} width={isPhone ? '100%' : 220} onChange={(v) => setF((p) => ({ ...p, industry: !v || v === 'all' ? null : v }))}
-              options={[{ value: 'all', label: O.allIndustries }, ...industries.map((n) => ({ value: n, label: n }))]} />
+              options={[{ value: 'all', label: O.allIndustries }, ...industries.map((n) => ({ value: n, label: nameOf('industry', n) }))]} />
             <Selector label={O.province} value={f.province ?? 'all'} width={isPhone ? '100%' : 200} onChange={(v) => setF((p) => ({ ...p, province: !v || v === 'all' ? null : v }))}
-              options={[{ value: 'all', label: O.allProvinces }, ...provinces.map((n) => ({ value: n, label: n }))]} />
+              options={[{ value: 'all', label: O.allProvinces }, ...provinces.map((n) => ({ value: n, label: nameOf('province', n) }))]} />
             {metricControl}
           </HStack>
           {assess && <Text type="supporting" color="secondary">{fill(O.asOf, { date: dmy(assess), n: all.length })}</Text>}

@@ -1,9 +1,10 @@
-import type { DossierResponse, RecoType, TracedNumber } from '@biz/contracts';
+import { lang, nameOf, type DossierResponse, type RecoType, type TracedNumber } from '@biz/contracts';
 import type { z } from 'zod';
-import { vi } from '../../copy/vi.ts';
+import { ui } from '../../copy/index.ts';
 import { dm, dmy, pct, short } from '../../lib/format.ts';
-import { plainTrace } from '../../lib/plain.ts';
+import { lowerFirst, plainTrace } from '../../lib/plain.ts';
 import { fill } from '../../lib/tpl.tsx';
+import { optionName } from '../../lib/words.ts';
 import type { ForecastView } from './useForecast.ts';
 
 // The approved advice in the customer's words: the plan, offer, others and docs blocks of
@@ -16,24 +17,29 @@ export type Product = Dossier['ranking'][number];
 /** borrow, partial, not_eligible → offer then documents; no_borrow → no-loan plan; none → keep cash. */
 export type Kind = 'loan' | 'no' | 'none';
 
-const copy = vi.app.plan;
-const docsCopy = vi.app.docs;
+const copy = ui.app.plan;
+const docsCopy = ui.app.docs;
 
 export const kindOf = (t: RecoType): Kind => (t === 'no_borrow' ? 'no' : t === 'none' || t === 'none_thin' ? 'none' : 'loan');
 const unique = (xs: string[]) => [...new Set(xs)];
-const lower1 = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 const percent = (x: number) => `${Math.round(x * 100)}%`;
 /** The lead option meets the whole need (the prototype rounds from 99.5%). */
 const isFull = (cover: number) => cover >= 0.995;
 
+/** A provider's name in the app's language (the dataset's own in Vietnamese); products go by optionName. */
+export const providerOf = (e: { provider: string }) => nameOf('provider', e.provider);
+
 /** "Vay vốn lưu động tuần hoàn của VPBank"; a name that already holds its provider stays as it is. */
-export const pn = (e: { name: string; provider: string }) => (e.name.includes(e.provider) ? e.name : fill(copy.pn, e));
+export const pn = (e: { id: string; name: string; provider: string }) => {
+  const [name, provider] = [optionName(e), providerOf(e)];
+  return name.includes(provider) ? name : fill(copy.pn, { name, provider });
+};
 const tn = (value: TracedNumber['value'], display: string, source: TracedNumber['source'], formula: string): TracedNumber =>
   ({ value, display, source, formula });
 
 /** An engine figure as the customer sees it, or null when the engine has none. */
 export const figure = (v: ForecastView, n: TracedNumber | undefined): TracedNumber | null =>
-  n ? plainTrace(n, vi.app.caseRows) : null;
+  n ? plainTrace(n, ui.app.caseRows) : null;
 
 /** [ASM §6.2-Recommend] what could go wrong with one option, in plain words. */
 export const riskOf = (e: Product, v: ForecastView): string =>
@@ -48,16 +54,18 @@ export function offerOf(d: Dossier, v: ForecastView) {
   const repay = top.src.repay;
   const critical = f.critical ? dmy(f.critical) : '';
   const speedFrom = { table: 'financing_products' as const, column: 'so_ngay_giai_ngan', rows: top.id };
-  const clean = (n: TracedNumber) => plainTrace(n, vi.app.caseRows);
+  const clean = (n: TracedNumber) => plainTrace(n, ui.app.caseRows);
+  // English: the forecast's own recovery (its source is the forecast) reads as the sales income that brings it.
   const repayText = !repay
     ? copy.repayGeneral
+    : lang() === 'en' && repay.src.startsWith('weekly_cashflow_forecast') ? copy.repayRecover
     : /hồi phục/.test(repay.name)
       ? plain.plainNum(repay.name).replace(/Dòng tiền tự hồi phục trên mức nên giữ/, copy.repayRecover)
       : fill(copy.repayOn, { name: plain.say(repay.name), date: dmy(repay.date) });
   const second = d.ranking.find((e) => e.feasible && e.id !== top.id);
   return {
-    name: top.name,
-    provider: top.provider,
+    name: optionName(top),
+    provider: providerOf(top),
     amount: figure(v, t.amount),
     cover: fill(isFull(top.cover) ? copy.coverFull : copy.cover, { pct: percent(top.cover), need: short(f.need) }),
     tiles: [
@@ -91,7 +99,7 @@ export function offerOf(d: Dossier, v: ForecastView) {
     /** "Phương án dùng vốn" for the documents screen. */
     use: [
       top.group === 'tai_tro_don_hang'
-        ? fill(docsCopy.purposeOrder, { what: repay ? lower1(plain.say(repay.name)) : docsCopy.order })
+        ? fill(docsCopy.purposeOrder, { what: repay ? lowerFirst(plain.say(repay.name)) : docsCopy.order })
         : fill(docsCopy.purposeGap, { from: dm(v.wk(f.firstNeg)?.start), to: dm(v.wk(f.lastNeg ?? f.firstNeg)?.start) }),
       fill(docsCopy.useAmount, { amount: short(top.amount), need: short(f.need) }),
       fill(docsCopy.useDays, { days: top.useDays == null ? '—' : fill(copy.days, { n: top.useDays }), date: dmy(top.disb) }),
@@ -107,8 +115,8 @@ export const othersOf = (d: Dossier, v: ForecastView) =>
     ? []
     : d.ranking.filter((e) => e.id !== d.top?.id).slice(0, 5).map((e) => ({
         id: e.id,
-        name: e.name,
-        provider: e.provider,
+        name: optionName(e),
+        provider: providerOf(e),
         isOk: e.feasible,
         amount: figure(v, e.traced?.amount),
         cost: figure(v, e.traced?.cost),
@@ -129,7 +137,7 @@ export const actsOf = (d: Dossier, v: ForecastView) =>
 export type Act = ReturnType<typeof actsOf>[number];
 
 /** What the non-loan options with an amount add up to, worked out by the server with its source [ASM §6.4-P5]. */
-export const nonLoanTotalOf = (d: Dossier): TracedNumber | null => (d.nonLoanTotal ? plainTrace(d.nonLoanTotal, vi.app.caseRows) : null);
+export const nonLoanTotalOf = (d: Dossier): TracedNumber | null => (d.nonLoanTotal ? plainTrace(d.nonLoanTotal, ui.app.caseRows) : null);
 
 /** [ASM §6.3] the closest VPBank option and when it would be the better one. */
 export function vpbLines(d: Dossier, v: ForecastView): string[] {
@@ -143,13 +151,16 @@ export function vpbLines(d: Dossier, v: ForecastView): string[] {
   return d.type === 'no_borrow' ? [copy.vpbRef, ...lines] : lines;
 }
 
+/** The gate's kind by its key: the engine's Vietnamese key, or its English words ("structural loss"). */
+const isGate = (k: string, vi: string, en: RegExp) => k === vi || (lang() === 'en' && en.test(k));
+
 /** [ASM §2-Q4] why not to borrow now: structural loss, no repayment source, a loss-making order. */
 export const gatesOf = (d: Dossier, v: ForecastView) =>
   d.gate.map((g) => ({
     title: copy.gates[g.k] ?? g.k,
     text:
-      g.k === 'Lỗ cơ cấu' ? fill(copy.gateLoss, { gm: pct(v.an.gm), opex: pct(v.an.opexR) })
-        : g.k === 'Không có nguồn trả nợ' ? copy.gateNoRepay
+      isGate(g.k, 'Lỗ cơ cấu', /structural loss/i) ? fill(copy.gateLoss, { gm: pct(v.an.gm), opex: pct(v.an.opexR) })
+        : isGate(g.k, 'Không có nguồn trả nợ', /no repayment source/i) ? copy.gateNoRepay
           : fill(copy.gateOrder, { ev: v.plain.say(g.ev).replace(/ chi /, ' cần chi ').replace(' > giá trị ', ' nhưng chỉ thu về ') }),
   }));
 
@@ -164,7 +175,7 @@ export const condsOf = (d: Dossier, v: ForecastView) => d.conditional.map((c) =>
 
 /** Options ruled out by the ten conditions, with their reasons (codes dropped). */
 export const excludedOf = (d: Dossier, v: ForecastView) =>
-  d.excluded.map((e) => ({ id: e.id, name: e.name, provider: e.provider, why: unique(e.fails.map((x) => v.plain.say(x.text))).join('; ') }));
+  d.excluded.map((e) => ({ id: e.id, name: optionName(e), provider: providerOf(e), why: unique(e.fails.map((x) => v.plain.say(x.text))).join('; ') }));
 
 /** no_borrow: options still open later. */
 export const stillOf = (d: Dossier) => d.ranking.slice(0, 3).map(pn).join('; ');

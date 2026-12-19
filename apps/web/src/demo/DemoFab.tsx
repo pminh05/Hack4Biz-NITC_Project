@@ -16,7 +16,8 @@ import { Drama, RotateCcw } from 'lucide-react';
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import type { Role } from '@biz/contracts';
 import { call } from '../api.ts';
-import { vi } from '../copy/vi.ts';
+import { ui } from '../copy/index.ts';
+import { bizOf } from '../lib/plain.ts';
 import { Logo } from '../parts/Logo.tsx';
 import { useNotify } from '../parts/Toast.tsx';
 import { HOME_PATH, screenFor } from '../routes.ts';
@@ -27,7 +28,7 @@ import { CASE_IDS, PHONE_QUERY, ROLES, isCustomer, useDemo, type CaseId, type Fr
 // Drag it anywhere (arrow keys move it too); a tap opens the panel, a popover on a computer and a
 // bottom sheet on a phone. Where it sits is kept for the browser, so a video take keeps its spot.
 
-const T = vi.demo;
+const T = ui.demo;
 const KEY = 'biz:demo-fab';
 /** Gap to the window edge, and the default spot above a phone's tab bar. */
 const EDGE = 12;
@@ -67,9 +68,9 @@ function Persona() {
   const { item } = useCase();
   const c = T.cases[caseId];
   const customer = isCustomer(role);
-  const user = role === 'ops' ? vi.shell.console.users.ops : vi.shell.console.users.rm;
+  const user = role === 'ops' ? ui.shell.console.users.ops : ui.shell.console.users.rm;
   const name = customer ? `${c.title.charAt(0).toUpperCase()}${c.title.slice(1)} ${c.name}` : user.name;
-  const line = customer ? [T.roles[role], item?.nganh].filter(Boolean).join(' · ') : user.role;
+  const line = customer ? [T.roles[role], item && bizOf(item).industry].filter(Boolean).join(' · ') : user.role;
   return (
     <VStack gap={3}>
       <Text type="overline">{T.playing}</Text>
@@ -78,7 +79,7 @@ function Persona() {
         <VStack gap={0.5}>
           <Heading level={3}>{name}</Heading>
           <Text type="supporting">{line}</Text>
-          {customer && item && <Text type="supporting" color="secondary">{`${item.loai_hinh} · ${item.tinh_thanh}`}</Text>}
+          {customer && item && <Text type="supporting" color="secondary">{bizOf(item).where}</Text>}
         </VStack>
       </HStack>
       <VStack gap={1}>

@@ -13,7 +13,7 @@ import {
   Area, Bar, BarChart, CartesianGrid, ComposedChart, LabelList, Line, ReferenceDot, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis,
   type MouseHandlerDataParam,
 } from 'recharts';
-import { vi } from '../../copy/vi.ts';
+import { ui } from '../../copy/index.ts';
 import { dm, short } from '../../lib/format.ts';
 import { fill } from '../../lib/tpl.tsx';
 import { Num } from '../Num.tsx';
@@ -25,7 +25,7 @@ import { axisMoney, cashRows, niceScale, signed, weekTicks, zeroAt, type CashRow
 // payment named), money in and out below, so the drop has its cause in view. Hover shows a week, a click keeps it in
 // the readout; the same weeks are a table one toggle away. One y-axis per panel, never two on one.
 
-const C = vi.chart;
+const C = ui.chart;
 const RANGES = [8, 13, 26] as const;
 const MARGIN = { top: 24, right: 16, bottom: 0, left: 4 };
 const Y_WIDTH = 64;
@@ -56,13 +56,14 @@ export type CashFlowChartProps = {
 const rangeOf = (r: CashRow) => `${dm(r.start)}–${dm(r.end)}`;
 const toneOf = (b: number, buffer: number): Tone | undefined => (b < 0 ? 'error' : b < buffer ? 'info' : undefined);
 
-/** Short notes for a week: the big payment or receipt, the lowest week, how far below the line it ends. */
-function notesOf(r: CashRow, p: CashFlowChartProps): string[] {
+/** Short notes for a week: the big payment or receipt, the lowest week, how far below the line it ends (`hasGap`). */
+function notesOf(r: CashRow, p: CashFlowChartProps, hasGap = true): string[] {
   const notes: string[] = [];
   if (r.crit && p.critical) notes.push(fill(C.bigOut, { date: dm(p.critical) }));
   else if (r.bigOut) notes.push(C.tagBigOut);
   if (r.bigIn) notes.push(C.tagBigIn);
   if (r.k === p.minWeek) notes.push(C.tagLowest);
+  if (!hasGap) return notes;
   if (r.b < 0) notes.push(fill(C.gapShort, { n: short(-r.b) }));
   else if (r.b < p.buffer) notes.push(fill(C.gapBuffer, { n: short(p.buffer - r.b) }));
   return notes;
@@ -93,7 +94,7 @@ function Fig({ label, children, tone }: { label: string; children: ReactNode; to
 
 /** The week in focus: step through weeks with the arrows, or click one on the chart. */
 function Readout({ r, at, count, onStep, p }: { r: CashRow; at: number; count: number; onStep: (d: number) => void; p: CashFlowChartProps }) {
-  const tags = notesOf(r, p).filter((n) => !n.startsWith('Âm') && !n.startsWith('Dưới'));
+  const tags = notesOf(r, p, false);
   const end = p.traceOf ? <Num value={p.traceOf(r)} label={fill(C.weekEnd, { range: rangeOf(r) })} /> : short(r.b);
   return (
     <HStack justify="between" vAlign="center" gap={3} wrap="wrap" paddingBlock={3} paddingInline={3}

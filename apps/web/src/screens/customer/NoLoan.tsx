@@ -8,7 +8,7 @@ import { List, ListItem } from '@astryxdesign/core/List';
 import { Text } from '@astryxdesign/core/Text';
 import { VStack } from '@astryxdesign/core/VStack';
 import { TriangleAlert } from 'lucide-react';
-import { vi } from '../../copy/vi.ts';
+import { ui } from '../../copy/index.ts';
 import { useDemo } from '../../demo/state.ts';
 import { short } from '../../lib/format.ts';
 import { usePersona } from '../../lib/persona.ts';
@@ -20,8 +20,8 @@ import { actsOf, condsOf, gatesOf, nonLoanTotalOf, stillOf, type Act, type Dossi
 import { useDocTicks } from './usePlan.ts';
 import type { ForecastView } from './useForecast.ts';
 
-const copy = vi.app.plan;
-const types = vi.app.home.types;
+const copy = ui.app.plan;
+const types = ui.app.home.types;
 
 /**
  * Ways to find cash without a loan: what each brings in, if the partner agrees [ASM §6.2-Evaluate], and what they

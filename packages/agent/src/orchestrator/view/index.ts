@@ -2,9 +2,9 @@
 // The owner and the accountant see the advice only once the RM approved it [ASM §6.4-P1]; health (Q1, Q2) is
 // numbers, shown after the run. Each call reads one case [ASM §Crit-Penalty].
 import { listCases } from '@biz/data';
-import { Role, type Atom, type CaseStatus } from '@biz/contracts';
+import { byLang, Role, type Atom, type CaseStatus } from '@biz/contracts';
 import { attention } from '../../attention/index.ts';
-import { caseContext, forecast, metrics } from '../../steps/index.ts';
+import { caseContext, forecast, isCommon, metrics } from '../../steps/index.ts';
 import { ownRows } from '../../steps/values.ts';
 import { checkCase, requireConsent } from '../consent/index.ts';
 import type { Ctx } from '../context.ts';
@@ -23,6 +23,25 @@ import { assumptions, dossierKpis, healthKpis, snapshotItems } from './kpis.ts';
 /** [ASM §6.4-P1] The RM sees the draft to review it; the SME side sees it only once approved. */
 export const seesAdvice = (role: Role, status: CaseStatus) => role === 'rm' || ((role === 'owner' || role === 'accountant') && status === 'approved');
 
+const T = byLang({
+  en: {
+    noRun: 'There is no such run',
+    noCaseId: 'caseId is missing: a run is read only within its own case',
+    noHealth: 'There is no analysis result yet',
+    noDossier: 'There is no advice file yet',
+    awaiting: 'The advice is waiting for your VPBank relationship manager to review it',
+    badRole: (r: string) => `Invalid role: ${r}`,
+  },
+  vi: {
+    noRun: 'Không có lượt chạy này',
+    noCaseId: 'Thiếu caseId: lượt chạy chỉ đọc trong hồ sơ của nó',
+    noHealth: 'Chưa có kết quả phân tích',
+    noDossier: 'Chưa có hồ sơ tư vấn',
+    awaiting: 'Lời tư vấn đang chờ chuyên viên VPBank duyệt',
+    badRole: (r: string) => `Vai không hợp lệ: ${r}`,
+  },
+});
+
 export type CaseView = {
   caseId: string;
   role: Role;
@@ -40,7 +59,7 @@ export type CaseView = {
 
 async function findRun(ctx: Ctx, runId: string, caseId?: string) {
   const run = await getRun(ctx.store, runId);
-  if (!run || (caseId && run.caseId !== caseId)) fail('NOT_FOUND', 'Không có lượt chạy này');
+  if (!run || (caseId && run.caseId !== caseId)) fail('NOT_FOUND', T().noRun);
   await requireConsent(ctx, run.caseId);
   return run;
 }
@@ -50,7 +69,7 @@ async function findRun(ctx: Ctx, runId: string, caseId?: string) {
  * name the case [ASM §Crit-Penalty], and before approval reads steps 4–9 without their content [ASM §6.4-P1].
  */
 export async function runView(ctx: Ctx, runId: string, caseId?: string, role?: Role): Promise<RunView> {
-  if (isSme(role) && !caseId) fail('INVALID_INPUT', 'Thiếu caseId: lượt chạy chỉ đọc trong hồ sơ của nó');
+  if (isSme(role) && !caseId) fail('INVALID_INPUT', T().noCaseId);
   await recoverSoon(ctx); // the screen polls this: a run stopped on another instance does not spin forever
   const run = await findRun(ctx, runId, caseId);
   const all = await steps(ctx.store, runId);
@@ -78,7 +97,7 @@ async function healthOf(ctx: Ctx, st: CaseState, role: Role): Promise<Health | n
   if (!o) return null;
   const r = o.result;
   // [ASM §AppC-N6] the common documents on file, each with who gets it: the customer's file before review.
-  const common = r.docs.filter((d) => d.kind === 'Chung');
+  const common = r.docs.filter(isCommon);
   const out = {
     caseId: st.caseId, runId: st.doneRunId!, forecast: r.cf, metrics: r.an, causes: r.causes, kpis: healthKpis(r), bufferDays: bufferDays(r),
     file: { docs: common }, assumptions: assumptions(r), explanation: o.explanation,
@@ -107,16 +126,16 @@ async function dossierOf(ctx: Ctx, st: CaseState, role: Role): Promise<Dossier |
 /** GET /cases/{id}/health. 404 before the first run. */
 export async function health(ctx: Ctx, caseId: string, who: Who): Promise<Health> {
   const a = allow('health', who);
-  return (await healthOf(ctx, await requireConsent(ctx, caseId), a.role)) ?? fail('NOT_FOUND', 'Chưa có kết quả phân tích');
+  return (await healthOf(ctx, await requireConsent(ctx, caseId), a.role)) ?? fail('NOT_FOUND', T().noHealth);
 }
 
 /** GET /cases/{id}/dossier. Owner or accountant before approval: AWAITING_RM (423). */
 export async function dossier(ctx: Ctx, caseId: string, who: Who): Promise<Dossier> {
   const a = allow('dossier', who);
   const st = await requireConsent(ctx, caseId);
-  if (!st.doneRunId) fail('NOT_FOUND', 'Chưa có hồ sơ tư vấn');
-  if (!seesAdvice(a.role, st.status)) fail('AWAITING_RM', 'Lời tư vấn đang chờ chuyên viên VPBank duyệt');
-  return (await dossierOf(ctx, st, a.role)) ?? fail('NOT_FOUND', 'Chưa có hồ sơ tư vấn');
+  if (!st.doneRunId) fail('NOT_FOUND', T().noDossier);
+  if (!seesAdvice(a.role, st.status)) fail('AWAITING_RM', T().awaiting);
+  return (await dossierOf(ctx, st, a.role)) ?? fail('NOT_FOUND', T().noDossier);
 }
 
 /** GET /cases/{id}/snapshot: the inputs the accountant checks, with current params and the case's submit date. */
@@ -136,7 +155,7 @@ export async function snapshot(ctx: Ctx, caseId: string, who: Who): Promise<Snap
  */
 export async function caseView(ctx: Ctx, caseId: string, who: Who): Promise<CaseView> {
   const role = actorOf(who).role;
-  if (!Role.options.includes(role)) fail('FORBIDDEN_ROLE', `Vai không hợp lệ: ${String(role)}`);
+  if (!Role.options.includes(role)) fail('FORBIDDEN_ROLE', T().badRole(String(role)));
   checkCase(ctx, caseId);
   const st = await ctx.store.getCase(caseId);
   const none = { caseId, role, status: 'none' as const, consent: null, submitDate: '', run: null, health: null, dossier: null, adviceLocked: false, review: null, flags: [], edits: [] };

@@ -193,6 +193,7 @@ type Endpoint = {
   method: 'GET' | 'POST' | 'PUT' | 'PATCH';
   path: string;
   roles: readonly Role[]; // the "Vai" column of the Contract
+  summary: string; // what it does, in one line: the OpenAPI summary and the "Purpose" column of D07
   params?: z.ZodType;
   query?: z.ZodType;
   body?: z.ZodType;
@@ -204,22 +205,22 @@ const ALL = ['owner', 'accountant', 'rm', 'ops'] as const;
 const id = CaseIdParam;
 
 export const ENDPOINTS = {
-  consent: { method: 'POST', path: '/cases/{id}/consent', roles: ['owner'], params: id, body: ConsentBody, response: ConsentResponse },
-  snapshot: { method: 'GET', path: '/cases/{id}/snapshot', roles: ['accountant'], params: id, response: SnapshotResponse },
-  flag: { method: 'POST', path: '/cases/{id}/flags', roles: ['accountant'], params: id, body: FlagBody, response: FlagResponse },
-  startRun: { method: 'POST', path: '/cases/{id}/runs', roles: ['accountant'], params: id, body: RunBody, response: RunStarted },
-  run: { method: 'GET', path: '/runs/{runId}', roles: [...SME, 'rm'], params: RunIdParam, query: RunQuery, response: RunView },
-  health: { method: 'GET', path: '/cases/{id}/health', roles: [...SME, 'rm'], params: id, response: HealthResponse },
-  dossier: { method: 'GET', path: '/cases/{id}/dossier', roles: [...SME, 'rm'], params: id, response: DossierResponse },
-  review: { method: 'POST', path: '/cases/{id}/review', roles: ['rm'], params: id, body: ReviewBody, response: ReviewResponse },
-  note: { method: 'PATCH', path: '/cases/{id}/note', roles: ['rm'], params: id, body: NoteBody, response: Edit },
-  ask: { method: 'POST', path: '/cases/{id}/ask', roles: [...SME, 'rm'], params: id, body: AskBody, response: AskResponse },
-  getParams: { method: 'GET', path: '/params', roles: ['ops'], response: ParamsResponse },
-  putParams: { method: 'PUT', path: '/params', roles: ['ops'], body: ParamsPatch, response: ParamsUpdateResponse },
-  audit: { method: 'GET', path: '/audit', roles: ['ops', 'rm'], query: AuditQuery, response: AuditResponse },
-  selftest: { method: 'GET', path: '/selftest', roles: ['ops'], response: SelfTestResponse },
-  cases: { method: 'GET', path: '/cases', roles: ALL, response: CasesResponse },
-  portfolio: { method: 'GET', path: '/portfolio', roles: ['rm'], response: PortfolioResponse },
-  trace: { method: 'GET', path: '/runs/{runId}/trace', roles: ['ops', 'rm'], params: RunIdParam, response: RunTrace },
-  demoReset: { method: 'POST', path: '/demo/reset', roles: ALL, body: DemoResetBody, response: DemoResetResponse },
+  consent: { method: 'POST', path: '/cases/{id}/consent', summary: 'Owner agrees to the CIC check and to reading accounts and e-invoices', roles: ['owner'], params: id, body: ConsentBody, response: ConsentResponse },
+  snapshot: { method: 'GET', path: '/cases/{id}/snapshot', summary: 'The 7 input figures the accountant checks, each with its source', roles: ['accountant'], params: id, response: SnapshotResponse },
+  flag: { method: 'POST', path: '/cases/{id}/flags', summary: 'Accountant flags a wrong figure for the RM; the flow goes on', roles: ['accountant'], params: id, body: FlagBody, response: FlagResponse },
+  startRun: { method: 'POST', path: '/cases/{id}/runs', summary: 'Starts the analysis, steps 2 to 9, in the background', roles: ['accountant'], params: id, body: RunBody, response: RunStarted },
+  run: { method: 'GET', path: '/runs/{runId}', summary: 'Progress of a run: its 10 steps and the current one', roles: [...SME, 'rm'], params: RunIdParam, query: RunQuery, response: RunView },
+  health: { method: 'GET', path: '/cases/{id}/health', summary: 'Financial position and 26-week cash flow, with causes and sources', roles: [...SME, 'rm'], params: id, response: HealthResponse },
+  dossier: { method: 'GET', path: '/cases/{id}/dossier', summary: 'The advice: recommendation, options, documents (SME side after RM approval)', roles: [...SME, 'rm'], params: id, response: DossierResponse },
+  review: { method: 'POST', path: '/cases/{id}/review', summary: 'RM approves the advice or returns it with a reason', roles: ['rm'], params: id, body: ReviewBody, response: ReviewResponse },
+  note: { method: 'PATCH', path: '/cases/{id}/note', summary: "RM's note to the customer, logged as an edit", roles: ['rm'], params: id, body: NoteBody, response: Edit },
+  ask: { method: 'POST', path: '/cases/{id}/ask', summary: 'Ask Bizziz: an answer from the computed figures only', roles: [...SME, 'rm'], params: id, body: AskBody, response: AskResponse },
+  getParams: { method: 'GET', path: '/params', summary: 'Current model parameters and their defaults', roles: ['ops'], response: ParamsResponse },
+  putParams: { method: 'PUT', path: '/params', summary: 'Changes parameters and shows their effect on seven sample cases', roles: ['ops'], body: ParamsPatch, response: ParamsUpdateResponse },
+  audit: { method: 'GET', path: '/audit', summary: 'Activity log, append-only, names masked; filter by case and date', roles: ['ops', 'rm'], query: AuditQuery, response: AuditResponse },
+  selftest: { method: 'GET', path: '/selftest', summary: "Runs the engine's built-in checks and the practice-set checks", roles: ['ops'], response: SelfTestResponse },
+  cases: { method: 'GET', path: '/cases', summary: "Case list: the RM's review queue and the demo's cases", roles: ALL, response: CasesResponse },
+  portfolio: { method: 'GET', path: '/portfolio', summary: "The RM's customers, by how much attention each needs", roles: ['rm'], response: PortfolioResponse },
+  trace: { method: 'GET', path: '/runs/{runId}/trace', summary: "A run's steps and LLM calls, names masked, for audit", roles: ['ops', 'rm'], params: RunIdParam, response: RunTrace },
+  demoReset: { method: 'POST', path: '/demo/reset', summary: 'Demo only: resets one case, or every case and the parameters', roles: ALL, body: DemoResetBody, response: DemoResetResponse },
 } as const satisfies Record<string, Endpoint>;

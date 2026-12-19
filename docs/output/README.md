@@ -56,23 +56,36 @@ pnpm output
   - ảnh hỏng, hoặc thiếu file ghép;
   - phần tự sinh đã cũ so với code;
   - slide quá 10 trang.
-- Chỉ các file `.md` ngay trong `docs/output/` được xuất. README trong `final/` và `assets/` thì không. File `.md` trong `final/` là nội dung bản nộp, in bằng `pnpm output:final` (mục dưới).
+- Chỉ các file `.md` ngay trong `docs/output/` được xuất. README và các file trong `assets/` thì không. Sáu file D02, D03, D04, D06, D07, D08 còn được in thành bản nộp bằng `pnpm output:final` (mục dưới).
 - Lần đầu chạy, cần cài trình duyệt để vẽ sơ đồ và in PDF: `npx playwright install chromium`. Máy đã từng chạy `pnpm e2e` thì có sẵn rồi.
 
 ## Bản nộp cho ban tổ chức (`final/`)
 
-Các file `.md` ngay trong `docs/output/` là bản làm việc của đội. Chúng có trích dẫn đề, gợi ý `> 💡` và link tới file trong repo. Ban tổ chức không đọc những thứ đó. Bản họ đọc nằm trong [final/](final/).
+Ban tổ chức đọc bản PDF tiếng Anh trong [final/](final/). Thư mục này chỉ chứa PDF, không chứa `.md`.
+
+| Bản nháp (nguồn) | Bản nộp |
+| --- | --- |
+| `D02. BRD.md` | `final/D02 BRD.pdf` |
+| `D03. BUSINESS_FLOW.md` | `final/D03 Business Flow.pdf` |
+| `D04. USE_CASES.md` | `final/D04 Use Cases.pdf` |
+| `D06. SEQUENCE.md` | `final/D06 Sequence Diagrams.pdf` |
+| `D07. API_SPEC.md` | `final/D07 API Specification.pdf` |
+| `D08. PROMPT_ENGINEERING.md` | `final/D08 Prompt Engineering.pdf` |
+
+Sáu bản nháp này viết bằng tiếng Anh và chính là nội dung bản nộp. D02 khớp từng chữ với file BRD Word của đội (chỉ nội dung; dáng trang là của Biziness), "[BRD] HACK4BIZ COMPETITION 2026". Sửa file Word thì sửa luôn `D02. BRD.md`.
 
 ### Cách làm
 
-1. Mỗi sản phẩm nộp có một file nội dung `final/<mã> <Tên>.md`, ví dụ [final/D04 Use Cases.md](final/D04%20Use%20Cases.md). Muốn sửa chữ, bảng hay sơ đồ của bản nộp thì sửa file này.
+1. Sửa chữ, bảng hay sơ đồ ngay trong bản nháp.
 2. In ra PDF:
 
    ```powershell
    pnpm output:final
    ```
 
-   Mỗi file `.md` trong `final/` thành một file PDF cùng tên, nằm ngay bên cạnh, ví dụ `final/D04 Use Cases.pdf`. Muốn in một sản phẩm thì ghi thêm mã: `pnpm output:final D04`.
+   Muốn in một sản phẩm thì ghi thêm mã: `pnpm output:final D04`.
+
+   Bảng endpoint của D07 tự sinh từ code. Lệnh in không tự đồng bộ bảng này, nên đổi API thì chạy `pnpm output D07` trước rồi mới in.
 3. Mở PDF ra xem lại.
 4. Trước khi nộp, chạy bản kiểm chặt. Lệnh này không in nếu còn ô `[ĐIỀN: …]`:
 
@@ -82,17 +95,15 @@ Các file `.md` ngay trong `docs/output/` là bản làm việc của đội. Ch
 
 - Bản nộp chỉ có PDF. Lệnh này không làm `.docx`.
 - `pnpm output` vẫn chạy như cũ. Trong `_export/`, PDF trong `final/` thay cho PDF tự sinh.
-- Sửa file nguồn trong `docs/output/` thì phải chép phần sửa sang file `.md` trong `final/`. Lệnh kiểm sẽ cảnh báo khi file nguồn mới hơn bản nộp.
-- D02 (BRD) chứa lại nội dung đã chốt của D03 (mục 3) và D04 (mục 4.2 tới 4.5). Sửa D03 hay D04 trong `final/` thì sửa luôn đoạn tương ứng trong `final/D02 BRD.md`. Ma trận truy vết ở mục 8 của D02 thay cho mục 5 "Truy vết" của D04.
 
 ### Luật nội dung
 
-`pnpm output:final` dừng, không in, nếu file vi phạm một luật dưới đây. `pnpm output:check` và `pnpm output --final` cũng kiểm các luật này. Khối code (` ``` `) và code trong dòng (`` ` ``) thì không kiểm.
+`pnpm output:final` dừng, không in, nếu bản nháp vi phạm một luật dưới đây. `pnpm output:check` và `pnpm output --final` cũng kiểm các luật này. Khối code (` ``` `) và code trong dòng (`` ` ``) thì không kiểm.
 
 - Không trích dẫn đề: không `ASM`, không `§…`.
 - Không link tới file trong repo, ví dụ `../5.%20USER_FLOW.md`, vì ban tổ chức không mở được. Viết thành câu. Link `https://` thì giữ được.
 - Không có gợi ý cho đội (`> 💡`).
-- Không có mã nội bộ: mã hồ sơ SME, mã sản phẩm `P-…`, tên bảng, cột hay biến kiểu `snake_case`. Thay bằng tên, persona hoặc câu thường. Mã do chính tài liệu định nghĩa, như `BR-01`, `UC-03`, `PB-07`, thì giữ được.
+- Không có tên bảng, cột hay biến kiểu `snake_case` ngoài code. Thay bằng câu thường.
 - Biến `{{…}}` phải có trong [00. SUBMISSION.md](00.%20SUBMISSION.md). Ảnh phải có file.
 
 Ô `[ĐIỀN: …]` còn lại không chặn `pnpm output:final`. PDF vẫn in, ô đó được tô vàng để đội thấy chỗ còn thiếu. Chỉ `pnpm output:final --final` và `pnpm output --final` mới dừng khi còn ô này. Một biến chưa có giá trị cũng tính là ô `[ĐIỀN]`:
@@ -100,49 +111,60 @@ Các file `.md` ngay trong `docs/output/` là bản làm việc của đội. Ch
 - biến `{{bc.…}}` khi bảng "Đầu vào" của `BUSINESS_CASE.md` còn ô chưa là số ở kịch bản đó. Lúc này PDF in `[ĐIỀN: business case, kịch bản …]` thay cho con số. Lý do: ô trống bị tính là 0, nên CapEx, ROI, thời gian hoàn vốn ra sẽ sai mà trông như số thật.
 
 Lệnh chỉ cảnh báo, vẫn in, trong ba trường hợp:
-- gặp từ ngoài bộ từ cố định. Thay "cấp tín dụng" bằng "quyết định cho vay", "chi trọng yếu" bằng "khoản chi lớn", "buffer" bằng "mức nên giữ", "thông số" bằng "tham số". "Phê duyệt", "được vay", "giải ngân" cũng bị cảnh báo: chỉ giữ khi câu không hứa khoản vay, ví dụ khi nói phần ngoài phạm vi MVP;
-- file `.md` trong `final/` mới hơn PDF của nó, tức là chưa in lại;
-- file nguồn trong `docs/output/` được sửa sau bản nộp.
+- gặp mã nội bộ: mã hồ sơ `SME…`, mã sản phẩm `P-…`. Chỉ giữ khi ban tổ chức dùng đúng mã đó, như ba kịch bản bắt buộc SME0009, SME1091, SME0007 và sản phẩm P-VPB-REV trong D02. Mã do chính tài liệu định nghĩa, như `BR-01`, `UC-03`, thì không bị cảnh báo;
+- gặp từ tiếng Việt ngoài bộ từ cố định, ví dụ "cấp tín dụng" thay bằng "quyết định cho vay", "chi trọng yếu" bằng "khoản chi lớn". "Phê duyệt", "được vay", "giải ngân" cũng bị cảnh báo: chỉ giữ khi câu không hứa khoản vay;
+- bản nháp được sửa sau PDF của nó, tức là chưa in lại.
 
-Giọng văn theo design system Biziness:
-- câu ngắn, chủ động, kết quả trước, lý do sau;
-- gọi tuần bằng ngày ("tuần 24/12–30/12"), không gọi "T4";
-- không hứa khoản vay được duyệt, giải ngân hay ký. Bizziz tư vấn, chuyên viên VPBank duyệt lời tư vấn.
+Giọng văn: câu ngắn, chủ động, kết quả trước, lý do sau. Gọi tuần bằng ngày ("week of 24/12–30/12"), không gọi "T4". Không hứa khoản vay được duyệt, giải ngân hay ký: Bizziz tư vấn, chuyên viên VPBank duyệt lời tư vấn.
 
 ### Hình thức
 
-Lệnh tự dàn trang theo mục Print, phần "Tài liệu A4", của design system [Biziness](https://claude.ai/artifact/GLBSL3DJFmoKZT2yFUmgZ8). Không cần chỉnh tay.
+Lệnh tự dàn trang theo mục Print, phần "Tài liệu A4", của design system [Biziness](https://claude.ai/artifact/GLBSL3DJFmoKZT2yFUmgZ8). Không cần chỉnh tay. Quy tắc cho người đọc nằm trong [final/README.md](final/README.md).
 - **Đầu mỗi trang:** logo Biziness bên trái, logo Hack4Biz × VPBank bên phải, một gạch mảnh bên dưới. File logo nằm trong [assets/brand/](assets/brand/), chép từ design system. Không vẽ lại, không đổi màu.
 - **Trang đầu:** dòng mã sản phẩm có chấm vàng Saffron, rồi tiêu đề lấy từ dòng `# ` đầu tiên của file (bỏ phần "D03."). Dưới tiêu đề là `topic`, kèm `team` nếu đã điền.
-- **Chữ:** tiêu đề màu Iris `#6043D4`, font Newsreader nếu máy có cài, nếu không thì Cambria. Không dùng Georgia, vì Georgia trên Windows vỡ dấu tiếng Việt chồng như "ồ", "ế". Chữ thân dùng Arial 10,5pt.
+- **Chữ:** tiêu đề màu Iris `#6043D4`, font Newsreader nếu máy có cài, nếu không thì Cambria. Không dùng Georgia, vì Georgia trên Windows vỡ dấu tiếng Việt chồng. Chữ thân dùng Arial 10,5pt. Số trong bảng căn phải, font mono.
 - **Bảng:** hàng tiêu đề nền `iris-100`, viền `graphite-300`. Ô còn thiếu tô vàng `saffron-100`. Mã như `BR-01`, `US-09` không bị ngắt dòng ở dấu gạch.
+- **Khối:** trích dẫn `>` và `<div class="note">` là khung `surface` viền mảnh. `<div class="formula">` cho công thức.
 - **Chân trang:** "Biziness · tiêu đề" và số trang "n / N".
 - **Sơ đồ:** nằm trong khung viền mảnh, không bị cắt qua hai trang.
 
-### Sơ đồ và ngắt trang
+### Sơ đồ, hình và trang ngang
 
-Màu trong `classDef` của sơ đồ mermaid lấy theo token. Đổi màu thì sửa luôn câu chú giải màu trong bài.
+- Bọc một phần trong `<div class="wide">` thì phần đó in trên trang A4 ngang. D02 dùng cho hai sơ đồ quy trình ở C1 và C2.
+- Một dòng `<!-- page -->` (hoặc `<!-- trang mới -->`) đẩy phần sau nó sang trang mới. In ra, xem PDF, rồi mới đặt.
+- Màu trong `classDef` của sơ đồ mermaid và trong `figures.css` lấy theo token. Đổi màu thì sửa luôn câu chú giải màu trong bài.
 
-| Vai trò | Nền | Viền | Token |
-| --- | --- | --- | --- |
-| Người làm | `#FBF0D6` | `#8A5A00` | `accent-subtle`, `accent-text` |
-| AI (LLM) | `#ECE9FB` | `#6043D4` | `iris-subtle`, `iris` |
-| Luật tính toán (code) | `#E6F0E7` | `#2F7A4B` | `success-subtle`, `success` |
-| Bảo vệ bắt buộc | `#E5EBF3` | `#3E6496` | `info-subtle`, `info` |
-| Hệ thống | `#ECE9E3` | `#837F78` | `surface-sunken`, `border-strong` |
-| Điểm đau | `#F6E6E1` | `#B8483A` | `danger-subtle`, `danger` |
-| Ngoài MVP | `#FFFFFF`, viền đứt | `#B5B1A8` | `graphite-400` |
+  | Vai trò | Nền | Viền | Token |
+  | --- | --- | --- | --- |
+  | Người làm, điểm đau | `#FBF0D6` | `#8A5A00` | `accent-subtle`, `accent-text` |
+  | AI (LLM) | `#ECE9FB` | `#6043D4` | `iris-subtle`, `iris` |
+  | Luật tính toán (code) | `#E6F0E7` | `#2F7A4B` | `success-subtle`, `success` |
+  | Bảo vệ bắt buộc | `#E5EBF3` | `#3E6496` | `info-subtle`, `info` |
+  | Hệ thống | `#ECE9E3` | `#837F78` | `surface-sunken`, `border-strong` |
+  | Hậu quả, thiệt hại | `#F6E6E1` | `#B8483A` | `danger-subtle`, `danger` |
+  | Ngoài MVP | `#FFFFFF`, viền đứt | `#B5B1A8` | `graphite-400` |
+- Hình vẽ tay nằm trong [assets/figures/](assets/figures/): mỗi hình là một trang `.html` dùng chung `figures.css`. Sơ đồ có mũi tên nạp thêm `connectors.js`, mũi tên khai báo trong `window.LINKS`. Sửa trang `.html` rồi chụp lại thành `.png` cùng tên:
 
-Một dòng `<!-- trang mới -->` đẩy phần sau nó sang trang mới. Dùng khi một sơ đồ lớn bị đẩy xuống và để lại khoảng trống lớn, hoặc khi một câu dẫn bị tách khỏi sơ đồ của nó. In ra, xem PDF, rồi mới đặt.
+  ```powershell
+  pnpm output:figures
+  ```
+
+  Muốn chụp một số hình thì ghi thêm một phần tên của chúng: `pnpm output:figures brd-c2`.
 
 ### Riêng D01 và business case
 
-D01 là slide, nộp bằng `.pptx`. Business case nộp bằng `.xlsx`. Cứ xuất bản tự sinh ra, làm đẹp trong PowerPoint hoặc Excel, rồi đặt vào [final/](final/) với tên bắt đầu bằng mã sản phẩm, ví dụ `D01 Project Overview.pptx`.
+D01 là slide, nộp bằng `.pptx`. Business case nộp bằng `.xlsx`. Cứ xuất bản tự sinh ra, làm đẹp trong PowerPoint hoặc Excel nếu cần, rồi đặt vào [final/](final/) với tên bắt đầu bằng mã sản phẩm, ví dụ `D01 Project Overview.pptx`.
 - Từ đó, lệnh xuất dùng file trong `final/` thay cho bản tự sinh.
 - Nếu file `.md` nguồn được sửa sau file đó, lệnh xuất sẽ cảnh báo, để hai bản không lệch nhau.
 
+D01 hiện là bản tự sinh, chưa sửa tay. Slide theo branding Biziness như các PDF: wordmark và logo Hack4Biz × VPBank trên mỗi slide, tiêu đề Cambria màu Iris, số trang "n / N". Bốn hình của slide là `assets/figures/d01-*.html`, chụp bằng `pnpm output:figures d01`; hình màn hình lấy từ `assets/screens/`. Muốn xuất lại D01 sau khi sửa `D01. SLIDES.md`:
+
+1. Xóa `final/D01 Project Overview.pptx`, vì lệnh xuất dùng file trong `final/` thay cho bản tự sinh.
+2. Chạy `pnpm output D01`.
+3. Chép `_export/D01-Project-Overview.pptx` vào `final/` với tên `D01 Project Overview.pptx`.
+
 ## Quy ước
 
-- Giữ các link trace về đề theo [AGENT.md](../../AGENT.md). Trong file xuất từ `docs/output/`, chúng chỉ còn là chữ, ví dụ `§8-D1`. Muốn ẩn hẳn thì đặt `show_trace` = `no` trong [00. SUBMISSION.md](00.%20SUBMISSION.md). Bản nộp trong `final/` thì không có chúng.
+- Giữ các link trace về đề theo [AGENT.md](../../AGENT.md). Trong file xuất từ `docs/output/`, chúng chỉ còn là chữ, ví dụ `§8-D1`. Muốn ẩn hẳn thì đặt `show_trace` = `no` trong [00. SUBMISSION.md](00.%20SUBMISSION.md). Sáu bản nháp in ra `final/` (D02, D03, D04, D06, D07, D08) thì không có chúng.
 - Số liệu của khách hàng và của phương án lấy từ app hoặc engine, không tính tay.
 - Số liệu thị trường phải ghi nguồn và ngày, và tách riêng khỏi số liệu lấy từ bộ dữ liệu [ASM §Crit-BA](../0.%20ASSIGNMENT.md:188).

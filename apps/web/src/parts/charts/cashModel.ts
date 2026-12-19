@@ -1,3 +1,4 @@
+import { lang } from '@biz/contracts';
 import { dm } from '../../lib/format.ts';
 
 // The 26-week cash chart's rows, worked out from the forecast weeks the API sends: the balance at the start and end
@@ -55,11 +56,16 @@ export function cashRows(weeks: readonly CashWeek[], b0: number, critical = '', 
   }));
 }
 
-/** Axis money: '−4 tỷ', '500 tr', '0', one decimal at most, comma as the decimal mark. */
+/** Axis money: '−4 tỷ', '500 tr', '0', one decimal at most, comma as the decimal mark ('−4B', '2.5B', '500M' in English). */
 export function axisMoney(v: number): string {
   if (!v) return '0';
   const a = Math.abs(v);
   const sg = v < 0 ? '−' : '';
+  if (lang() === 'en') {
+    if (a >= 1e9) return `${sg}${Math.round(a / 1e8) / 10}B`;
+    if (a >= 1e6) return `${sg}${Math.round(a / 1e6)}M`;
+    return `${sg}${Math.round(a / 1e3)}K`;
+  }
   const one = (x: number) => String(Math.round(x * 10) / 10).replace('.', ',');
   if (a >= 1e9) return `${sg}${one(a / 1e9)} tỷ`;
   if (a >= 1e6) return `${sg}${Math.round(a / 1e6)} tr`;
@@ -70,7 +76,7 @@ export function axisMoney(v: number): string {
 export const signed = (v: number, short: (x: number) => string) => (v > 0 ? `+${short(v)}` : short(v));
 
 /**
- * X-axis ticks: on a long range the first week of each month ("thg 1"), on a short one every other week by date.
+ * X-axis ticks: on a long range the first week of each month ("thg 1", "Jan"), on a short one every other week by date.
  * Returns the week numbers to tick and how to label each.
  */
 export function weekTicks(rows: readonly CashRow[]): { ticks: number[]; label: (k: number) => string } {
@@ -79,7 +85,8 @@ export function weekTicks(rows: readonly CashRow[]): { ticks: number[]; label: (
     return { ticks: rows.filter((_, i) => i % 2 === 0).map((r) => r.k), label: (k) => dm(byK.get(k)?.start) };
   }
   const ticks = rows.filter((r, i) => i === 0 || r.start.slice(5, 7) !== rows[i - 1]!.start.slice(5, 7)).map((r) => r.k);
-  return { ticks, label: (k) => `thg ${Number(byK.get(k)?.start.slice(5, 7))}` };
+  // English: the month of '3 Dec' ('Dec').
+  return { ticks, label: (k) => (lang() === 'en' ? dm(byK.get(k)?.start).replace(/^\d+ /, '') : `thg ${Number(byK.get(k)?.start.slice(5, 7))}`) };
 }
 
 /**

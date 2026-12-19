@@ -1,7 +1,7 @@
-import { DossierDraft } from '@biz/contracts';
+import { DossierDraft, inLang } from '@biz/contracts';
 import { describe, expect, it } from 'vitest';
-import { DISCLAIMER } from '../guard/index.ts';
-import { completion, evalCase, liveLlm, mockLlm, SITUATIONS } from '../test-support.ts';
+import { DISCLAIMER, disclaimer } from '../guard/index.ts';
+import { completion, evalCase, evalCaseEn, liveLlm, mockLlm, SITUATIONS } from '../test-support.ts';
 import { draftDossier } from './index.ts';
 
 describe('draftDossier [ASM §6.2-Recommend]', () => {
@@ -56,5 +56,28 @@ describe('draftDossier [ASM §6.2-Recommend]', () => {
       expect(r.call.usedTemplate).toBe(true);
       expect(r.output.rationale).toMatch(/^Đề xuất Tài trợ đơn hàng VPBank \(VPBank\), khoảng 3,89 tỷ/);
     }
+  });
+});
+
+describe('draftDossier in English (the default language)', () => {
+  it.each(SITUATIONS)('%s mock mode: English draft, passes the guard, ends with the English disclaimer', async (id) => {
+    const ev = await evalCaseEn(id);
+    await inLang('en', async () => {
+      const { llm } = mockLlm();
+      const r = await draftDossier(ev, { llm, caseId: id });
+      expect(r.call).toMatchObject({ promptVersion: 'draft-dossier@2.0.0', usedTemplate: true, guard: { pass: true } });
+      expect(r.output.rationale.endsWith(disclaimer())).toBe(true);
+      expect(disclaimer()).toBe('This is advice, not a lending decision.');
+    });
+  });
+
+  it('SME1136: order financing, deadline and arrival as two sentences', async () => {
+    const ev = await evalCaseEn('SME1136');
+    await inLang('en', async () => {
+      const r = (await draftDossier(ev, { llm: mockLlm().llm, caseId: 'SME1136' })).output.rationale;
+      expect(r).toMatch(/^Recommended: VPBank order financing \(VPBank\), about VND 3\.89B, covering 100% of the funding need of VND 3\.89B/);
+      expect(r).toContain('Submit by 11 Dec 2026 and funds arrive in time for the payment on 23 Dec 2026.');
+      expect(r).toContain('If submitted right away, on the evaluation date 3 Dec 2026, funds arrive around 15 Dec 2026.');
+    });
   });
 });

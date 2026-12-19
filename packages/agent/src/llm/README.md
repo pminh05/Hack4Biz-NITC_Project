@@ -15,7 +15,7 @@ Mỗi việc chạy qua `runJob` ([job.ts](job.ts)): đọc prompt → che tên 
 
 ## Prompt
 
-File ở [packages/agent/prompts/](../../prompts/explain-health.md), đọc lại ở mỗi lần gọi: sửa file là đổi hành vi [ASM §8-D8](../../../../docs/0.%20ASSIGNMENT.md:156). Phần đầu có `id`, `version`, `model` (`default` = chuỗi model trong `.env`), `temperature`. Khối `<!-- -->` (trace) bị bỏ trước khi gửi. `version` đi vào `LlmCall.promptVersion`.
+File ở [packages/agent/prompts/](../../prompts/explain-health.md), đọc lại ở mỗi lần gọi: sửa file là đổi hành vi [ASM §8-D8](../../../../docs/0.%20ASSIGNMENT.md:156). Phần đầu có `id`, `version`, `model` (`default` = chuỗi model trong `.env`), `temperature`. Khối `<!-- -->` (trace) bị bỏ trước khi gửi. `version` đi vào `LlmCall.promptVersion`. `prompts/<id>.md` là bản tiếng Anh (mặc định); `prompts/vi/<id>.md` là bản tiếng Việt, dùng khi `APP_LANG=vi`.
 
 ## Lệnh
 

@@ -22,7 +22,7 @@ The API refuses to start on a database without the schema. Every table has row l
 ## Once: Vercel project settings › Environment Variables (Production)
 
 `DATABASE_URL`, `DATABASE_PASSWORD`, `DATABASE_POOLER_HOST`, `OPENROUTER_API_KEY`, `LLM_MODE` (`live`), `LLM_MODEL`, `LLM_FALLBACK_MODELS`, `LLM_BUDGET_USD`.
-Optional (default): `OPENROUTER_BASE_URL` (OpenRouter), `LLM_TEMPERATURE` (0.2), `LLM_MAX_TOKENS` (800), `LLM_TIMEOUT_MS` (20000), `RUN_STEP_DELAY_MS` (150), `RUN_STALE_MS` (300000), `DATABASE_POOL_MAX` (3), `LOG_LEVEL` (info).
+Optional (default): `OPENROUTER_BASE_URL` (OpenRouter), `LLM_TEMPERATURE` (0.2), `LLM_MAX_TOKENS` (800), `LLM_TIMEOUT_MS` (20000), `RUN_STEP_DELAY_MS` (150), `RUN_STALE_MS` (300000), `DATABASE_POOL_MAX` (3), `LOG_LEVEL` (info), `APP_LANG` (`en`; `vi` for the Vietnamese product, read by the API and the web build alike, then reset the demo data).
 Not needed: `DATASET_PATH` (the function sets its own), `APP_DB_PATH`, `APP_STORE`, `API_PORT`, `WEB_PORT`.
 
 ## Each deploy

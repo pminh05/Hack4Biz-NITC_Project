@@ -61,7 +61,7 @@ export async function exportAll(p: Project, sources: Source[]): Promise<{ writte
   } finally {
     await printer.close();
   }
-  // A hand-finished file in final/ replaces the generated one (check.ts warns when its .md is newer).
+  // A file in final/ (a submission PDF, a hand-finished deck) replaces the generated one (check.ts warns when its .md is newer).
   const codes = new Set(sources.map((s) => s.code));
   for (const f of finalFiles(p.dir).filter((f) => codes.has(f.code))) {
     copyFileSync(f.file, join(out, f.out));

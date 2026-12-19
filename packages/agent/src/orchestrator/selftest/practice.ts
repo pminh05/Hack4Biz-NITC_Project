@@ -2,7 +2,7 @@
 // pairs [ASM §AppA], and B(k) equal to so_du_cuoi_vnd on every case [ASM §6.4-P5]. One case per load.
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import type { CaseData, Params } from '@biz/contracts';
+import { byLang, type CaseData, type Params } from '@biz/contracts';
 import { datasetPath, listCases } from '@biz/data';
 import { eligibility, forecast } from '../../steps/index.ts';
 import { ownRows } from '../../steps/values.ts';
@@ -21,9 +21,24 @@ function practice(file: string): Record<string, string>[] {
   });
 }
 
+const T = byLang({
+  en: {
+    off: 'mismatches',
+    flows: ['Cash flow against the answer key', 'min B(k), lowest week, first week below zero'],
+    pairs: ['Appendix A against the answer key', 'case × product pairs, column phu_hop'],
+    file: ['B(k) matches so_du_cuoi_vnd', 'every case in the dataset'],
+  },
+  vi: {
+    off: 'lệch',
+    flows: ['Dòng tiền so đáp án mẫu', 'min B(k), tuần thấp nhất, tuần âm đầu'],
+    pairs: ['Phụ lục A so đáp án mẫu', 'cặp hồ sơ × sản phẩm, cột phu_hop'],
+    file: ['B(k) khớp so_du_cuoi_vnd', 'toàn bộ hồ sơ trong dữ liệu'],
+  },
+});
+
 const check = (id: string, label: string, detail: string, passed: number, total: number, wrong: string[]): PracticeCheck => ({
   id, label, pass: total > 0 && passed === total, passed, total,
-  detail: `${passed}/${total} · ${detail}${wrong.length ? ` · lệch: ${wrong.slice(0, 5).join(', ')}` : ''}`,
+  detail: `${passed}/${total} · ${detail}${wrong.length ? ` · ${T().off}: ${wrong.slice(0, 5).join(', ')}` : ''}`,
 });
 
 /** full = false skips the 1350-case B(k) scan (about 3 s). */
@@ -45,13 +60,13 @@ export function practiceChecks(load: (caseId: string) => CaseData, P: Params, fu
     .map((r) => `${r.case_id} ${r.ma_san_pham}`);
 
   const out = [
-    check('practice-cashflow', 'Dòng tiền so đáp án mẫu', 'min B(k), tuần thấp nhất, tuần âm đầu', flows.length - badFlow.length, flows.length, badFlow),
-    check('practice-eligibility', 'Phụ lục A so đáp án mẫu', 'cặp hồ sơ × sản phẩm, cột phu_hop', pairs.length - badPair.length, pairs.length, badPair),
+    check('practice-cashflow', T().flows[0]!, T().flows[1]!, flows.length - badFlow.length, flows.length, badFlow),
+    check('practice-eligibility', T().pairs[0]!, T().pairs[1]!, pairs.length - badPair.length, pairs.length, badPair),
   ];
   if (full) {
     const ids = listCases().map((c) => c.sme_id);
     const badFile = ids.filter((id) => !cf(cache.get(id) ?? load(id)).fileMatch);
-    out.push(check('practice-filematch', 'B(k) khớp so_du_cuoi_vnd', 'toàn bộ hồ sơ trong dữ liệu', ids.length - badFile.length, ids.length, badFile));
+    out.push(check('practice-filematch', T().file[0]!, T().file[1]!, ids.length - badFile.length, ids.length, badFile));
   }
   return out;
 }

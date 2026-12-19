@@ -1,0 +1,29 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><link rel="stylesheet" href="figures.css"></head><body>
+<div id="figure" class="slide" style="padding-top: 58px">
+  <div class="grid" style="grid-template-columns: repeat(6, 1fr); gap: 34px 30px; align-items: stretch">
+    <div class="box person" id="owner"><span class="step">Step 1</span><b>Owner</b><small>Consents to the CIC check and data use</small></div>
+    <div class="box person" id="acct"><span class="step">Before the run</span><b>Accountant</b><small>Checks the 7 input figures and starts the run</small></div>
+    <div class="box rules" id="engine"><span class="step">Steps 2–9</span><b>Rules engine</b><small>Forecast, product conditions, ranking, should-borrow gate</small></div>
+    <div class="box ai" id="bizziz"><span class="step">Steps 3 and 9</span><b>Bizziz</b><small>Explains the results and drafts the advice</small></div>
+    <div class="box gate" id="rm"><span class="step">Step 10</span><b>VPBank RM</b><small>Approves the advice, or returns it with a reason</small></div>
+    <div class="box person" id="advice"><span class="step">After approval</span><b>Customer</b><small>Sees options and documents, or a plan without a loan</small></div>
+    <div></div><div></div><div></div>
+    <div class="box person" id="cash"><span class="step">Right away</span><b>Customer</b><small>Sees the 26-week cash flow</small></div>
+  </div>
+  <div class="legend" style="margin: 18px 0 0">
+    <span style="--b:#8A5A00;--f:#FBF0D6">Person</span><span style="--b:#2F7A4B;--f:#E6F0E7">Rules engine: every figure and decision</span><span style="--b:#6043D4;--f:#ECE9FB">AI: words only, checked by a guard</span><span style="--b:#3E6496;--f:#E5EBF3">Mandatory review</span>
+  </div>
+</div>
+<script>
+window.LINKS = [
+  { from: 'owner', to: 'acct' },
+  { from: 'acct', to: 'engine' },
+  { from: 'engine', to: 'bizziz' },
+  { from: 'bizziz', to: 'rm' },
+  { from: 'rm', to: 'advice' },
+  { from: 'bizziz', to: 'cash', fs: 'bottom', ts: 'top' },
+  { from: 'rm', to: 'engine', fs: 'top', ts: 'top', mid: 26, label: 'Return with a reason: Bizziz runs again' },
+];
+</script>
+<script src="connectors.js"></script>
+</body></html>

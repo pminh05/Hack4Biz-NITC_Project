@@ -1,8 +1,14 @@
 // Recovery of stopped runs. A run whose process died (a crash, a function past its maxDuration) stays "running";
 // it is failed here and its case gets its status back, so the case can be started again.
+import { byLang } from '@biz/contracts';
 import type { Ctx } from '../context.ts';
 import { AGENT } from '../errors.ts';
 import { failRun, setStep, staleRuns, steps } from './db.ts';
+
+const T = byLang({
+  en: { step: 'The process stopped midway', audit: 'The run stopped midway; the case keeps its previous status' },
+  vi: { step: 'Tiến trình dừng giữa chừng', audit: 'Lượt chạy dừng giữa chừng, hồ sơ giữ trạng thái cũ' },
+});
 
 /**
  * Runs whose process stopped (a crash, a timed-out function) are failed and their case gets its status back.
@@ -15,9 +21,9 @@ export async function recoverRuns(ctx: Ctx): Promise<void> {
     if (ctx.active.has(run.caseId)) continue;
     await store.tx(async () => {
       if (!(await failRun(store, run.runId, 'process stopped during the run'))) return; // another instance did it
-      for (const s of await steps(store, run.runId)) if (s.status === 'running') await setStep(store, run.runId, s.step, { status: 'failed', output: 'Tiến trình dừng giữa chừng' });
+      for (const s of await steps(store, run.runId)) if (s.status === 'running') await setStep(store, run.runId, s.step, { status: 'failed', output: T().step });
       if ((await store.getCase(run.caseId))?.runId === run.runId) await store.putCase(run.caseId, { status: run.prevStatus });
-      await store.audit({ actor: AGENT.name, role: AGENT.role, caseId: run.caseId, action: 'Lượt chạy dừng giữa chừng, hồ sơ giữ trạng thái cũ' });
+      await store.audit({ actor: AGENT.name, role: AGENT.role, caseId: run.caseId, action: T().audit });
     });
   }
 }

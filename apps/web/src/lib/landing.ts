@@ -1,6 +1,6 @@
 import type { CaseStatus } from '@biz/contracts';
 import { useEffect } from 'react';
-import { vi, type AppScreen } from '../copy/vi.ts';
+import { ui, type AppScreen } from '../copy/index.ts';
 import { useDemo } from '../demo/state.ts';
 import { useNotify } from '../parts/Toast.tsx';
 import { navigate } from '../router.tsx';
@@ -75,7 +75,7 @@ export function useTabLock(): { lock: Lock; remind: () => void } | null {
   return {
     lock,
     remind: () => {
-      notify.info(fill(vi.app.locked[lock].toast, { h }));
+      notify.info(fill(ui.app.locked[lock].toast, { h }));
       navigate(href(`/app/${lock}`));
     },
   };

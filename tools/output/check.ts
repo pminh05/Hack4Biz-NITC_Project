@@ -1,18 +1,19 @@
 // `pnpm output:check`: blanks, unknown {{vars}}, broken images and includes, stale auto blocks, more than 10 slides,
-// final/ files older than their .md. Reads only [ASM §8, §9].
+// final/ files older than their draft. Reads only [ASM §8, §9].
 import { existsSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { generate } from './auto.ts';
 import { autoBlocks, sameBlock, splitSlides } from './blocks.ts';
 import { imagePath, isExternal } from './images.ts';
 import type { Issue, Project } from './project.ts';
+import { isPrinted } from './final.ts';
 import { finalTarget, type Source } from './sources.ts';
 import { BLANK, fenceMask, hintMask, includeOf, VAR } from './text.ts';
 
 export const MAX_SLIDES = 10; // [ASM §8-D1]
 const IMAGE = /!\[[^\]]*\]\((<[^>]*>|[^)\s]+)(?:\s+"[^"]*")?\)|<img[^>]*\ssrc="([^"]+)"/g;
 
-/** final/ files that replace an export (README.md and dot files never do; a .md there is a submission's text, final.ts). */
+/** final/ files that replace an export (dot files never do). The submission PDFs are among them: final.ts prints them. */
 export function finalFiles(dir: string): { file: string; code: string; out: string }[] {
   const d = join(dir, 'final');
   if (!existsSync(d)) return [];
@@ -63,7 +64,7 @@ export function check(p: Project, sources: Source[]): Issue[] {
     }
   }
   const codes = new Set(sources.map((s) => s.code));
-  for (const f of finalFiles(p.dir)) {
+  for (const f of finalFiles(p.dir).filter((f) => !isPrinted(f.file))) {
     const src = p.sources.find((s) => s.code === f.code);
     if (src && codes.has(f.code) && statSync(join(p.dir, src.name)).mtimeMs > statSync(f.file).mtimeMs)
       add('warn', `final/${f.file.split(/[\\/]/).pop()}`, undefined, `${src.name} được sửa sau file này: hai bản có thể đã lệch nhau`);

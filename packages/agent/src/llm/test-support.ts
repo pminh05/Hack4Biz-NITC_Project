@@ -1,6 +1,7 @@
 // Test helpers: a fake OpenRouter (no network ever), and engine results for the sample cases.
-import type { Evaluation, LlmCall } from '@biz/contracts';
+import { inLang, type Evaluation, type LlmCall } from '@biz/contracts';
 import { loadCase } from '@biz/data';
+import { evaluate } from '../steps/evaluate.ts';
 import { createLlm, type LlmConfig, type ToolCall } from './client/index.ts';
 import { prototypeEvaluate } from './prototype.ts';
 
@@ -19,6 +20,8 @@ export const TEST_CONFIG: LlmConfig = {
 
 const cache = new Map<string, Evaluation>();
 export const evalCase = (id: string) => cache.get(id) ?? cache.set(id, prototypeEvaluate(loadCase(id))).get(id)!;
+/** The engine's own result in English: its sentences (causes, reasons, details) are written in the language in force. */
+export const evalCaseEn = (id: string): Promise<Evaluation> => inLang('en', () => evaluate(loadCase(id)));
 
 /** One chat completion body, as OpenRouter returns it. */
 export function completion(content: unknown, o: { model?: string; cost?: number; toolCalls?: ToolCall[]; finish?: string } = {}) {

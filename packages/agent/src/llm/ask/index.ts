@@ -1,4 +1,4 @@
-import { AskAnswer, CaseStatus, type Atom } from '@biz/contracts';
+import { AskAnswer, CaseStatus, lang, nameOf, type Atom } from '@biz/contracts';
 import { createLlm } from '../client/index.ts';
 import { idsIn } from '../facts.ts';
 import { fold, maskDict, talksLoan, withDisclaimer } from '../guard/index.ts';
@@ -35,7 +35,7 @@ export async function ask(input: AskInput, ctx: JobContext): Promise<AskResult> 
       ...o.numberIds.filter((id) => !known.has(id)).map((id) => ({ check: 'numbers' as const, detail: `unknown number id "${id}"` })),
       // A case question the model answered without any tool call is a guess (seen live with small models).
       ...(ctx.llm.mode === 'live' && !state.read && intent !== 'out' ? [{ check: 'schema' as const, detail: 'answered without reading the case (no tool call)' }] : []),
-      ...(state.awaitingRm && !fold(o.answer).includes('chuyen vien')
+      ...(state.awaitingRm && !namesRm(o.answer)
         ? [{ check: 'schema' as const, detail: 'advice is awaiting RM review but the answer does not say so' }]
         : []),
       ...(input.status !== 'approved' && hintsAdvice(o.answer, input) && !waits(o.answer)
@@ -56,18 +56,24 @@ export async function ask(input: AskInput, ctx: JobContext): Promise<AskResult> 
 function hintsAdvice(answer: string, { ev }: AskView): boolean {
   const t = fold(answer);
   const products = [...ev.eligible, ...(ev.vpb ? [ev.vpb.e] : [])];
-  return talksLoan(answer) || products.some((p) => t.includes(fold(p.id)) || t.includes(fold(p.name)));
+  return talksLoan(answer) || products.some((p) => t.includes(fold(p.id)) || t.includes(fold(p.name)) || t.includes(fold(nameOf('product', p.id, p.name))));
 }
 
+// In English the specialist is "your VPBank relationship manager" (or "RM"); the Vietnamese words count too.
+const RM_EN = /relationship manager|\brm\b/;
+/** The answer names the specialist. */
+const namesRm = (answer: string) => fold(answer).includes('chuyen vien') || (lang() === 'en' && RM_EN.test(fold(answer)));
 /** The answer says the advice waits for the specialist. */
-const waits = (answer: string) => /cho chuyen vien|chuyen vien[^.]*(xem lai|duyet)/.test(fold(answer));
+const waits = (answer: string) =>
+  /cho chuyen vien|chuyen vien[^.]*(xem lai|duyet)/.test(fold(answer)) ||
+  (lang() === 'en' && /(wait\w*|pending) (for |on )?(your |the )?(vpbank )?(relationship manager|rm)\b|(relationship manager|\brm)\b[^.]*\b(review|look)/.test(fold(answer)));
 
 export const atom: Atom<AskResult> = {
   name: 'ask',
   run: ({ smeId, data, params }) => {
     // Dev knobs, since an atom only gets the case: ASK_QUESTION="…" ASK_STATUS=approved pnpm atom ask --case SME0009
     const status = CaseStatus.parse(process.env.ASK_STATUS || 'pending');
-    const question = process.env.ASK_QUESTION || 'Công ty có thiếu tiền không?';
+    const question = process.env.ASK_QUESTION || (lang() === 'en' ? 'Am I short of cash?' : 'Công ty có thiếu tiền không?');
     return ask({ ev: prototypeEvaluate(data, params), status, question }, { llm: createLlm(), caseId: smeId, dict: maskDict(smeId) });
   },
 };

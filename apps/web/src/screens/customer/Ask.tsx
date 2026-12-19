@@ -13,12 +13,12 @@ import { Token } from '@astryxdesign/core/Token';
 import { VStack } from '@astryxdesign/core/VStack';
 import { Menu, Sparkles, SquarePen, X } from 'lucide-react';
 import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
-import { vi } from '../../copy/vi.ts';
+import { ui } from '../../copy/index.ts';
 import { Disclaimer } from '../../parts/Disclaimer.tsx';
 import { useDemo } from '../../demo/state.ts';
 import { useLanding } from '../../lib/landing.ts';
 import { usePersona, usePhoneApp } from '../../lib/persona.ts';
-import { plainTrace } from '../../lib/plain.ts';
+import { bizOf, plainTrace } from '../../lib/plain.ts';
 import { fill } from '../../lib/tpl.tsx';
 import { Bizziz, stateFor } from '../../parts/Bizziz.ts';
 import { Num } from '../../parts/Num.tsx';
@@ -32,7 +32,7 @@ import { Locked } from './States.tsx';
 import { figuresFor, useAsk, type Turn } from './useAsk.ts';
 import { useForecast } from './useForecast.ts';
 
-const copy = vi.app.ask;
+const copy = ui.app.ask;
 const avatar = <Bizziz {...stateFor('overview')} size={28} />;
 /** The prototype's side columns on the web: quick questions on the left, the figures on the right. */
 const LEFT_W = 232;
@@ -140,9 +140,9 @@ export function Ask() {
   if (lock) return <VStack gap={6}><Locked /><Disclaimer /></VStack>;
   const items: TracedItem[] = [
     ...(view?.kpis ?? []),
-    ...(view && dossier ? dossier.kpis.map((k) => ({ ...k, value: plainTrace(k.value, vi.app.caseRows) })) : []),
+    ...(view && dossier ? dossier.kpis.map((k) => ({ ...k, value: plainTrace(k.value, ui.app.caseRows) })) : []),
   ];
-  const biz = item?.nganh ?? '';
+  const biz = item ? bizOf(item).industry : '';
   const isBusy = !!pending;
   const composer = <ChatComposer density="compact" onSubmit={(v) => void ask(v)} placeholder={copy.placeholder} isDisabled={isBusy || !runId} />;
   const foot = <Text type="supporting" color="secondary" justify="center" textWrap="pretty">{copy.foot}</Text>;

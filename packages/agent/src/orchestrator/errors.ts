@@ -1,6 +1,6 @@
 // Errors and actors shared by the orchestrator blocks. Codes and HTTP statuses come from @biz/contracts,
 // so P07 maps an OrchestratorError to `{ error: { code, message, trace_id } }` with ERROR_STATUS[code].
-import { ENDPOINTS, ERROR_STATUS, type ErrorCode, type Role } from '@biz/contracts';
+import { byLang, ENDPOINTS, ERROR_STATUS, type ErrorCode, type Role } from '@biz/contracts';
 
 export class OrchestratorError extends Error {
   readonly code: ErrorCode;
@@ -31,10 +31,13 @@ export function invalidParams(e: unknown): never {
 export type Actor = { role: Role; name?: string };
 export type Who = Role | Actor;
 
-const LABEL: Record<Role, string> = { owner: 'Chủ SME', accountant: 'Kế toán', rm: 'Chuyên viên VPBank', ops: 'Vận hành' };
+const LABEL = byLang<Record<Role, string>>({
+  en: { owner: 'Business owner', accountant: 'Accountant', rm: 'VPBank RM', ops: 'Operations' },
+  vi: { owner: 'Chủ SME', accountant: 'Kế toán', rm: 'Chuyên viên VPBank', ops: 'Vận hành' },
+});
 
 export const actorOf = (w: Who): Required<Actor> =>
-  typeof w === 'string' ? { role: w, name: LABEL[w] } : { role: w.role, name: w.name?.trim() || LABEL[w.role] };
+  typeof w === 'string' ? { role: w, name: LABEL()[w] } : { role: w.role, name: w.name?.trim() || LABEL()[w.role] };
 
 /** The agent itself, in the audit log and step traces. */
 export const AGENT = { role: 'agent', name: 'Bizziz' } as const;

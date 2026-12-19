@@ -1,4 +1,4 @@
-import { findBanned, findCodes, fold, type GuardVerdict } from '@biz/contracts';
+import { byLang, findBanned, findCodes, fold, lang, type GuardVerdict } from '@biz/contracts';
 import { checkNumbers, type NumberLike } from './numbers.ts';
 
 // The guard stands between the LLM and people. A failed check means the code-written sentence is used.
@@ -7,8 +7,10 @@ export { maskDict } from './dict.ts';
 // [ASM §6.4-P2] The banned phrases and internal codes are one list, in @biz/contracts (the web uses it too).
 export { findBanned as checkBanned, findCodes as checkCodes, fold } from '@biz/contracts';
 
-/** [ASM §6.4-P2] Shown with every piece of advice. */
+/** [ASM §6.4-P2] Shown with every piece of advice: the Vietnamese text (APP_LANG=vi); `disclaimer()` gives the one in force. */
 export const DISCLAIMER = 'Đây là tư vấn, chưa phải quyết định cấp tín dụng.';
+/** The disclaimer in the language in force; the English one is the web's `ui.disclaimer` (8. ENGLISH_COPY). */
+export const disclaimer = byLang({ en: 'This is advice, not a lending decision.', vi: DISCLAIMER });
 
 /** Real value -> code (company -> SME0009, customer -> KH-01, supplier -> NCC-01, tax id -> [MST]). */
 export type MaskDict = Record<string, string>;
@@ -68,9 +70,11 @@ export function guardText(text: string, o: GuardOptions, extra: Failure[] = []):
 /**
  * [ASM §6.4-P1] Customer text that talks about borrowing or the rate. Before the RM approves, whether to borrow is
  * the advice: health text and chat answers that say "vay" or "lãi suất" fall back to the code-written sentence.
+ * In English, also "borrow", "loan", "lend", "interest" and "rate".
  */
-export const talksLoan = (text: string) => /\bvay\b|\blai suat\b/.test(fold(text));
+export const talksLoan = (text: string) =>
+  /\bvay\b|\blai suat\b/.test(fold(text)) || (lang() === 'en' && /\bborrow|\bloans?\b|\blend|\binterest\b|\brates?\b/.test(fold(text)));
 
 /** Code appends the disclaimer, so the LLM never has to. */
 export const withDisclaimer = (text: string) =>
-  fold(text).includes(fold(DISCLAIMER)) ? text : `${text.trim()} ${DISCLAIMER}`;
+  fold(text).includes(fold(disclaimer())) ? text : `${text.trim()} ${disclaimer()}`;

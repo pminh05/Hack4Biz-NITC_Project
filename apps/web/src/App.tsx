@@ -7,6 +7,7 @@ import { useEffect } from 'react';
 import { defaultThemeSlug, themes } from './astryx-themes.ts';
 import { DemoFab } from './demo/DemoFab.tsx';
 import { useDemo } from './demo/state.ts';
+import { LANG } from './copy/index.ts';
 import { HOME_PATH, screenFor } from './routes.ts';
 import { RouterLink } from './router.tsx';
 import { ConsoleShell } from './shells/ConsoleShell.tsx';
@@ -29,12 +30,13 @@ function Screens() {
   );
 }
 
-/** Astryx's own words (the date picker's months and days, pagination, close buttons) in Vietnamese. */
+/** Astryx's own words (the date picker's months and days, pagination, close buttons): English is built in. */
 const MESSAGES = { 'vi-VN': viVN };
+const LOCALE = LANG === 'vi' ? 'vi-VN' : 'en-GB';
 
 export function App() {
   return (
-    <InternationalizationProvider locale="vi-VN" messages={MESSAGES}>
+    <InternationalizationProvider locale={LOCALE} messages={MESSAGES}>
       <Theme theme={themes[defaultThemeSlug]} mode="light">
         <LinkProvider component={RouterLink}>
           <LayerProvider>

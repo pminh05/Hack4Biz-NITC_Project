@@ -7,7 +7,7 @@ import { Skeleton } from '@astryxdesign/core/Skeleton';
 import { Text } from '@astryxdesign/core/Text';
 import { VStack } from '@astryxdesign/core/VStack';
 import { messageOf } from '../../api.ts';
-import { vi } from '../../copy/vi.ts';
+import { ui } from '../../copy/index.ts';
 import { useDemo } from '../../demo/state.ts';
 import { lockOf, useStatus } from '../../lib/landing.ts';
 import { usePersona } from '../../lib/persona.ts';
@@ -20,7 +20,7 @@ export function Locked() {
   const lock = lockOf(useStatus()) ?? 'connect';
   const { href } = useDemo();
   const { h } = usePersona();
-  const copy = vi.app.locked[lock];
+  const copy = ui.app.locked[lock];
   return (
     <EmptyState
       title={copy.title}
@@ -37,11 +37,11 @@ export function LoadError({ error }: { error: unknown }) {
   const { reload } = useCase();
   return (
     <EmptyState
-      title={vi.app.loadError}
+      title={ui.app.loadError}
       description={messageOf(error)}
       icon={<Bizziz {...stateFor('blocked')} size={72} />}
       headingLevel={1}
-      actions={<Button label={vi.retry} onClick={reload} />}
+      actions={<Button label={ui.retry} onClick={reload} />}
     />
   );
 }
@@ -70,7 +70,7 @@ export function Handoff({ title, text, role }: { title: string; text: string; ro
             <Text color="secondary">{text}</Text>
           </VStack>
           <HStack>
-            <Button size="sm" label={fill(vi.demo.asRole, { role: vi.demo.roles[role] })} onClick={() => set({ role })} />
+            <Button size="sm" label={fill(ui.demo.asRole, { role: ui.demo.roles[role] })} onClick={() => set({ role })} />
           </HStack>
         </VStack>
       </HStack>

@@ -12,7 +12,7 @@ import { VStack } from '@astryxdesign/core/VStack';
 import { useMediaQuery } from '@astryxdesign/core/hooks';
 import type { ComponentProps, ReactNode } from 'react';
 import type { Res } from '../../../api.ts';
-import { vi } from '../../../copy/vi.ts';
+import { ui } from '../../../copy/index.ts';
 import { PHONE_QUERY } from '../../../demo/state.ts';
 import { Num } from '../../../parts/Num.tsx';
 import { CashFlowChart } from '../../../parts/charts/CashFlowChart.tsx';
@@ -25,7 +25,7 @@ import { plain, weekRange } from '../../../lib/words.ts';
 // line, seven figure tiles, the 26-week chart with the weeks below the buffer by date, then "Vì sao thiếu tiền"
 // beside "Chỉ số sức khỏe". Weeks go by date and every engine string through `plain` (no code).
 
-const T = vi.console.review.health;
+const T = ui.console.review.health;
 type Health = Res<'health'>;
 type Tone = ComponentProps<typeof Token>['color'];
 
@@ -49,8 +49,8 @@ function summary({ forecast: cf }: Health): { tone: Tone; bg: string; fg: string
   return { tone: 'green', bg: 'var(--color-success-muted)', fg: 'var(--color-text-success)', label: T.banner.ok, text: T.okText };
 }
 
-/** Days the owner can still bridge, as the critical-date formula states it ("tự xoay thêm 0 ngày"). */
-const selfDays = (formula: string | undefined) => Number(/tự xoay thêm (?:được )?(\d+) ngày/.exec(formula ?? '')?.[1] ?? 0);
+/** Days the owner can still bridge, as the critical-date formula states it ("tự xoay thêm 0 ngày"; "0 more days"). */
+const selfDays = (formula = '') => Number((/tự xoay thêm (?:được )?(\d+) ngày/.exec(formula) ?? /(\d+) more days?\b/.exec(formula))?.[1] ?? 0);
 
 type Tile = { key: string; label: string; value: ReactNode; sub: string; color?: string };
 

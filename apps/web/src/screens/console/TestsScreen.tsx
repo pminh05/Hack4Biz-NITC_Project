@@ -12,7 +12,7 @@ import { VStack } from '@astryxdesign/core/VStack';
 import { useMediaQuery } from '@astryxdesign/core/hooks';
 import { useMemo } from 'react';
 import type { z } from 'zod';
-import { vi } from '../../copy/vi.ts';
+import { ui } from '../../copy/index.ts';
 import { PHONE_QUERY } from '../../demo/state.ts';
 import { useApiData, useCase } from '../../useCase.tsx';
 import { clock } from '../../lib/format.ts';
@@ -24,7 +24,7 @@ import { share } from './cols.ts';
 // plus the practice-set tiles 50/50, 684/684, 1350/1350 [ASM §Crit-MVP], [ASM §6.4]. The API names each test
 // by its § code; ops reads it in the design's words (by persona), the detail through `plain`.
 
-const T = vi.console.tests;
+const T = ui.console.tests;
 type Test = z.infer<typeof SelfTest>;
 const label = (t: Test) => T.labels[t.id] ?? plain(t.label);
 const detail = (t: Test) => plain(t.detail);

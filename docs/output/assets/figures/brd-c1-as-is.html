@@ -1,0 +1,36 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><link rel="stylesheet" href="figures.css"></head><body>
+<div id="figure" class="flow" style="width:1400px">
+  <div class="legend"><span style="--b:#8A5A00;--f:#FBF0D6">Pain point</span><span style="--b:#B8483A;--f:#F6E6E1">Consequence for the SME</span><span class="dash">Hand-over between lanes</span></div>
+  <section class="lane sme">
+    <h2>FLOW 1 — SMEs</h2>
+    <div class="steps" style="grid-template-columns:repeat(6,1fr)">
+      <div class="box" id="s1"><b>1. Business data generation</b><ul><li>Orders, revenue</li><li>Raw material, labor and operating costs</li><li>Receivables from customers and payables to suppliers</li><li>Bank balances and transactions</li></ul></div>
+      <div class="box" id="s2"><b>2. Fragmented data management</b><ul><li>Data sits in accounting software, Excel, statements and many other sources</li><li>Accountants must manually consolidate and reconcile</li></ul></div>
+      <div class="box pain" id="s3"><b>3. Poor visibility of future cash flow</b><ul><li>No up-to-date cash flow forecast</li><li>Hard to determine the timing, scale and duration of funding gaps</li></ul></div>
+      <div class="box pain" id="s4"><b>4. Capital need detected too late</b><ul><li>Only seeks funding when the payment due date is near</li><li>Little time to prepare and compare options</li></ul></div>
+      <div class="box harm" id="s5"><b>5. Consequences for the SME</b><ul><li>Risk of late payment to suppliers</li><li>Production disruption or lost orders</li><li>May choose a high-cost / unsuitable funding source</li></ul></div>
+    </div>
+  </section>
+  <section class="lane rm">
+    <h2>FLOW 2 — RELATIONSHIP MANAGER (RM)</h2>
+    <div class="steps" style="grid-template-columns:repeat(6,1fr)">
+      <div class="box" id="r1"><b>1. Customer search &amp; outreach</b><ul><li>Based on lists, personal relationships, or customers proactively asking for loans</li><li>Lack of early signals to identify customers about to run short of capital</li></ul></div>
+      <div class="box" id="r2"><b>2. Information gathering</b><ul><li>Exchange information on the business situation</li><li>Request financial statements, debts, transactions and supporting documents</li><li>Collect and verify from multiple sources</li></ul></div>
+      <div class="box pain" id="r3"><b>3. Capital need analysis &amp; identification</b><ul><li>Manual analysis</li><li>Hard to forecast the timing, amount and duration of shortfalls</li><li>Lack of basis for assessing repayment capacity</li></ul></div>
+      <div class="box pain" id="r4"><b>4. Product search &amp; comparison</b><ul><li>Look up products one by one</li><li>Hard to compare cost, disbursement speed and conditions</li><li>Tendency to prioritize loans with collateral</li></ul></div>
+      <div class="box pain" id="r5"><b>5. Legal &amp; credit conditions check</b><ul><li>Check legal capacity and business records</li><li>Cross-check loan conditions, CIC, overdue debts, collateral and product conditions</li><li>Documents may need to be supplemented multiple times</li></ul></div>
+      <div class="box" id="r6"><b>6. Proposal &amp; submission for appraisal</b><ul><li>Consolidate capital need, limit, term and repayment source</li><li>Prepare the proposal / credit submission</li><li>Supplement and explain if evidence is lacking; forward to the appraisal officer</li></ul></div>
+    </div>
+  </section>
+</div>
+<script>
+window.LINKS = [
+  { from: 's1', to: 's2' }, { from: 's2', to: 's3' }, { from: 's3', to: 's4' }, { from: 's4', to: 's5' },
+  { from: 'r1', to: 'r2' }, { from: 'r2', to: 'r3' }, { from: 'r3', to: 'r4' }, { from: 'r4', to: 'r5' }, { from: 'r5', to: 'r6' },
+  { from: 's4', to: 'r1', kind: 'x', fs: 'bottom', ts: 'top', gap: 0.22, label: 'Capital need only surfaces when the customer reaches out' },
+  { from: 's2', to: 'r2', kind: 'x', fs: 'bottom', ts: 'top', label: 'SME provides data on request', lg: 0.74 },
+  { from: 's3', to: 'r3', kind: 'x', fs: 'bottom', ts: 'top', label: 'Lack of shared cash flow forecast', lg: 0.74 },
+];
+</script>
+<script src="connectors.js"></script>
+</body></html>

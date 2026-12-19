@@ -11,11 +11,11 @@ import { Text } from '@astryxdesign/core/Text';
 import { VStack } from '@astryxdesign/core/VStack';
 import { ArrowRight, Building2, Check, FileText, ListChecks, Send, ShieldAlert } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
-import { vi } from '../../copy/vi.ts';
+import { ui } from '../../copy/index.ts';
 import { useDemo } from '../../demo/state.ts';
 import { dm, dmy, pct } from '../../lib/format.ts';
 import { usePersona } from '../../lib/persona.ts';
-import { plainWho } from '../../lib/plain.ts';
+import { lowerFirst, plainWho } from '../../lib/plain.ts';
 import { useTicks } from '../../lib/stored.ts';
 import { fill } from '../../lib/tpl.tsx';
 import { Num } from '../../parts/Num.tsx';
@@ -27,7 +27,7 @@ import { actsOf, type Dossier } from './planView.ts';
 import type { ForecastView } from './useForecast.ts';
 import { useDocTicks } from './usePlan.ts';
 
-const copy = vi.app.home.file;
+const copy = ui.app.home.file;
 const TONE: Record<FileLevel, Tone> = { not: 'warning', near: 'info', ready: 'success' };
 
 /** The big line: the level, or what the plan or the forecast says when there is no file to send. */
@@ -54,7 +54,7 @@ function ActionRow({ a, onDoc, onAct }: { a: FileAction; onDoc: (k: string) => v
   const due = a.due && a.kind !== 'submit' && <Text type="supporting" weight="medium" color="inherit">{fill(copy.before, { date: dm(a.due) })}</Text>;
   let icon = FileText, label: string, desc: ReactNode, end: ReactNode;
   if (a.kind === 'doc') {
-    label = fill(copy.doc, { name: a.title.charAt(0).toLowerCase() + a.title.slice(1) });
+    label = fill(copy.doc, { name: lowerFirst(a.title) });
     desc = plainWho(a.who, h, H);
     end = <Button size="sm" label={copy.markDoc} onClick={() => onDoc(a.key)} />;
   } else if (a.kind === 'act') {

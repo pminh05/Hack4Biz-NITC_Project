@@ -1,0 +1,94 @@
+/* Figures for the submission PDFs. `pnpm output:figures` prints each <name>.html here to <name>.png (the #figure box). */
+* { box-sizing: border-box; }
+body { margin: 0; background: #fff; font-family: Arial, sans-serif; color: #23221F; }
+#figure { display: inline-block; }
+
+/* Colours are the Biziness tokens, theme Giấy (iris, success, info, accent-text, danger). Stat cards (BRD A1): a light panel, two columns, big figure, label, note. */
+.stats { width: 900px; padding: 18px 22px 20px; background: #FAF9F6; }
+.stats h1 { margin: 0 0 10px; font-size: 23px; font-weight: 600; }
+.stats .grid { display: grid; grid-template-columns: 1fr 1fr; column-gap: 40px; row-gap: 16px; }
+.stat .n { font: 400 34px/1.2 Consolas, 'Courier New', monospace; font-variant-numeric: tabular-nums; color: #23221F; }
+.stat .n.hot { color: #B8483A; }
+.stat .label { margin-top: 8px; font-size: 21px; font-weight: 600; line-height: 1.35; }
+.stat .note { margin-top: 3px; font-size: 17px; color: #625E57; line-height: 1.35; }
+.stat .label.plain { font-weight: 400; font-size: 20px; }
+.stats .grid.three { grid-template-columns: repeat(6, 1fr); }
+.stats .grid.three .stat { grid-column: span 2; }
+.stats .grid.three .stat.s2 { grid-column: 2 / span 2; }
+.stats .grid.three .stat.s3 { grid-column: 4 / span 2; }
+.stats.single .stat .label { font-weight: 700; }
+.stats.single p, .stats.single li { font-size: 19px; line-height: 1.5; color: #23221F; }
+.stats.single p { margin: 10px 0 0; }
+.stats.single ul { margin: 6px 0 0; padding-left: 26px; }
+
+/* Swimlanes (BRD C1, C2). */
+.flow { width: 1000px; padding: 10px; background: #fff; position: relative; font-size: 15px; line-height: 1.3; }
+.lane { position: relative; border: 2px solid; border-radius: 12px; margin-bottom: 62px; overflow: hidden; padding-left: 50px; }
+.lane:last-of-type { margin-bottom: 0; }
+/* The lane's name runs up its left edge (wrapping when the lane is short), so arrows entering from above cross no text. */
+.lane > h2 { position: absolute; left: 0; top: 0; bottom: 0; width: 50px; margin: 0; padding: 10px 6px; writing-mode: vertical-rl; transform: rotate(180deg); display: flex; align-items: center; justify-content: center; text-align: center; font-size: 14px; line-height: 1.25; font-weight: 700; letter-spacing: 0.03em; border-left: 1.5px solid; }
+.lane .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px 40px; padding: 18px 22px 18px; align-items: start; }
+.lane.sme { border-color: #6043D4; background: #FAF9F6; }
+.lane.sme > h2 { color: #6043D4; border-color: #6043D4; background: #ECE9FB; }
+.lane.rm { border-color: #2F7A4B; background: #FAF9F6; }
+.lane.rm > h2 { color: #2F7A4B; border-color: #2F7A4B; background: #E6F0E7; }
+.lane.cad { border-color: #3E6496; background: #FAF9F6; }
+.lane.cad > h2 { color: #3E6496; border-color: #3E6496; background: #E5EBF3; }
+
+.box { position: relative; z-index: 1; border: 1.8px solid #6043D4; border-radius: 12px; background: #fff; padding: 9px 12px 10px; color: #23221F; }
+.lane.rm .box { border-color: #2F7A4B; }
+.lane.cad .box { border-color: #3E6496; }
+.box b { display: block; margin-bottom: 3px; font-size: 15px; }
+.box ul { margin: 0; padding-left: 15px; }
+.box li { margin: 1px 0; }
+.box.pain { border-color: #8A5A00; background: #FBF0D6; color: #5B3B00; }
+.box.harm { border-color: #B8483A; background: #F6E6E1; color: #7A2C21; }
+.box.ai { border-color: #6043D4; background: #ECE9FB; color: #23221F; }
+.box.good { border-color: #2F7A4B; background: #E6F0E7; color: #1D4D2F; }
+.box.wide { grid-column: span 2; }
+.decision { position: relative; z-index: 1; justify-self: center; align-self: center; width: 150px; height: 150px; display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 700; color: #5B3B00; }
+.decision::before { content: ''; position: absolute; inset: 22px; transform: rotate(45deg); border: 2px solid #8A5A00; background: #FBF0D6; border-radius: 6px; z-index: -1; }
+.legend { display: flex; gap: 18px; justify-content: flex-end; margin: 0 4px 10px; font-size: 12.5px; color: #625E57; }
+.legend span::before { content: ''; display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -2px; border: 1.5px solid var(--b); background: var(--f); }
+
+/* Connectors are drawn by connectors.js into this layer. */
+svg.links { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; overflow: visible; }
+.tag { position: absolute; z-index: 3; transform: translate(-50%, -50%); padding: 1px 7px; border-radius: 6px; background: #fff; font-size: 13px; white-space: nowrap; }
+.tag.x { color: #6043D4; }
+.tag.y { color: #23221F; font-weight: 600; }
+.box.soft { border-color: #3E6496; background: #E5EBF3; }
+.box.center { text-align: center; }
+.decision.lane-cad { color: #5B3B00; }
+.legend span.dash::before { width: 22px; height: 0; border: 0; border-top: 2px dashed #6043D4; border-radius: 0; vertical-align: 4px; background: none; }
+
+/* Slides (D01): figures drawn 1000px wide, so text stays near 10pt or more on a 16:9 slide. Box roles follow the
+   design system: person = Saffron, rules = green, AI = Iris, mandatory safeguard = blue, system = grey. */
+.slide { width: 1000px; padding: 8px; background: #fff; position: relative; font-size: 18px; line-height: 1.3; }
+.slide .box { border-radius: 10px; padding: 10px 13px 11px; }
+.slide .box b { font-size: 18px; margin-bottom: 4px; }
+.slide .box small { display: block; color: #625E57; font-size: 15px; line-height: 1.3; }
+.box.person { border-color: #8A5A00; background: #FBF0D6; }
+.box.rules { border-color: #2F7A4B; background: #E6F0E7; }
+.box.gate { border-color: #3E6496; background: #E5EBF3; }
+.box.sys { border-color: #837F78; background: #ECE9E3; }
+.slide .legend { font-size: 15px; margin: 0 0 14px; justify-content: flex-start; }
+.slide .tag { font-size: 15px; }
+.slide .grid { display: grid; gap: 22px 44px; align-items: center; }
+.slide .facts { margin: 18px 0 0; padding-left: 22px; font-size: 17px; line-height: 1.45; }
+.slide .step { font: 600 13px Consolas, 'Courier New', monospace; letter-spacing: 0.04em; color: #625E57; text-transform: uppercase; display: block; margin-bottom: 3px; }
+
+/* Slide stat strip: four market figures in a row, source under each. */
+.slide.stats4 { background: #FAF9F6; padding: 18px 22px 20px; }
+.stats4 .grid { grid-template-columns: repeat(4, 1fr); gap: 0 30px; align-items: start; }
+.stats4 .n { white-space: nowrap; font: 400 34px/1.15 Consolas, 'Courier New', monospace; color: #B8483A; }
+.stats4 .label { margin-top: 6px; font-size: 19px; font-weight: 600; line-height: 1.3; }
+.stats4 .src { margin-top: 6px; font-size: 14px; color: #625E57; line-height: 1.3; }
+
+/* Slide screenshots: real app screens, cropped to their top, side by side with a caption. */
+#figure.slide.shots { display: flex; gap: 26px; align-items: flex-start; }
+.shot { flex: 1; margin: 0; min-width: 0; }
+/* The app centres its content in a 1440px window: the frame shows x 100–1300 of the screenshot, from the top. */
+.shot .frame { height: 250px; overflow: hidden; border: 1.5px solid #D2CDC3; border-radius: 10px; }
+.shot img { width: 120%; margin-left: -8.33%; display: block; }
+.shot figcaption { margin-top: 8px; font-size: 16px; color: #625E57; }
+.shot figcaption b { color: #23221F; }
