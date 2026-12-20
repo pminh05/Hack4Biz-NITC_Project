@@ -16,7 +16,7 @@ D9 và D10 nằm trên GitHub, D11 là video. Các sản phẩm còn lại để
 | [§8-D2](../0.%20ASSIGNMENT.md:150) | BRD | [D02. BRD.md](D02.%20BRD.md) (tự ghép D04) | `D02-BRD.docx`, `.pdf` |
 | [§8-D3](../0.%20ASSIGNMENT.md:151) | Business Flow As-Is / To-Be | [D03. BUSINESS_FLOW.md](D03.%20BUSINESS_FLOW.md) | `.pdf`, `.docx`, sơ đồ `.png` `.svg` |
 | [§8-D4](../0.%20ASSIGNMENT.md:152) | Use Cases & User Stories | [D04. USE_CASES.md](D04.%20USE_CASES.md) | nằm trong BRD, kèm bản riêng `.docx` `.pdf` |
-| [§8-D5](../0.%20ASSIGNMENT.md:153) | Wireframe / UI Mockup | [D05. WIREFRAMES.md](D05.%20WIREFRAMES.md) + [assets/screens/](assets/screens/) | `.pdf`, `.docx` |
+| [§8-D5](../0.%20ASSIGNMENT.md:153) | Wireframe / UI Mockup | [D05. WIREFRAMES.md](D05.%20WIREFRAMES.md) + [assets/screens/d05/](assets/screens/d05/) | `.pdf`, `.docx` |
 | [§8-D6](../0.%20ASSIGNMENT.md:154) | Sequence Diagram | [D06. SEQUENCE.md](D06.%20SEQUENCE.md) | `.pdf`, `.docx`, sơ đồ `.png` `.svg` |
 | [§8-D7](../0.%20ASSIGNMENT.md:155) | API Specification | [D07. API_SPEC.md](D07.%20API_SPEC.md) (bảng tự sinh từ code) | `.pdf`, `.docx` |
 | [§8-D8](../0.%20ASSIGNMENT.md:156) | Prompt Engineering | [D08. PROMPT_ENGINEERING.md](D08.%20PROMPT_ENGINEERING.md) (prompt và model tự lấy từ code) | `.docx`, `.pdf` |
@@ -56,7 +56,7 @@ pnpm output
   - ảnh hỏng, hoặc thiếu file ghép;
   - phần tự sinh đã cũ so với code;
   - slide quá 10 trang.
-- Chỉ các file `.md` ngay trong `docs/output/` được xuất. README và các file trong `assets/` thì không. Sáu file D02, D03, D04, D06, D07, D08 còn được in thành bản nộp bằng `pnpm output:final` (mục dưới).
+- Chỉ các file `.md` ngay trong `docs/output/` được xuất. README và các file trong `assets/` thì không. Các file từ D02 đến D08 còn được in thành bản PDF bằng `pnpm output:final` (mục dưới).
 - Lần đầu chạy, cần cài trình duyệt để vẽ sơ đồ và in PDF: `npx playwright install chromium`. Máy đã từng chạy `pnpm e2e` thì có sẵn rồi.
 
 ## Bản nộp cho ban tổ chức (`final/`)
@@ -68,11 +68,12 @@ Ban tổ chức đọc bản PDF tiếng Anh trong [final/](final/). Thư mục 
 | `D02. BRD.md` | `final/D02 BRD.pdf` |
 | `D03. BUSINESS_FLOW.md` | `final/D03 Business Flow.pdf` |
 | `D04. USE_CASES.md` | `final/D04 Use Cases.pdf` |
+| `D05. WIREFRAMES.md` | `final/D05 Wireframes.pdf` |
 | `D06. SEQUENCE.md` | `final/D06 Sequence Diagrams.pdf` |
 | `D07. API_SPEC.md` | `final/D07 API Specification.pdf` |
 | `D08. PROMPT_ENGINEERING.md` | `final/D08 Prompt Engineering.pdf` |
 
-Sáu bản nháp này viết bằng tiếng Anh và chính là nội dung bản nộp. D02 khớp từng chữ với file BRD Word của đội (chỉ nội dung; dáng trang là của Biziness), "[BRD] HACK4BIZ COMPETITION 2026". Sửa file Word thì sửa luôn `D02. BRD.md`.
+Các bản nháp này viết bằng tiếng Anh và chính là nội dung bản nộp. D02 khớp từng chữ với file BRD Word của đội (chỉ nội dung; dáng trang là của Biziness), "[BRD] HACK4BIZ COMPETITION 2026". Sửa file Word thì sửa luôn `D02. BRD.md`.
 
 ### Cách làm
 
@@ -84,6 +85,8 @@ Sáu bản nháp này viết bằng tiếng Anh và chính là nội dung bản 
    ```
 
    Muốn in một sản phẩm thì ghi thêm mã: `pnpm output:final D04`.
+
+   D05 dùng ảnh chụp tiếng Anh trong [assets/screens/d05/](assets/screens/d05/). Sau khi thay ảnh, chạy `pnpm output:final D05 --final` để in lại. [ASM §8-D5](../0.%20ASSIGNMENT.md:153)
 
    Bảng endpoint của D07 tự sinh từ code. Lệnh in không tự đồng bộ bảng này, nên đổi API thì chạy `pnpm output D07` trước rồi mới in.
 3. Mở PDF ra xem lại.
@@ -165,6 +168,6 @@ D01 hiện là bản tự sinh, chưa sửa tay. Slide theo branding Biziness nh
 
 ## Quy ước
 
-- Giữ các link trace về đề theo [AGENT.md](../../AGENT.md). Trong file xuất từ `docs/output/`, chúng chỉ còn là chữ, ví dụ `§8-D1`. Muốn ẩn hẳn thì đặt `show_trace` = `no` trong [00. SUBMISSION.md](00.%20SUBMISSION.md). Sáu bản nháp in ra `final/` (D02, D03, D04, D06, D07, D08) thì không có chúng.
+- Giữ các link trace về đề theo [AGENT.md](../../AGENT.md). Trong file xuất từ `docs/output/`, chúng chỉ còn là chữ, ví dụ `§8-D1`. Muốn ẩn hẳn thì đặt `show_trace` = `no` trong [00. SUBMISSION.md](00.%20SUBMISSION.md). Bản PDF in ra `final/` bỏ các link này. Với D05, để trace trong chú thích HTML của bản nháp.
 - Số liệu của khách hàng và của phương án lấy từ app hoặc engine, không tính tay.
 - Số liệu thị trường phải ghi nguồn và ngày, và tách riêng khỏi số liệu lấy từ bộ dữ liệu [ASM §Crit-BA](../0.%20ASSIGNMENT.md:188).

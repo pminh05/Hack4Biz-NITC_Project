@@ -9,7 +9,7 @@ const issues = (md: string, vars: Record<string, string> = {}) =>
   submissionIssues('D03. X.md', md, vars, tmpdir()).map((i) => `${i.level}:${i.line}`);
 
 describe('final/ submissions', () => {
-  it('prints D02, D03, D04, D06, D07, D08 from their drafts to final/<code> <Name>.pdf, nothing else', () => {
+  it('finds printable drafts and names their PDFs in final/', () => {
     const dir = mkdtempSync(join(tmpdir(), 'final-'));
     mkdirSync(join(dir, 'final'));
     for (const f of ['README.md', 'D03. BUSINESS_FLOW.md', 'D05. WIREFRAMES.md', 'D06. SEQUENCE.md', 'D02. BRD.md']) writeFileSync(join(dir, f), '');
@@ -17,10 +17,12 @@ describe('final/ submissions', () => {
     expect(subs.map((s) => [s.name, s.code, s.label])).toEqual([
       ['D02. BRD.md', 'D02', 'BRD'],
       ['D03. BUSINESS_FLOW.md', 'D03', 'Business Flow'],
+      ['D05. WIREFRAMES.md', 'D05', 'Wireframes'],
       ['D06. SEQUENCE.md', 'D06', 'Sequence Diagrams'],
     ]);
     expect(subs[1]!.pdf).toBe(join(dir, 'final', 'D03 Business Flow.pdf'));
     expect(filterSubmissions(subs, ['D3']).map((s) => s.code)).toEqual(['D03']);
+    expect(filterSubmissions(subs, ['D05'])[0]?.pdf).toBe(join(dir, 'final', 'D05 Wireframes.pdf'));
     expect(filterSubmissions(subs, ['D4'])).toHaveLength(0);
   });
   it('knows the PDFs it prints', () => {

@@ -50,11 +50,11 @@ async function main(): Promise<number> {
     return report(issues, final) ? 1 : 0;
   }
   if (cmd === 'final') {
-    // The submission PDFs: the drafts D02, D03, D04, D06, D07, D08 → final/<code> <Name>.pdf. Rule breaks stop it; a blank prints
+    // The submission drafts print to final/<code> <Name>.pdf. Rule breaks stop it; a blank prints
     // highlighted (a draft to read), and stops it only with --final.
     const p = loadProject(root, dir);
     const subs = filterSubmissions(submissions(dir), codes);
-    if (!subs.length) throw new Error(`Không có bản nháp nào để in (D02, D03, D04, D06, D07, D08) trong ${show(dir)}${codes.length ? ` khớp ${codes.join(' ')}` : ''}`);
+    if (!subs.length) throw new Error(`Không có bản nháp nào để in trong ${show(dir)}${codes.length ? ` khớp ${codes.join(' ')}` : ''}`);
     const issues = subs.flatMap((s) => submissionIssues(s.name, readFileSync(s.file, 'utf8'), p.vars, dir));
     if (issues.some((i) => i.level === 'error' || (final && i.level === 'strict'))) {
       report(issues, final);

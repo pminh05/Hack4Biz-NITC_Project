@@ -16,3 +16,6 @@ test-results/
 playwright-report/
 docs/output/_export/
 .env.local
+
+/product-launch-film/
+/@SUBMISSIONS/D11 Video MVP.mp4

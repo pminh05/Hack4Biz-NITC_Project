@@ -34,9 +34,23 @@
               "icon": "lucide-file",
               "title": "recommendation-logic"
             }
+          },
+          {
+            "id": "7129b035dfe255fb",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "docs/output/D05. WIREFRAMES.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "D05. WIREFRAMES"
+            }
           }
         ],
-        "currentTab": 1
+        "currentTab": 2
       }
     ],
     "direction": "vertical"
@@ -203,19 +217,30 @@
       "bases:Create new base": false
     }
   },
-  "active": "385eda4185024e15",
+  "active": "7129b035dfe255fb",
   "lastOpenFiles": [
+    "Pasted image 20261220143701.png",
+    "Pasted image 20261220143651.png",
+    "Pasted image 20261220143513.png",
+    "Pasted image 20261220143501.png",
+    "Pasted image 20261220143308.png",
+    "Pasted image 20261220143235.png",
+    "Pasted image 20261220143017.png",
+    "Pasted image 20261220143003.png",
+    "Pasted image 20261220142843.png",
+    "Pasted image 20261220142820.png",
+    "Pasted image 20261220142633.png",
+    "file:E:/Portable_Downloads/Biziness-Video-Plan.md",
+    "docs/output/final/~$02 BRD.docx",
+    "docs/output/final/~$D01 Project Overview.pptx",
+    "docs/output/final/D02 BRD.docx",
+    "docs/output/final/D01 Project Overview.pptx",
+    "docs/output/final/D01 Project Overview.pdf",
+    "docs/output/final/Untitled design-1.pdf",
     "apps/web/dist/assets/words-B-ouN74V.js",
     "apps/web/dist/assets/Welcome-DxWgKoV6.js",
     "apps/web/dist/assets/Wait-CaXV-wNf.js",
     "apps/web/dist/assets/useValueReplacesEntry-CLhPXq0U.js",
-    "apps/web/dist/assets/usePlan-DVj4pJNR.js",
-    "apps/web/dist/assets/useScrollableArea-D6oAEBFL.js",
-    "apps/web/dist/assets/useMobileKeyboard-CyPfj1AQ.js",
-    "apps/web/dist/assets/useInputStatusIcon-DKvxqNzZ.js",
-    "apps/web/dist/assets/useForecast-BWXXCfE0.js",
-    "apps/web/dist/assets/TraceScreen-KK2SjVPR.js",
-    "apps/web/dist/assets/Tooltip-BKH0mKXp.js",
     "docs/0. ASSIGNMENT.md",
     "H4B S1_Round 2_Topic 1_dataset/ai-working-capital-financing/docs/business-context.md",
     "H4B S1_Round 2_Topic 1_dataset/ai-working-capital-financing/docs/DATA_DICTIONARY.md",
@@ -226,8 +251,6 @@
     "docs/output/D02. BRD.md",
     "docs/output/final/D04 Use Cases.md",
     "docs/output/D03. BUSINESS_FLOW.md",
-    "docs/output/assets/brand/hack4biz-vpbank.png",
-    "docs/output/assets/brand/biziness-wordmark-ink.svg",
     "docs/output/final/D03 Business Flow.md",
     "docs/output/BUSINESS_CASE.md",
     "docs/output/00. SUBMISSION.md",
@@ -241,15 +264,6 @@
     "docs/output/D06. SEQUENCE.md",
     "docs/plans/P01-foundation.md",
     "docs/6. TEAM_TODO.md",
-    "tests/e2e/README.md",
-    "test-results/e2e/screens-customer-and-RM-screens-on-SME0009-the-agent-trace-chromium/error-context.md",
-    "tests/e2e/screens/compare/Trace-1440.png",
-    "tests/e2e/screens/compare/Trace-390.png",
-    "tests/e2e/screens/compare/OPS-Log-1440.png",
-    "tests/e2e/screens/compare/OPS-Log-390.png",
-    "tests/e2e/screens/compare/OPS-Tests-1440.png",
-    "tests/e2e/screens/compare/OPS-Tests-390.png",
-    "tests/e2e/screens/compare/OPS-Params-1440.png",
-    "tests/e2e/screens/compare/OPS-Params-390.png"
+    "tests/e2e/README.md"
   ]
 }

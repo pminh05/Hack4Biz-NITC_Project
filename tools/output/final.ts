@@ -1,4 +1,4 @@
-// `pnpm output:final`: the submission PDFs [ASM §8]. The English drafts D02, D03, D04, D06, D07 and D08 of docs/output print to
+// `pnpm output:final`: the submission PDFs [ASM §8]. The English drafts listed in SUBMITTED print to
 // final/<code> <Name>.pdf in the print style of the Biziness design system (section Print, "Tài liệu A4"), with the
 // Biziness and Hack4Biz × VPBank logos on every page. final/ holds the PDFs and its README. The rules a submission
 // keeps: final/README.md and docs/output/README.md, section "Bản nộp".
@@ -46,7 +46,15 @@ const LOGO = 'biziness-wordmark-ink.svg';
 const PROGRAMME = 'hack4biz-vpbank.png';
 
 /** What goes to the organizers as a PDF printed here, and its name in final/. D01 is slides, made in PowerPoint. */
-export const SUBMITTED: Record<string, string> = { D02: 'BRD', D03: 'Business Flow', D04: 'Use Cases', D06: 'Sequence Diagrams', D07: 'API Specification', D08: 'Prompt Engineering' };
+export const SUBMITTED: Record<string, string> = {
+  D02: 'BRD',
+  D03: 'Business Flow',
+  D04: 'Use Cases',
+  D05: 'Wireframes', // [ASM §8-D5]
+  D06: 'Sequence Diagrams',
+  D07: 'API Specification',
+  D08: 'Prompt Engineering',
+};
 
 export type Submission = { file: string; name: string; code: string; label: string; pdf: string };
 
@@ -205,6 +213,14 @@ p:has(> img + img) img { min-width: 0; margin: 0; }
 .wide table { font-size: 8.5pt; } /* a wide table (D07's endpoints) keeps its rows short */
 .wide th, .wide td { padding: 4pt 6pt; }
 .wide td:last-child { white-space: nowrap; } /* "403 CONSENT_REQUIRED" stays on one line */
+/* Keep D05 mobile screenshots aligned and desktop controls at a readable size. [ASM §8-D5] */
+.screen-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5mm; break-inside: avoid; }
+.screen-grid h3 { margin-top: 4pt; }
+.screen-grid img { width: 100%; height: 111mm; object-fit: contain; }
+.screen-grid section > :last-child { margin-bottom: 0; }
+.screen-spread { break-inside: avoid; }
+.screen-spread h2 { margin-top: 0; }
+.screen-shot img { max-height: 131mm; }
 .diagram { margin: 6pt 0 12pt; padding: 10pt; border: 0.75pt solid #${HAIRLINE}; border-radius: 14px; text-align: center; break-inside: avoid; }
 .diagram svg { max-width: 100%; max-height: 196mm; height: auto; } /* one page with a heading and a line above it */
 .page-break { break-after: page; height: 0; }
