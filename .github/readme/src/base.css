@@ -1,0 +1,28 @@
+@import url('https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..600&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=block');
+
+:root {
+  --bg: #F2F0EB; --deep: #E8E5DE; --surface: #FAF9F6; --raised: #FFFFFF;
+  --ink: #23221F; --muted: #625E57; --subtle: #8E8A82; --border: #DEDAD2;
+  --iris: #6043D4; --iris-sub: #ECE9FB; --accent: #F4BF4F; --accent-sub: #FBF0D6; --accent-text: #8A5A00;
+  --danger: #B8483A; --danger-sub: #F6E6E1; --success: #2F7A4B; --success-sub: #E6F0E7;
+  --info: #3E6496; --info-sub: #E5EBF3; --shadow: rgba(35, 34, 31, .16);
+}
+.dark {
+  --bg: #1E1D1B; --deep: #171615; --surface: #2A2927; --raised: #302F2C;
+  --ink: #F1EFEA; --muted: #BFBBB2; --subtle: #8E8A82; --border: #45433F;
+  --iris: #ADA2F5; --iris-sub: #2B2838; --accent: #F4BF4F; --accent-sub: #3A3223; --accent-text: #F4C66E;
+  --danger: #E58B78; --danger-sub: #3B2925; --success: #8CC9A0; --success-sub: #26332A;
+  --info: #9DB4D6; --info-sub: #252C36; --shadow: rgba(0, 0, 0, .5);
+}
+* { box-sizing: border-box; margin: 0; }
+html, body { background: transparent; }
+body { font: 16px/1.5 Inter, "Segoe UI", system-ui, sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; }
+.serif { font-family: Newsreader, Georgia, serif; font-optical-sizing: auto; }
+.mono { font-family: "IBM Plex Mono", ui-monospace, monospace; }
+#art { background: var(--bg); position: relative; overflow: hidden; }
+.phone { filter: drop-shadow(0 24px 36px var(--shadow)) drop-shadow(0 4px 8px var(--shadow)); display: block; }
+.chip { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; font-size: 13px; padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
+.chip.ok { background: var(--success-sub); color: var(--success); }
+.chip.no { background: var(--danger-sub); color: var(--danger); }
+.chip.ai { background: var(--iris-sub); color: var(--iris); }
+.chip.acc { background: var(--accent-sub); color: var(--accent-text); }

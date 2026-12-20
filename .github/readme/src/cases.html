@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Cases</title>
+<link rel="stylesheet" href="base.css">
+<style>
+#art { width: 1000px; padding: 28px 32px; }
+.row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(7, auto); column-gap: 16px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 18px 18px 16px; display: grid; grid-template-rows: subgrid; grid-row: span 7; row-gap: 10px; position: relative; overflow: hidden; }
+.card.mine { border: 2px solid var(--accent); }
+.top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.id { font-family: Newsreader, Georgia, serif; font-size: 30px; line-height: 1; }
+.who { font-size: 12px; color: var(--muted); line-height: 1.35; }
+.who b { color: var(--ink); font-weight: 600; }
+svg { width: 100%; height: 92px; display: block; }
+.low { font-size: 11.5px; color: var(--danger); font-weight: 600; margin-top: -6px; }
+.big { font-family: Newsreader, Georgia, serif; font-size: 34px; line-height: 1; letter-spacing: -.3px; margin-top: 4px; }
+.big small { font-size: 18px; }
+.what { font-size: 13px; font-weight: 600; line-height: 1.35; }
+.foot { font-size: 12px; color: var(--muted); line-height: 1.42; border-top: 1px solid var(--border); padding-top: 10px; }
+.big.sm { font-size: 27px; }
+.pick { color: var(--accent-text); font: 600 12px Inter, sans-serif; vertical-align: middle; }
+</style></head>
+<body>
+<div id="art"><div class="row" id="row"></div></div>
+<script src="curves.js"></script>
+<script>
+{
+  if (location.search.includes('dark')) document.documentElement.classList.add('dark');
+  const cases = [
+    { id: 'S1', sme: 'SME0009', who: 'Consumer goods distributor, Dong Nai', scope: 'Whole market',
+      chip: ['ok', 'Borrow'], big: 'VND 5.31B', what: 'MB secured working capital loan, estimated cost VND 247M',
+      foot: 'Closest VPBank option shown beside it: about VND 38M dearer, better if its rate is 9.7% a year or less.' },
+    { id: 'S2', sme: 'SME1091', who: 'Mechanical workshop, Can Tho', scope: 'VPBank only',
+      chip: ['ok', 'Borrow'], big: 'VND 4.04B', what: 'VPBank domestic factoring, estimated cost VND 116M',
+      foot: 'Repaid by invoice no. 61, collected on 11 Feb 2027. Ways to cope without a loan listed too.' },
+    { id: 'S3', sme: 'SME0007', who: 'Logistics company, Bac Ninh', scope: 'Whole market',
+      chip: ['no', 'Don’t borrow yet'], big: '15.2% <small>vs</small> 25.1%', sm: true, what: 'Gross margin cannot cover operating costs, and cash never turns positive',
+      foot: 'Still eligible for 6 products. Gets a plan without a loan worth about VND 1.65B instead.' },
+    { id: 'S4', sme: 'SME1136', who: 'Garment factory, Hung Yen', scope: 'VPBank only', mine: true,
+      chip: ['ok', 'Borrow'], big: 'VND 3.89B', what: 'VPBank purchase order financing, before the 23 Dec fabric bill',
+      foot: 'Repaid by the signed order due 8 Mar 2027. Apply on 15 Dec instead and only VND 2B arrives in time.' },
+  ];
+  const css = getComputedStyle(document.documentElement);
+  const col = k => css.getPropertyValue(k).trim();
+  const W = 220, H = 92;
+  const chart = v => {
+    const lo = Math.min(...v), hi = Math.max(...v);
+    const x = i => 2 + i * (W - 4) / (v.length - 1);
+    const y = n => 6 + (hi - n) * (H - 14) / (hi - lo);
+    const p = v.map((n, i) => [x(i), y(n)]);
+    const d = p.map((q, i) => i ? `C${(p[i - 1][0] + q[0]) / 2},${p[i - 1][1]} ${(p[i - 1][0] + q[0]) / 2},${q[1]} ${q[0]},${q[1]}` : `M${q[0]},${q[1]}`).join('');
+    const z = y(0), m = v.indexOf(lo);
+    return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
+      <defs><clipPath id="c${lo}"><rect x="0" y="${z}" width="${W}" height="${H}"/></clipPath></defs>
+      <path d="${d} L${x(v.length - 1)},${z} L${x(0)},${z}Z" fill="${col('--danger-sub')}" clip-path="url(#c${lo})"/>
+      <line x1="0" x2="${W}" y1="${z}" y2="${z}" stroke="${col('--subtle')}" stroke-dasharray="3 3"/>
+      <path d="${d}" fill="none" stroke="${col('--ink')}" stroke-width="2.2" vector-effect="non-scaling-stroke"/>
+      <circle cx="${x(m)}" cy="${y(lo)}" r="4" fill="${col('--surface')}" stroke="${col('--danger')}" stroke-width="2.5"/></svg>`;
+  };
+  const tyb = n => (n / 1000).toFixed(2).replace('-', '−');
+  document.getElementById('row').innerHTML = cases.map(c => {
+    const v = window.CURVES[c.sme], lo = Math.min(...v);
+    return `<div class="card${c.mine ? ' mine' : ''}">
+      <div class="top"><span class="id">${c.id}${c.mine ? ' <small class="pick">our pick</small>' : ''}</span><span class="chip ${c.chip[0]}">${c.chip[1]}</span></div>
+      <div class="who"><b>${c.sme}</b> · ${c.scope}<br>${c.who}</div>
+      ${chart(v)}
+      <div class="low">Lowest ${tyb(lo)} tỷ, week ${v.indexOf(lo)} of 26</div>
+      <div class="big${c.sm ? ' sm' : ''}">${c.big}</div>
+      <div class="what">${c.what}</div>
+      <div class="foot">${c.foot}</div></div>`;
+  }).join('');
+}
+</script>
+</body></html>

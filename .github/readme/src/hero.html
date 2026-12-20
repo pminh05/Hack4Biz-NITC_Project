@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Hero</title>
+<link rel="stylesheet" href="base.css">
+<style>
+#art { width: 1000px; height: 520px; }
+.copy { position: absolute; left: 48px; top: 46px; width: 450px; display: flex; flex-direction: column; height: 428px; }
+.mark { display: flex; align-items: center; gap: 12px; }
+.mark svg { height: 28px; width: auto; color: var(--ink); }
+.mark .tag { font-size: 12px; font-weight: 600; color: var(--muted); border: 1px solid var(--border); padding: 3px 9px; border-radius: 999px; }
+h1 { font-family: Newsreader, Georgia, serif; font-weight: 400; font-size: 43px; line-height: 1.06; letter-spacing: -.5px; margin-top: 34px; }
+h1 i { font-weight: 300; }
+.lede { margin-top: 16px; font-size: 15.5px; line-height: 1.55; color: var(--muted); }
+.lede b { color: var(--ink); font-weight: 600; }
+.stats { margin-top: auto; display: flex; gap: 28px; border-top: 1px solid var(--border); padding-top: 16px; }
+.stats div { display: grid; gap: 4px; }
+.stats strong { font-family: Newsreader, Georgia, serif; font-weight: 400; font-size: 32px; line-height: 1; }
+.stats span { font-size: 12px; color: var(--muted); line-height: 1.3; max-width: 120px; }
+.panel { position: absolute; left: 510px; top: 22px; right: 22px; bottom: 22px; background: var(--iris-sub); border-radius: 28px; overflow: hidden; }
+.panel svg.chart { position: absolute; inset: 0; width: 100%; height: 100%; }
+.p1 { position: absolute; width: 210px; left: 252px; top: 240px; transform: rotate(-4deg); }
+.legend { position: absolute; left: 22px; top: 18px; font-size: 12px; color: var(--muted); display: grid; gap: 1px; }
+.legend b { color: var(--ink); font-weight: 600; font-size: 13px; }
+.bizziz { position: absolute; left: 22px; top: 398px; width: 60px; }
+.bubble { position: absolute; left: 90px; top: 380px; width: 150px; background: var(--raised); border-radius: 14px 14px 14px 4px; padding: 9px 11px; font-size: 12px; line-height: 1.38; box-shadow: 0 8px 20px var(--shadow); }
+.bubble b { display: block; font-size: 12.5px; }
+.ann { position: absolute; font-size: 11.5px; line-height: 1.3; color: var(--muted); white-space: nowrap; }
+.ann b { display: block; color: var(--ink); font-weight: 600; font-size: 12.5px; }
+.ann.neg b { color: var(--danger); }
+.ann.acc b { color: var(--accent-text); }
+</style></head>
+<body>
+<div id="art">
+  <div class="copy">
+    <div class="mark">
+      <svg id="wm" viewBox="0 0 92 30" aria-label="Biziness"></svg>
+      <span class="tag">Hack4Biz 2026 · Topic 1 · VPBank</span>
+    </div>
+    <h1>Know when to borrow.<br><i>Know when to wait.</i></h1>
+    <p class="lede">An AI working capital advisor for Vietnamese SMEs. It sees a cash gap weeks ahead, compares every way to cover it, <b>including not borrowing</b>, and a VPBank relationship manager reviews the advice before the customer sees it.</p>
+    <div class="stats">
+      <div><strong>26 wk</strong><span>cash forecast per customer</span></div>
+      <div><strong>50/50</strong><span>reference cash positions matched</span></div>
+      <div><strong>684/684</strong><span>product eligibility checks matched</span></div>
+    </div>
+  </div>
+  <div class="panel">
+    <svg class="chart" id="chart"></svg>
+    <div class="legend"><b>SME0009 · the next 26 weeks</b><span>Week-end balance from the case pack</span></div>
+    <div id="anns"></div>
+    <svg class="bizziz" viewBox="0 0 64 52" aria-label="Bizziz">
+      <rect x="11" y="3" width="30" height="20" rx="3" fill="#F4BF4F" transform="rotate(-8 26 13)"/>
+      <rect x="3" y="12" width="56" height="36" rx="9" fill="#23221F" stroke="#F7F5F0" stroke-opacity=".25"/>
+      <rect x="44" y="24" width="15" height="13" rx="5" fill="#45433F"/>
+      <circle cx="51" cy="30.5" r="2.6" fill="#F7F5F0"/>
+      <ellipse cx="20" cy="30" rx="3.4" ry="4.6" fill="#F7F5F0"/>
+      <ellipse cx="32" cy="30" rx="3.4" ry="4.6" fill="#F7F5F0"/>
+    </svg>
+    <div class="bubble"><b>Bizziz</b>A VND 4.96 billion gap, three weeks before it hits.</div>
+    <img class="phone p1" src="phones/cash-flow.png" alt="">
+  </div>
+</div>
+<script src="curves.js"></script><script src="wordmark.js"></script>
+<script>
+{
+  const dark = location.search.includes('dark');
+  if (dark) document.documentElement.classList.add('dark');
+  const ns = 'http://www.w3.org/2000/svg';
+  // Wordmark drawn from the brand SVG path, recoloured to the theme
+  const wm = document.getElementById('wm');
+  wm.innerHTML = window.WORDMARK || '';
+  const svg = document.getElementById('chart');
+  const W = 468, H = 476;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const v = window.CURVES.SME0009;
+  const lo = Math.min(...v), hi = Math.max(...v);
+  const top = 112, bot = 300;
+  const x = i => 24 + i * (W - 48) / (v.length - 1);
+  const y = n => top + (hi - n) * (bot - top) / (hi - lo);
+  const pts = v.map((n, i) => [x(i), y(n)]);
+  const line = pts.map((q, i) => {
+    if (!i) return `M${q[0]},${q[1]}`;
+    const a = pts[i - 1], c = (a[0] + q[0]) / 2;
+    return `C${c},${a[1]} ${c},${q[1]} ${q[0]},${q[1]}`;
+  }).join('');
+  const z = y(0), buf = y(346);
+  const css = getComputedStyle(document.documentElement);
+  const col = k => css.getPropertyValue(k).trim();
+  const a = 3, b = 21;
+  svg.innerHTML = `
+    <defs><clipPath id="below"><rect x="0" y="${z}" width="${W}" height="${H}"/></clipPath>
+    <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="${col('--danger-sub')}"/><line x1="0" y1="0" x2="0" y2="7" stroke="${col('--danger')}" stroke-opacity=".4" stroke-width="2"/></pattern></defs>
+    <path d="${line} L${x(v.length - 1)},${z} L${x(0)},${z}Z" fill="url(#hatch)" clip-path="url(#below)"/>
+    <line x1="0" x2="${W}" y1="${z}" y2="${z}" stroke="${col('--subtle')}" stroke-width="1"/>
+    <line x1="0" x2="${W}" y1="${buf}" y2="${buf}" stroke="${col('--info')}" stroke-width="1.5" stroke-dasharray="5 5"/>
+    <path d="M${x(a)},${buf} Q${(x(a) + x(b)) / 2},${buf - 70} ${x(b)},${buf}" fill="none" stroke="${col('--accent')}" stroke-width="6" stroke-linecap="round"/>
+    <path d="${line}" fill="none" stroke="${col('--ink')}" stroke-width="3" stroke-linejoin="round"/>
+    <circle cx="${x(0)}" cy="${y(v[0])}" r="5" fill="${col('--ink')}"/>
+    <circle cx="${x(4)}" cy="${y(v[4])}" r="7" fill="${col('--raised')}" stroke="${col('--danger')}" stroke-width="3.5"/>`;
+  const ann = [
+    [x(4) - 8, y(v[4]) + 14, 'neg', 'Lowest −4.96 tỷ', 'week of 24–30 Dec'],
+    [(x(a) + x(b)) / 2 - 62, buf - 74, 'acc', 'Cover 5.31 tỷ', 'shortfall + 346 tr buffer'],
+    [x(b) - 6, y(v[b]) - 40, '', 'Back above zero', 'from 22 Apr 2027'],
+  ];
+  document.getElementById('anns').innerHTML = ann.map(([l, t, c, h, s]) =>
+    `<div class="ann ${c}" style="left:${l}px;top:${t}px"><b>${h}</b>${s}</div>`).join('');
+}
+</script>
+</body></html>

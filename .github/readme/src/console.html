@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Console</title>
+<link rel="stylesheet" href="base.css">
+<style>
+#art { width: 1000px; height: 560px; }
+.win { position: absolute; background: var(--raised); border-radius: 14px; overflow: hidden; box-shadow: 0 30px 60px var(--shadow), 0 0 0 1px var(--border); }
+.bar { height: 30px; display: flex; align-items: center; gap: 7px; padding: 0 12px; background: var(--deep); border-bottom: 1px solid var(--border); }
+.bar i { width: 10px; height: 10px; border-radius: 50%; background: var(--border); }
+.bar span { margin-left: 14px; flex: 1; max-width: 380px; height: 18px; border-radius: 6px; background: var(--bg); font-size: 10.5px; color: var(--subtle); display: flex; align-items: center; padding: 0 10px; }
+.win img { display: block; width: 100%; }
+.back { left: 330px; top: 28px; width: 640px; }
+.front { left: 30px; top: 96px; width: 700px; }
+.note { position: absolute; left: 40px; top: 36px; width: 260px; display: grid; gap: 8px; }
+.note b { font-family: Newsreader, Georgia, serif; font-weight: 400; font-size: 30px; line-height: 1.05; }
+.note p { font-size: 13px; color: var(--muted); line-height: 1.45; }
+</style></head>
+<body>
+<div id="art">
+  <div class="win back"><div class="bar"><i></i><i></i><i></i><span>biziness · Portfolio</span></div><img src="../../../docs/output/assets/screens/d05/rm-portfolio.png" alt=""></div>
+  <div class="win front"><div class="bar"><i></i><i></i><i></i><span>biziness · Open case · Mr Minh</span></div><img src="../../../docs/output/assets/screens/d05/rm-review.png" alt=""></div>
+</div>
+<script>if (location.search.includes('dark')) document.documentElement.classList.add('dark');</script>
+</body></html>

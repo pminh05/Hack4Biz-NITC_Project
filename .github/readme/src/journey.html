@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Journey</title>
+<link rel="stylesheet" href="base.css">
+<style>
+#art { width: 1000px; padding: 62px 32px 30px; }
+.row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 22px; position: relative; }
+.step { display: grid; gap: 14px; align-content: start; position: relative; }
+.step img { height: 336px; width: auto; max-width: 100%; justify-self: center; object-fit: contain; }
+.step b { font-size: 14.5px; display: block; margin-bottom: 3px; }
+.step p { font-size: 12.5px; line-height: 1.42; color: var(--muted); }
+.who { font-size: 11.5px; font-weight: 600; color: var(--subtle); margin-bottom: 4px; display: block; }
+.gate { position: absolute; top: -26px; height: 360px; left: calc((100% - 88px) * 0.8 + 76px); width: 4px; border-left: 2px dashed var(--info); }
+.gate span { position: absolute; top: 0; left: 50%; transform: translate(-50%, -50%); background: var(--info); color: var(--bg); font-size: 12px; font-weight: 600; padding: 6px 10px; border-radius: 999px; white-space: nowrap; box-shadow: 0 6px 16px var(--shadow); }
+</style></head>
+<body>
+<div id="art">
+  <div class="row" id="row"></div>
+</div>
+<script>
+{
+  if (location.search.includes('dark')) document.documentElement.classList.add('dark');
+  const steps = [
+    ['welcome', 'Owner', 'Welcome', 'What Bizziz does, and a plain line: this is advice, not a lending decision.'],
+    ['consent', 'Owner', 'Consent first', 'Nothing is read until the owner allows the CIC check and the use of their data.'],
+    ['cash-flow', 'Owner and accountant', 'Facts, right away', 'The 26-week cash flow from the business’s own records, shortfall kept apart from the buffer.'],
+    ['waiting-for-review', 'Owner', 'Options wait', 'Products and amounts stay locked while a VPBank RM reviews the advice.'],
+    ['recommended-option', 'Owner, after review', 'Advice, reviewed', 'Amount, product, cost, arrival date and the named invoice that repays it.'],
+  ];
+  document.getElementById('row').innerHTML = steps.map(([f, who, h, p]) => `
+    <div class="step"><img class="phone" src="phones/${f}.png" alt="">
+      <div><span class="who">${who}</span><b>${h}</b><p>${p}</p></div></div>`).join('') +
+    '<div class="gate"><span>RM review</span></div>';
+}
+</script>
+</body></html>
