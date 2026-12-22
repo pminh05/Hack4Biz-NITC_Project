@@ -41,7 +41,7 @@ export async function businessCaseXlsx(bc: BusinessCase): Promise<Buffer> {
       if (new RegExp(BLANK.source).test(v)) cell.fill = BLANK_FILL;
     });
   }
-  input.columns.forEach((c, i) => (c.width = i === 0 ? 44 : i === 1 ? 10 : i < 5 ? 12 : 48));
+  input.columns.forEach((c, i) => (c.width = i === 0 ? 44 : i === 1 ? 14 : i < 5 ? 12 : 48));
   for (let r = 2; r <= bc.rows.length + 50; r++) input.getCell(`B${r}`).dataValidation = { type: 'list', allowBlank: true, formulae: [`"${KINDS.join(',')}"`] };
   const sumif = (kind: string, s: number) => `SUMIF('${IN}'!$B$2:$B$${LAST},"${kind}",'${IN}'!${col(2 + s)}$2:${col(2 + s)}$${LAST})`;
 
@@ -75,7 +75,7 @@ export async function businessCaseXlsx(bc: BusinessCase): Promise<Buffer> {
     out.getRow(r0 + 5).values = ['Lũy kế', f(`B${r0 + 4}`, y.cum[0]!)];
     for (let t = 1; t <= n; t++) {
       const c = col(1 + t);
-      out.getCell(`${c}${r0 + 2}`).value = f(`${sumif('OpEx', k)}*${c}$7`, y.opex[t]!);
+      out.getCell(`${c}${r0 + 2}`).value = f(`${sumif('OpEx', k)}*${c}$7+${sumif('OpEx cố định', k)}`, y.opex[t]!);
       out.getCell(`${c}${r0 + 3}`).value = f(`${sumif('Lợi ích', k)}*${c}$7`, y.benefit[t]!);
       out.getCell(`${c}${r0 + 4}`).value = f(`${c}${r0 + 3}-${c}${r0 + 2}`, y.net[t]!);
       out.getCell(`${c}${r0 + 5}`).value = f(`${col(t)}${r0 + 5}+${c}${r0 + 4}`, y.cum[t]!);

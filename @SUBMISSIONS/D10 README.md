@@ -47,7 +47,7 @@ Biziness answers the five questions of the brief for one decision: a working cap
 
 SMEs that make to order can be profitable and still run out of cash: they pay for materials, labour and subcontracting weeks before their customers pay. In the competition's synthetic dataset (not market data), **567 of 613** make-to-order manufacturers fall below zero within 26 weeks. **303** of them qualify for a product backed by their own transactions, such as order financing or factoring, and **none of those 303** qualifies for a collateral loan. Banks tend to offer the collateral loan first.
 
-Biziness focuses on **textile and garment SMEs** and on the **VPBank relationship manager** who advises them. The same rules serve packaging, machinery, food processing, and wood and furniture makers. The segment and its evidence are in [docs/2. PROBLEMS.md](docs/2.%20PROBLEMS.md) and the [BRD](docs/output/D02.%20BRD.md).
+Biziness is built for the **owner of a textile and garment SME**, working with the accountant. The **VPBank relationship manager** is the reviewer who checks every piece of advice before the owner sees it. The same rules serve packaging, machinery, food processing, and wood and furniture makers. The segment and its evidence are in [docs/2. PROBLEMS.md](docs/2.%20PROBLEMS.md) and the [BRD](docs/output/D02.%20BRD.md).
 
 ## The owner's journey
 

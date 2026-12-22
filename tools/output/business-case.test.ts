@@ -23,6 +23,11 @@ describe('Appendix B model', () => {
     expect(r.roi).toBeCloseTo(3375 / 2025, 9);
     expect(r.payback).toBeCloseTo(12 + (12 * 1110) / 1725, 9); // cumulative turns positive in year 2
   });
+  it('charges fixed OpEx in full every year, whatever the adoption', () => {
+    const r = compute(1800, 150, 3600, s, 400);
+    expect(r.years.opex).toEqual([0, 430, 475, 520]);
+    expect([r.opex, r.benefit]).toEqual([1425, 5400]);
+  });
   it('never pays back when benefit does not exceed OpEx', () => {
     expect(compute(100, 50, 50, s).payback).toBeNull();
     expect(compute(0, 0, 0, s)).toMatchObject({ roi: null, payback: 0 });

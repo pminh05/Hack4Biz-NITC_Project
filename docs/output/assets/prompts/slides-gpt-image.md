@@ -1,318 +1,385 @@
-# D01 - Image prompts for GPT Image (10 slides)
+# D01 - 10 prompt tạo ảnh slide bằng ChatGPT
 
-One prompt per slide. Each prompt is complete on its own: the brand, the frame and the slide copy are all inside it, so paste one prompt into one image request and you get one finished slide.
+Mỗi khối dưới đây là một prompt hoàn chỉnh cho một slide. Nội dung lấy từ [D01. SLIDES.md](../../D01.%20SLIDES.md); số tiền lấy từ [BUSINESS_CASE.md](../../BUSINESS_CASE.md) và BRD mục D5.
 
-## Before you start
-1. Replace the two placeholders: `<TEAM NAME>` (slide 1) and `<VIDEO LINK>` (slide 10). Everything else is final copy from `D01. SLIDES.md`.
-2. Attach the two logos to every request, from `assets/brand/`: `biziness-wordmark-ink.png` and `hack4biz-vpbank.png`. The model cannot redraw them faithfully. If you cannot attach them, the prompt tells the model to leave both spots empty, and you place the logos afterwards.
-3. Settings: the newest GPT Image model, quality "high", 16:9 if offered (otherwise the widest size, then crop to 16:9). One slide per request.
-4. Stay in one conversation. After slide 1 is good, attach it to the next requests as a style reference and add: "Match the style, frame and type of the attached slide."
-5. Check every string against the quotes. If one word is wrong, ask for an edit of that word only ("change only the text X to Y, keep everything else") instead of regenerating the slide.
+## Cách làm
 
-Source of every number and sentence: `D01. SLIDES.md`. The market figures and their sources are from D02 section A1.
+1. Mở một cuộc trò chuyện mới. Mỗi lần chỉ tạo một slide.
+2. Đính kèm vào mỗi prompt: hai logo (`../brand/biziness-wordmark-ink.png`, `../brand/hack4biz-vpbank.png`) và ảnh tham chiếu ghi ở từng slide, trong thư mục `style-reference/`. Ảnh tham chiếu là slide cũ, để giữ đúng nhận diện.
+3. Dán prompt. Nếu sai chữ, đừng tạo lại từ đầu. Nhắn: `Change only the text "X" to "Y". Keep everything else.`
+4. So từng con số với prompt, kỹ nhất là slide 6, 9 và 10.
+5. Slide 5 có bốn khung trắng để trống. Ảnh app thật đặt vào sau, vì ChatGPT vẽ lại giao diện sẽ sai chữ: `cash-flow.png`, `waiting-for-review.png`, `recommended-option.png`, `do-not-borrow.png` trong `.github/readme/src/phones/`.
+6. Lưu ảnh thành `slide-01.png` đến `slide-10.png`.
 
----
+## Slide 1 - What Biziness is
 
-## Slide 1 - Title
+Ảnh tham chiếu: `ref-01-cover.jpg`
 
 ```text
-Create ONE finished presentation slide as a single image, 16:9 landscape (1920x1080, or the closest 16:9 size supported). Everything on the slide - headline, text, diagrams, numbers, icons - must be drawn inside this one image. No placeholder text, no lorem ipsum, no watermark.
+Create ONE finished presentation slide as a single image, 16:9 landscape, 2560x1440 (or the largest 16:9 size available).
 
-TEXT RULE: render every string in quotation marks exactly as written, letter by letter: no rewording, no translation, no added or dropped words, no invented numbers. Language is English only. Text inside quotation marks is copy; text outside quotation marks is an instruction and must NOT appear on the slide.
+PURPOSE: judges read this slide on their own, without a presenter. Clear information comes first; decoration comes second.
 
-BRAND "Biziness" - calm, editorial, trustworthy banking-fintech. Not flashy.
-- Canvas: warm off-white #FAF9F6. Body text ink #23221F. Secondary text #625E57. Hairlines #D2CDC3 (1 px).
-- Primary accent: Iris purple #6043D4, with a soft tint #ECE9FB for panels. One tiny saffron dot #F4BF4F may be used at most once. Stat numbers may use terracotta #B5532F.
-- Diagram role colours: person = sand fill #FBF0D6, text #8A5A00. Rules engine / code = green fill #E6F0E7, border #2F7A4B. AI = iris tint #ECE9FB, border #6043D4. Mandatory review gate = blue fill #E5EBF3, border #3E6496 (thicker border). System / data = grey fill #ECE9E3, border #837F78.
-- Type: headlines in an elegant serif (Newsreader / Cambria style), colour Iris #6043D4. Body in a clean humanist sans (Arial / Inter style). Numbers, tags and page counter in a monospace font.
-- Look: flat vector, thin lines, 8-12 px rounded corners, generous white space, strong hierarchy, left-aligned. No gradients, no drop shadows, no 3D, no glossy effects, no stock photos, no people or faces, no clip-art.
+TEXT RULE: render every string in quotation marks exactly as written, letter by letter. No rewording, no added or missing words, no invented numbers, no extra captions. English only. Text outside quotation marks is an instruction and must NOT appear on the slide. All text must be sharp and readable at normal size.
 
-FRAME (identical on every slide): safe margin 6% on all sides. Top-left: the Biziness logo. Top-right: the Hack4Biz x VPBank logo. A 1 px hairline #D2CDC3 just below them, full width inside the margins. Bottom-right: page counter in small monospace #625E57. The headline sits under the hairline.
-LOGOS: if the two logo images are attached, place them unaltered, about 0.22 in tall on a 7.5 in slide. If no image is attached, leave those two spots EMPTY - do not draw, invent or type any logo or brand name there.
+STYLE: match the attached reference slides of the same deck exactly.
+- Header band: full width, top 10% of the slide, colour #EAE5DF, with a thin terracotta line #AA5433 under it. Top-left: the attached Biziness wordmark, unaltered. Top-right: the attached HACK4BIZ and VPBank logos, unaltered. If the logos are not attached, leave both spots empty.
+- Canvas: warm paper canvas #F0ECE6 with a very subtle paper texture.
+- Headline: large high-contrast editorial serif, near-black ink #1E1A17, left-aligned, with only the marked words in italic.
+- Body: clean humanist sans. Labels, step numbers and source lines: small monospace.
+- Accents: iris purple #4B2BC4, terracotta #B8593F for key figures, saffron #E9A820 only as a real yarn thread.
+- Materials: photographed fabric with frayed or pinking-cut edges, cut paper, felt, one saffron yarn. Soft natural light. Keep them at the edges; they never sit behind text.
+- Mascot: a rounded wallet with two vertical slit eyes and a clasp with one dot. Use it only where the slide asks for it.
+- Thin grey hairlines separate rows and columns. Generous margins of 4%. No page number, no gradients, no glossy 3D, no stock icons, no watermark.
 
-SLIDE 1 OF 10 - TITLE
-PAGE COUNTER: "1 / 10".
-LAYOUT: title slide, large and airy. Left 60%: text. Right 40%: a quiet illustration.
-- Small saffron dot, then a small monospace overline: "D01 - PROJECT OVERVIEW".
-- Headline, large serif Iris, up to 3 lines: "Biziness: know when to borrow, know when to wait".
-- Two short lines of body text underneath, 22 px, ink colour, each with a small Iris bullet:
-  "An AI working capital advisor for textile and garment SMEs and their VPBank relationship managers"
-  "The relationship manager reviews every piece of advice before the customer sees it"
-- Small monospace footer, muted: "<TEAM NAME> - Hack4Biz 2026 - AI Working Capital Financing Agent" and below it "biziness-six.vercel.app".
-ILLUSTRATION (right, no text): a minimal flat line chart, a cash line that falls below a dashed zero line and then rises again; the dip area under the zero line tinted Iris #ECE9FB; a thin Iris arc like a small bridge over the dip. Nothing else.
+SLIDE 1 OF 10
+HEADLINE (3 lines, italic on the last three words): "Biziness tells SME owners when to borrow, and when not to"
+SUBHEAD (sans, under the headline): "An AI working capital advisor for textile and garment SMEs. It forecasts 26 weeks of cash, compares financing options and says whether to borrow at all."
+LOWER LEFT: three short rows separated by hairlines. Left column is a small monospace iris label, right column is sans text.
+- "PRIMARY USER" | "SME owner, with the accountant"
+- "REVIEWER" | "VPBank relationship manager (RM)"
+- "STATUS" | "Working MVP: biziness-six.vercel.app"
+BOTTOM SOURCE LINE: "Hack4Biz 2026 · Topic 1: AI Working Capital Financing Agent"
+RIGHT 40%: the dark wallet mascot standing on three stacked fabric swatches (cream, lilac, iris) with pinking-cut edges, one saffron thread running from the clasp. Same scene as the reference cover.
 ```
 
-## Slide 2 - The problem
+## Slide 2 - Problem
+
+Ảnh tham chiếu: `ref-02-figures.jpg`
 
 ```text
-Create ONE finished presentation slide as a single image, 16:9 landscape (1920x1080, or the closest 16:9 size supported). Everything on the slide - headline, text, diagrams, numbers, icons - must be drawn inside this one image. No placeholder text, no lorem ipsum, no watermark.
+Create ONE finished presentation slide as a single image, 16:9 landscape, 2560x1440 (or the largest 16:9 size available).
 
-TEXT RULE: render every string in quotation marks exactly as written, letter by letter: no rewording, no translation, no added or dropped words, no invented numbers. Language is English only. Text inside quotation marks is copy; text outside quotation marks is an instruction and must NOT appear on the slide.
+PURPOSE: judges read this slide on their own, without a presenter. Clear information comes first; decoration comes second.
 
-BRAND "Biziness" - calm, editorial, trustworthy banking-fintech. Not flashy.
-- Canvas: warm off-white #FAF9F6. Body text ink #23221F. Secondary text #625E57. Hairlines #D2CDC3 (1 px).
-- Primary accent: Iris purple #6043D4, with a soft tint #ECE9FB for panels. One tiny saffron dot #F4BF4F may be used at most once. Stat numbers may use terracotta #B5532F.
-- Diagram role colours: person = sand fill #FBF0D6, text #8A5A00. Rules engine / code = green fill #E6F0E7, border #2F7A4B. AI = iris tint #ECE9FB, border #6043D4. Mandatory review gate = blue fill #E5EBF3, border #3E6496 (thicker border). System / data = grey fill #ECE9E3, border #837F78.
-- Type: headlines in an elegant serif (Newsreader / Cambria style), colour Iris #6043D4. Body in a clean humanist sans (Arial / Inter style). Numbers, tags and page counter in a monospace font.
-- Look: flat vector, thin lines, 8-12 px rounded corners, generous white space, strong hierarchy, left-aligned. No gradients, no drop shadows, no 3D, no glossy effects, no stock photos, no people or faces, no clip-art.
+TEXT RULE: render every string in quotation marks exactly as written, letter by letter. No rewording, no added or missing words, no invented numbers, no extra captions. English only. Text outside quotation marks is an instruction and must NOT appear on the slide. All text must be sharp and readable at normal size.
 
-FRAME (identical on every slide): safe margin 6% on all sides. Top-left: the Biziness logo. Top-right: the Hack4Biz x VPBank logo. A 1 px hairline #D2CDC3 just below them, full width inside the margins. Bottom-right: page counter in small monospace #625E57. The headline sits under the hairline.
-LOGOS: if the two logo images are attached, place them unaltered, about 0.22 in tall on a 7.5 in slide. If no image is attached, leave those two spots EMPTY - do not draw, invent or type any logo or brand name there.
+STYLE: match the attached reference slides of the same deck exactly.
+- Header band: full width, top 10% of the slide, colour #EAE5DF, with a thin terracotta line #AA5433 under it. Top-left: the attached Biziness wordmark, unaltered. Top-right: the attached HACK4BIZ and VPBank logos, unaltered. If the logos are not attached, leave both spots empty.
+- Canvas: warm paper canvas #F0ECE6 with a very subtle paper texture.
+- Headline: large high-contrast editorial serif, near-black ink #1E1A17, left-aligned, with only the marked words in italic.
+- Body: clean humanist sans. Labels, step numbers and source lines: small monospace.
+- Accents: iris purple #4B2BC4, terracotta #B8593F for key figures, saffron #E9A820 only as a real yarn thread.
+- Materials: photographed fabric with frayed or pinking-cut edges, cut paper, felt, one saffron yarn. Soft natural light. Keep them at the edges; they never sit behind text.
+- Mascot: a rounded wallet with two vertical slit eyes and a clasp with one dot. Use it only where the slide asks for it.
+- Thin grey hairlines separate rows and columns. Generous margins of 4%. No page number, no gradients, no glossy 3D, no stock icons, no watermark.
 
-SLIDE 2 OF 10 - THE PROBLEM
-PAGE COUNTER: "2 / 10".
-HEADLINE: "The problem: profitable on paper, short of cash".
-SUB-LINE (body, 22 px): "A business can have orders and profit, yet run out of cash before its customers pay".
-MAIN: a row of four equal stat cards (white fill, hairline border). In each card: a huge number in terracotta serif/mono, a one-line description in ink, and a tiny source line in muted mono. Exactly this content:
-1. "34%" - "of B2B invoices in textiles and clothing are overdue" - source "Atradius, Payment Practices Barometer, Vietnam 2025"
-2. "46%" - "of Vietnamese SMEs struggle to plan their cash flow" - source "OECD Economic Surveys: Viet Nam 2025; IFC"
-3. "30-60 days" - "suppliers typically wait to be paid after delivery" - source "IFC, Viet Nam Supply Chain Finance Program, 17 Mar 2025"
-4. "66.3%" - "of businesses find bank loan applications inconvenient" - source "Vietnam Business Insight Survey, H1 2023"
-BELOW the cards, an Iris-tint #ECE9FB banner with a small label "In the competition dataset (synthetic, not market data)" and the text: "567 of 613 make-to-order manufacturers fall below zero within 26 weeks. 303 of them qualify for a transaction-based product, and none of those 303 for a collateral loan".
+SLIDE 2 OF 10
+HEADLINE (one or two lines, italic on "too late"): "SMEs find the cash gap too late to choose well"
+TOP ROW: four equal columns separated by vertical hairlines. Each has a very large serif figure and two or three lines of sans text. The first figure is terracotta, the others ink.
+- "34%" | "of B2B invoices in textiles and clothing are overdue" | small monospace: "Atradius 2025"
+- "40+ days" | "average payment terms in the same sector" | "Atradius 2025"
+- "46%" | "of businesses struggle to plan cash flow because of customer payment risk" | "Atradius 2026"
+- "66.3%" | "of businesses find bank loan procedures inconvenient" | "VCCI 2023"
+BOTTOM ROW: monospace label "WHAT THIS MEANS FOR THE OWNER", then three columns, each with a serif title and one sans sentence.
+- "Late warning" | "The gap shows up only when a bill is almost due."
+- "Hard to compare" | "Cost, arrival date and conditions sit in different places."
+- "Wrong loan" | "Some owners borrow to cover losses, not a timing gap."
+BOTTOM SOURCE LINE: "Sources: Atradius Vietnam 2025 (textiles) and 2026 (304 firms, all sectors); VCCI survey, 27 September 2023 (400 firms, all sizes)."
+DECORATION: a narrow strip of frayed terracotta fabric at the right edge with one loose saffron thread. Small, away from the text.
 ```
 
-## Slide 3 - Who it serves
+## Slide 3 - Target user and solution
+
+Ảnh tham chiếu: `ref-03-photo-table.jpg`
 
 ```text
-Create ONE finished presentation slide as a single image, 16:9 landscape (1920x1080, or the closest 16:9 size supported). Everything on the slide - headline, text, diagrams, numbers, icons - must be drawn inside this one image. No placeholder text, no lorem ipsum, no watermark.
+Create ONE finished presentation slide as a single image, 16:9 landscape, 2560x1440 (or the largest 16:9 size available).
 
-TEXT RULE: render every string in quotation marks exactly as written, letter by letter: no rewording, no translation, no added or dropped words, no invented numbers. Language is English only. Text inside quotation marks is copy; text outside quotation marks is an instruction and must NOT appear on the slide.
+PURPOSE: judges read this slide on their own, without a presenter. Clear information comes first; decoration comes second.
 
-BRAND "Biziness" - calm, editorial, trustworthy banking-fintech. Not flashy.
-- Canvas: warm off-white #FAF9F6. Body text ink #23221F. Secondary text #625E57. Hairlines #D2CDC3 (1 px).
-- Primary accent: Iris purple #6043D4, with a soft tint #ECE9FB for panels. One tiny saffron dot #F4BF4F may be used at most once. Stat numbers may use terracotta #B5532F.
-- Diagram role colours: person = sand fill #FBF0D6, text #8A5A00. Rules engine / code = green fill #E6F0E7, border #2F7A4B. AI = iris tint #ECE9FB, border #6043D4. Mandatory review gate = blue fill #E5EBF3, border #3E6496 (thicker border). System / data = grey fill #ECE9E3, border #837F78.
-- Type: headlines in an elegant serif (Newsreader / Cambria style), colour Iris #6043D4. Body in a clean humanist sans (Arial / Inter style). Numbers, tags and page counter in a monospace font.
-- Look: flat vector, thin lines, 8-12 px rounded corners, generous white space, strong hierarchy, left-aligned. No gradients, no drop shadows, no 3D, no glossy effects, no stock photos, no people or faces, no clip-art.
+TEXT RULE: render every string in quotation marks exactly as written, letter by letter. No rewording, no added or missing words, no invented numbers, no extra captions. English only. Text outside quotation marks is an instruction and must NOT appear on the slide. All text must be sharp and readable at normal size.
 
-FRAME (identical on every slide): safe margin 6% on all sides. Top-left: the Biziness logo. Top-right: the Hack4Biz x VPBank logo. A 1 px hairline #D2CDC3 just below them, full width inside the margins. Bottom-right: page counter in small monospace #625E57. The headline sits under the hairline.
-LOGOS: if the two logo images are attached, place them unaltered, about 0.22 in tall on a 7.5 in slide. If no image is attached, leave those two spots EMPTY - do not draw, invent or type any logo or brand name there.
+STYLE: match the attached reference slides of the same deck exactly.
+- Header band: full width, top 10% of the slide, colour #EAE5DF, with a thin terracotta line #AA5433 under it. Top-left: the attached Biziness wordmark, unaltered. Top-right: the attached HACK4BIZ and VPBank logos, unaltered. If the logos are not attached, leave both spots empty.
+- Canvas: warm paper canvas #F0ECE6 with a very subtle paper texture.
+- Headline: large high-contrast editorial serif, near-black ink #1E1A17, left-aligned, with only the marked words in italic.
+- Body: clean humanist sans. Labels, step numbers and source lines: small monospace.
+- Accents: iris purple #4B2BC4, terracotta #B8593F for key figures, saffron #E9A820 only as a real yarn thread.
+- Materials: photographed fabric with frayed or pinking-cut edges, cut paper, felt, one saffron yarn. Soft natural light. Keep them at the edges; they never sit behind text.
+- Mascot: a rounded wallet with two vertical slit eyes and a clasp with one dot. Use it only where the slide asks for it.
+- Thin grey hairlines separate rows and columns. Generous margins of 4%. No page number, no gradients, no glossy 3D, no stock icons, no watermark.
 
-SLIDE 3 OF 10 - WHO IT SERVES
-PAGE COUNTER: "3 / 10".
-HEADLINE: "Who it serves".
-LAYOUT: two columns.
-LEFT column (55%), three stacked blocks, each with a bold lead-in and one regular sentence:
-  "Primary user" - "the VPBank relationship manager (RM) who advises SME clients"
-  "Focus segment" - "textile and garment SMEs. They pay for fabric, labour and subcontracting up front and are paid weeks after delivery, so they run short even with a full order book"
-  "Same rules, wider reach" - "other make-to-order manufacturers, such as packaging, machinery, food processing, and wood and furniture"
-RIGHT column (45%): a panel titled "Four roles in the app" with four stacked role cards, each with a small flat line icon on the left:
-  "Owner" - "gives consent" (sand card)
-  "Accountant" - "checks the figures" (sand card)
-  "RM" - "reviews the advice" (blue card #E5EBF3, thicker border)
-  "Operations" - "tunes the parameters and audits every run" (grey card)
-Icons are simple abstract line icons (person outline, calculator, check-shield, sliders). No faces.
+SLIDE 3 OF 10
+HEADLINE (one or two lines, italic on "SME owner"): "Five answers for the SME owner, reviewed by the bank"
+LEFT 36%: a documentary photo in a Vietnamese garment workshop: the owner, a woman in a cream shirt, and her accountant, a woman in a brown shirt, look at papers together at a table with fabric. Natural window light. No phones, no text in the photo.
+UNDER THE PHOTO: three small rows with hairlines, monospace label and sans text.
+- "PRIMARY USER" | "SME owner and accountant" (this row has an iris purple background with white text)
+- "REVIEWER" | "Bank relationship manager"
+- "SPONSOR" | "VPBank"
+RIGHT 60%: a two-column table with hairlines. Column headers in small monospace: "THE OWNER ASKS" and "BIZINESS ANSWERS". The questions are in serif, the answers in sans.
+- "Will cash run short?" | "A 26-week cash flow forecast"
+- "When, how much, how long?" | "First short week, amount, number of weeks"
+- "Which options fit?" | "Cost, arrival date and conditions, side by side"
+- "Should we borrow at all?" | "Yes, partly, or not now, with the reasons"
+- "What do we prepare?" | "Document checklist and latest filing date"
+BOTTOM LINE (sans): "Textile and garment SMEs come first: they pay for fabric and labour weeks before customers pay."
 ```
 
-## Slide 4 - The solution
+## Slide 4 - Workflow
+
+Ảnh tham chiếu: `ref-04-steps.jpg`
 
 ```text
-Create ONE finished presentation slide as a single image, 16:9 landscape (1920x1080, or the closest 16:9 size supported). Everything on the slide - headline, text, diagrams, numbers, icons - must be drawn inside this one image. No placeholder text, no lorem ipsum, no watermark.
+Create ONE finished presentation slide as a single image, 16:9 landscape, 2560x1440 (or the largest 16:9 size available).
 
-TEXT RULE: render every string in quotation marks exactly as written, letter by letter: no rewording, no translation, no added or dropped words, no invented numbers. Language is English only. Text inside quotation marks is copy; text outside quotation marks is an instruction and must NOT appear on the slide.
+PURPOSE: judges read this slide on their own, without a presenter. Clear information comes first; decoration comes second.
 
-BRAND "Biziness" - calm, editorial, trustworthy banking-fintech. Not flashy.
-- Canvas: warm off-white #FAF9F6. Body text ink #23221F. Secondary text #625E57. Hairlines #D2CDC3 (1 px).
-- Primary accent: Iris purple #6043D4, with a soft tint #ECE9FB for panels. One tiny saffron dot #F4BF4F may be used at most once. Stat numbers may use terracotta #B5532F.
-- Diagram role colours: person = sand fill #FBF0D6, text #8A5A00. Rules engine / code = green fill #E6F0E7, border #2F7A4B. AI = iris tint #ECE9FB, border #6043D4. Mandatory review gate = blue fill #E5EBF3, border #3E6496 (thicker border). System / data = grey fill #ECE9E3, border #837F78.
-- Type: headlines in an elegant serif (Newsreader / Cambria style), colour Iris #6043D4. Body in a clean humanist sans (Arial / Inter style). Numbers, tags and page counter in a monospace font.
-- Look: flat vector, thin lines, 8-12 px rounded corners, generous white space, strong hierarchy, left-aligned. No gradients, no drop shadows, no 3D, no glossy effects, no stock photos, no people or faces, no clip-art.
+TEXT RULE: render every string in quotation marks exactly as written, letter by letter. No rewording, no added or missing words, no invented numbers, no extra captions. English only. Text outside quotation marks is an instruction and must NOT appear on the slide. All text must be sharp and readable at normal size.
 
-FRAME (identical on every slide): safe margin 6% on all sides. Top-left: the Biziness logo. Top-right: the Hack4Biz x VPBank logo. A 1 px hairline #D2CDC3 just below them, full width inside the margins. Bottom-right: page counter in small monospace #625E57. The headline sits under the hairline.
-LOGOS: if the two logo images are attached, place them unaltered, about 0.22 in tall on a 7.5 in slide. If no image is attached, leave those two spots EMPTY - do not draw, invent or type any logo or brand name there.
+STYLE: match the attached reference slides of the same deck exactly.
+- Header band: full width, top 10% of the slide, colour #EAE5DF, with a thin terracotta line #AA5433 under it. Top-left: the attached Biziness wordmark, unaltered. Top-right: the attached HACK4BIZ and VPBank logos, unaltered. If the logos are not attached, leave both spots empty.
+- Canvas: warm paper canvas #F0ECE6 with a very subtle paper texture.
+- Headline: large high-contrast editorial serif, near-black ink #1E1A17, left-aligned, with only the marked words in italic.
+- Body: clean humanist sans. Labels, step numbers and source lines: small monospace.
+- Accents: iris purple #4B2BC4, terracotta #B8593F for key figures, saffron #E9A820 only as a real yarn thread.
+- Materials: photographed fabric with frayed or pinking-cut edges, cut paper, felt, one saffron yarn. Soft natural light. Keep them at the edges; they never sit behind text.
+- Mascot: a rounded wallet with two vertical slit eyes and a clasp with one dot. Use it only where the slide asks for it.
+- Thin grey hairlines separate rows and columns. Generous margins of 4%. No page number, no gradients, no glossy 3D, no stock icons, no watermark.
 
-SLIDE 4 OF 10 - THE SOLUTION
-PAGE COUNTER: "4 / 10".
-HEADLINE: "The solution: one working capital decision, end to end".
-LEFT (38%): two short body lines with Iris bullets:
-  "Answers: is there a gap, when, how much, which option, borrow or not"
-  "Code computes every figure; the LLM explains and never invents one"
-RIGHT (62%): two flat app-screen mockups side by side, each inside a thin rounded browser-style frame, with a one-line caption under each.
-  Mockup 1 - a 26-week cash flow line chart in Iris with the lowest week marked by a small saffron dot and a labelled band "Recommended cash buffer". Caption: "Customer - Cash flow: 26 weeks ahead, as soon as the analysis is done".
-  Mockup 2 - three stacked option cards, one highlighted with an Iris border; each card shows four tiny labelled fields "Amount", "Cost", "Arrival date", "Repaid by" with abstract grey bars instead of values. Caption: "Customer - Options: shown after the RM's review".
-Do not invent numbers or product names inside the mockups; use grey placeholder bars for values.
+SLIDE 4 OF 10
+HEADLINE (italic on "six steps"): "From consent to decision in six steps"
+MAIN AREA: a process diagram with two horizontal lanes.
+LANE 1, tall and dominant (75% of the height), thick iris border, lane label on the left in white on iris: "SME OWNER AND ACCOUNTANT · PRIMARY USER". It holds five cards in order from left to right, joined by arrows:
+- "1" "Give consent" / "Owner allows access to accounts, invoices and CIC" / tag "HUMAN"
+- "2" "Check the figures" / "Accountant confirms seven figures" / tag "HUMAN"
+- "3" "See 26 weeks of cash" / "Shown to the owner at once" / tag "AI + RULES"
+- "4" "Compare options" / "Tests cost, timing and whether to borrow" / tag "AI + RULES"
+- "6" "Decide" / "A plan without a loan, or the best-fit financing" / tag "HUMAN"
+LANE 2, short, thin grey border, lane label "BANK RM · REVIEWER". It holds one card placed under the space between cards 4 and 6:
+- "5" "Review the advice" / "Send it, or return it with a reason" / tag "HUMAN REVIEW, MANDATORY"
+ARROWS: 1 to 2 to 3 to 4 in lane 1. From card 4 down to card 5. From card 5 up to card 6. There is NO direct arrow from 4 to 6.
+CARD COLOURS: "AI + RULES" cards are iris purple with white text; "HUMAN" cards are cream paper; card 5 is cream with a thick terracotta border.
+BOTTOM: two columns with a vertical hairline.
+- "TODAY" | "Figures gathered by hand, the gap found late, options searched one by one."
+- "WITH BIZINESS" | "The owner decides weeks before the bill is due."
+BOTTOM SOURCE LINE: "Credit appraisal, approval and disbursement stay with the bank, outside the MVP."
 ```
 
-## Slide 5 - How it works
+## Slide 5 - MVP screens (leave the frames empty)
+
+Ảnh tham chiếu: `ref-03-photo-table.jpg`
 
 ```text
-Create ONE finished presentation slide as a single image, 16:9 landscape (1920x1080, or the closest 16:9 size supported). Everything on the slide - headline, text, diagrams, numbers, icons - must be drawn inside this one image. No placeholder text, no lorem ipsum, no watermark.
+Create ONE finished presentation slide as a single image, 16:9 landscape, 2560x1440 (or the largest 16:9 size available).
 
-TEXT RULE: render every string in quotation marks exactly as written, letter by letter: no rewording, no translation, no added or dropped words, no invented numbers. Language is English only. Text inside quotation marks is copy; text outside quotation marks is an instruction and must NOT appear on the slide.
+PURPOSE: judges read this slide on their own, without a presenter. Clear information comes first; decoration comes second.
 
-BRAND "Biziness" - calm, editorial, trustworthy banking-fintech. Not flashy.
-- Canvas: warm off-white #FAF9F6. Body text ink #23221F. Secondary text #625E57. Hairlines #D2CDC3 (1 px).
-- Primary accent: Iris purple #6043D4, with a soft tint #ECE9FB for panels. One tiny saffron dot #F4BF4F may be used at most once. Stat numbers may use terracotta #B5532F.
-- Diagram role colours: person = sand fill #FBF0D6, text #8A5A00. Rules engine / code = green fill #E6F0E7, border #2F7A4B. AI = iris tint #ECE9FB, border #6043D4. Mandatory review gate = blue fill #E5EBF3, border #3E6496 (thicker border). System / data = grey fill #ECE9E3, border #837F78.
-- Type: headlines in an elegant serif (Newsreader / Cambria style), colour Iris #6043D4. Body in a clean humanist sans (Arial / Inter style). Numbers, tags and page counter in a monospace font.
-- Look: flat vector, thin lines, 8-12 px rounded corners, generous white space, strong hierarchy, left-aligned. No gradients, no drop shadows, no 3D, no glossy effects, no stock photos, no people or faces, no clip-art.
+TEXT RULE: render every string in quotation marks exactly as written, letter by letter. No rewording, no added or missing words, no invented numbers, no extra captions. English only. Text outside quotation marks is an instruction and must NOT appear on the slide. All text must be sharp and readable at normal size.
 
-FRAME (identical on every slide): safe margin 6% on all sides. Top-left: the Biziness logo. Top-right: the Hack4Biz x VPBank logo. A 1 px hairline #D2CDC3 just below them, full width inside the margins. Bottom-right: page counter in small monospace #625E57. The headline sits under the hairline.
-LOGOS: if the two logo images are attached, place them unaltered, about 0.22 in tall on a 7.5 in slide. If no image is attached, leave those two spots EMPTY - do not draw, invent or type any logo or brand name there.
+STYLE: match the attached reference slides of the same deck exactly.
+- Header band: full width, top 10% of the slide, colour #EAE5DF, with a thin terracotta line #AA5433 under it. Top-left: the attached Biziness wordmark, unaltered. Top-right: the attached HACK4BIZ and VPBank logos, unaltered. If the logos are not attached, leave both spots empty.
+- Canvas: warm paper canvas #F0ECE6 with a very subtle paper texture.
+- Headline: large high-contrast editorial serif, near-black ink #1E1A17, left-aligned, with only the marked words in italic.
+- Body: clean humanist sans. Labels, step numbers and source lines: small monospace.
+- Accents: iris purple #4B2BC4, terracotta #B8593F for key figures, saffron #E9A820 only as a real yarn thread.
+- Materials: photographed fabric with frayed or pinking-cut edges, cut paper, felt, one saffron yarn. Soft natural light. Keep them at the edges; they never sit behind text.
+- Mascot: a rounded wallet with two vertical slit eyes and a clasp with one dot. Use it only where the slide asks for it.
+- Thin grey hairlines separate rows and columns. Generous margins of 4%. No page number, no gradients, no glossy 3D, no stock icons, no watermark.
 
-SLIDE 5 OF 10 - HOW IT WORKS
-PAGE COUNTER: "5 / 10".
-HEADLINE: "How it works: four roles, ten steps".
-DIAGRAM (flat flow, left to right, thin arrows, fills per the role colours). Six boxes in one row, each with a tiny monospace step tag above, a bold name, and one line of description:
-1. step tag "Step 1" - "Owner" - "Consents to the CIC check and data use" (sand)
-2. step tag "Before the run" - "Accountant" - "Checks the 7 input figures and starts the run" (sand)
-3. step tag "Steps 2-9" - "Rules engine" - "Forecast, product conditions, ranking, should-borrow gate" (green)
-4. step tag "Steps 3 and 9" - "Bizziz" - "Explains the results and drafts the advice" (iris tint)
-5. step tag "Step 10" - "VPBank RM" - "Approves the advice, or returns it with a reason" (blue, thick border, a small tag "Mandatory review")
-6. step tag "After approval" - "Customer" - "Sees options and documents, or a plan without a loan" (sand)
-Arrows run 1 -> 2 -> 3 -> 4 -> 5 -> 6.
-A seventh box sits directly BELOW box 4 with a downward arrow from Bizziz: step tag "Right away" - "Customer" - "Sees the 26-week cash flow" (sand).
-A curved return arrow runs from the top of box 5 back over the row to the top of box 3, with the label "Return with a reason: Bizziz runs again".
-LEGEND along the bottom, small: four colour dots "Person", "Rules engine: every figure and decision", "AI: words only, checked by a guard", "Mandatory review".
+SLIDE 5 OF 10
+HEADLINE (italic on "in the app"): "What the owner sees in the app"
+MAIN AREA: four equal columns. In each column: a monospace iris number, a serif title, one line of sans text, and under them ONE EMPTY PANEL.
+- "1" "26-week cash flow" / "Shown as soon as the analysis is done"
+- "2" "Waiting for review" / "Options stay locked until the RM reviews"
+- "3" "Recommended option" / "Amount, cost, arrival date, how to repay"
+- "4" "Don’t borrow yet" / "Reasons, and a plan without a loan"
+EMPTY PANELS: four identical portrait rectangles, plain flat white #FFFFFF, soft rounded corners, a very light shadow, width to height ratio 1:2. Measured on a 1920x1080 slide, each is 300 wide and 600 high, the top edge is at y=390, and the left edges are at x=140, 580, 1020 and 1460. Leave them completely empty: no phone, no interface, no text, no icon. Real screenshots are placed there later.
+BOTTOM SOURCE LINE: "Real screens of the running app, synthetic data. Try it: biziness-six.vercel.app"
+DECORATION: one thin saffron thread passing behind the four panels, visible only in the gaps.
 ```
 
-## Slide 6 - System architecture
+## Slide 6 - Results on four cases
+
+Ảnh tham chiếu: `ref-05-cases.jpg`
 
 ```text
-Create ONE finished presentation slide as a single image, 16:9 landscape (1920x1080, or the closest 16:9 size supported). Everything on the slide - headline, text, diagrams, numbers, icons - must be drawn inside this one image. No placeholder text, no lorem ipsum, no watermark.
+Create ONE finished presentation slide as a single image, 16:9 landscape, 2560x1440 (or the largest 16:9 size available).
 
-TEXT RULE: render every string in quotation marks exactly as written, letter by letter: no rewording, no translation, no added or dropped words, no invented numbers. Language is English only. Text inside quotation marks is copy; text outside quotation marks is an instruction and must NOT appear on the slide.
+PURPOSE: judges read this slide on their own, without a presenter. Clear information comes first; decoration comes second.
 
-BRAND "Biziness" - calm, editorial, trustworthy banking-fintech. Not flashy.
-- Canvas: warm off-white #FAF9F6. Body text ink #23221F. Secondary text #625E57. Hairlines #D2CDC3 (1 px).
-- Primary accent: Iris purple #6043D4, with a soft tint #ECE9FB for panels. One tiny saffron dot #F4BF4F may be used at most once. Stat numbers may use terracotta #B5532F.
-- Diagram role colours: person = sand fill #FBF0D6, text #8A5A00. Rules engine / code = green fill #E6F0E7, border #2F7A4B. AI = iris tint #ECE9FB, border #6043D4. Mandatory review gate = blue fill #E5EBF3, border #3E6496 (thicker border). System / data = grey fill #ECE9E3, border #837F78.
-- Type: headlines in an elegant serif (Newsreader / Cambria style), colour Iris #6043D4. Body in a clean humanist sans (Arial / Inter style). Numbers, tags and page counter in a monospace font.
-- Look: flat vector, thin lines, 8-12 px rounded corners, generous white space, strong hierarchy, left-aligned. No gradients, no drop shadows, no 3D, no glossy effects, no stock photos, no people or faces, no clip-art.
+TEXT RULE: render every string in quotation marks exactly as written, letter by letter. No rewording, no added or missing words, no invented numbers, no extra captions. English only. Text outside quotation marks is an instruction and must NOT appear on the slide. All text must be sharp and readable at normal size.
 
-FRAME (identical on every slide): safe margin 6% on all sides. Top-left: the Biziness logo. Top-right: the Hack4Biz x VPBank logo. A 1 px hairline #D2CDC3 just below them, full width inside the margins. Bottom-right: page counter in small monospace #625E57. The headline sits under the hairline.
-LOGOS: if the two logo images are attached, place them unaltered, about 0.22 in tall on a 7.5 in slide. If no image is attached, leave those two spots EMPTY - do not draw, invent or type any logo or brand name there.
+STYLE: match the attached reference slides of the same deck exactly.
+- Header band: full width, top 10% of the slide, colour #EAE5DF, with a thin terracotta line #AA5433 under it. Top-left: the attached Biziness wordmark, unaltered. Top-right: the attached HACK4BIZ and VPBank logos, unaltered. If the logos are not attached, leave both spots empty.
+- Canvas: warm paper canvas #F0ECE6 with a very subtle paper texture.
+- Headline: large high-contrast editorial serif, near-black ink #1E1A17, left-aligned, with only the marked words in italic.
+- Body: clean humanist sans. Labels, step numbers and source lines: small monospace.
+- Accents: iris purple #4B2BC4, terracotta #B8593F for key figures, saffron #E9A820 only as a real yarn thread.
+- Materials: photographed fabric with frayed or pinking-cut edges, cut paper, felt, one saffron yarn. Soft natural light. Keep them at the edges; they never sit behind text.
+- Mascot: a rounded wallet with two vertical slit eyes and a clasp with one dot. Use it only where the slide asks for it.
+- Thin grey hairlines separate rows and columns. Generous margins of 4%. No page number, no gradients, no glossy 3D, no stock icons, no watermark.
 
-SLIDE 6 OF 10 - SYSTEM ARCHITECTURE
-PAGE COUNTER: "6 / 10".
-HEADLINE: "System architecture".
-DIAGRAM, boxes with a bold name and one muted line, thin arrows:
-Top row, left to right: "Web app" - "React + Vite. Owner, accountant, RM, operations" (grey) -> "API" - "Fastify on Vercel. Consent and role checks" (grey) -> "Orchestrator" - "Runs the 10 steps, keeps status and trace" (grey).
-From Orchestrator three arrows go down/right to a second row:
-  "Rules engine" - "Steps 2-9: every figure and decision, tested code" (green)
-  "Bizziz" - "4 LLM jobs, each behind a guard" (iris tint)
-  "Postgres" - "Consents, runs, reviews, activity log" (grey)
-Under the Rules engine, a third-row box "Data pack" - "Read-only, simulated core banking, CIC, e-invoices" (grey), with an arrow from the Rules engine.
-Under Bizziz, a third-row box "OpenRouter" - "Main model and a fallback" (grey), with an arrow from Bizziz.
-Two callout lines in a soft panel at the bottom, each with a small Iris bullet:
-  "If the LLM fails, times out or runs out of budget, a sentence written by code is shown and the run goes on."
-  "No endpoint moves money, signs anything or grants a loan."
-LEGEND small: "System", "Rules engine", "AI".
+SLIDE 6 OF 10
+HEADLINE (italic on "four different answers"): "Four test cases, four different answers"
+MAIN AREA: a table with four rows separated by hairlines and three columns. Column headers in small monospace: "CASE", "WHAT BIZINESS FOUND", "WHAT IT ADVISED". Case names in large serif, other text in sans. Money and percentages in bold terracotta.
+- "S1 Distributor" | "Short from the week of 24 December. Needs VND 5.31 billion." | "Borrow: MB secured working capital loan, cost about VND 247 million. VPBank’s closest option costs about VND 38 million more."
+- "S2 Mechanical workshop" | "Cash is tied up in unpaid invoices." | "Borrow: VPBank domestic factoring, VND 4.04 billion."
+- "S3 Logistics" | "Gross margin of 15.2% cannot cover operating costs of 25.1%." | "Don’t borrow yet. Use a plan without a loan."
+- "S4 Garment factory" | "Fabric bill due 23 December 2026. Customer pays 8 March 2027." | "Borrow: VPBank purchase order financing, VND 3.89 billion, repaid by the signed order."
+ROW S4 is printed on a wide strip of iris purple woven fabric with a frayed left edge and a saffron running stitch, all its text white, with a small monospace tag "OUR SEGMENT".
+BOTTOM SOURCE LINE: "Source: rules engine and end-to-end tests, synthetic competition dataset. Percentages are shares of revenue."
 ```
 
-## Slide 7 - Four cases
+## Slide 7 - Architecture and safeguards
+
+Ảnh tham chiếu: `ref-06-architecture.jpg`
 
 ```text
-Create ONE finished presentation slide as a single image, 16:9 landscape (1920x1080, or the closest 16:9 size supported). Everything on the slide - headline, text, diagrams, numbers, icons - must be drawn inside this one image. No placeholder text, no lorem ipsum, no watermark.
+Create ONE finished presentation slide as a single image, 16:9 landscape, 2560x1440 (or the largest 16:9 size available).
 
-TEXT RULE: render every string in quotation marks exactly as written, letter by letter: no rewording, no translation, no added or dropped words, no invented numbers. Language is English only. Text inside quotation marks is copy; text outside quotation marks is an instruction and must NOT appear on the slide.
+PURPOSE: judges read this slide on their own, without a presenter. Clear information comes first; decoration comes second.
 
-BRAND "Biziness" - calm, editorial, trustworthy banking-fintech. Not flashy.
-- Canvas: warm off-white #FAF9F6. Body text ink #23221F. Secondary text #625E57. Hairlines #D2CDC3 (1 px).
-- Primary accent: Iris purple #6043D4, with a soft tint #ECE9FB for panels. One tiny saffron dot #F4BF4F may be used at most once. Stat numbers may use terracotta #B5532F.
-- Diagram role colours: person = sand fill #FBF0D6, text #8A5A00. Rules engine / code = green fill #E6F0E7, border #2F7A4B. AI = iris tint #ECE9FB, border #6043D4. Mandatory review gate = blue fill #E5EBF3, border #3E6496 (thicker border). System / data = grey fill #ECE9E3, border #837F78.
-- Type: headlines in an elegant serif (Newsreader / Cambria style), colour Iris #6043D4. Body in a clean humanist sans (Arial / Inter style). Numbers, tags and page counter in a monospace font.
-- Look: flat vector, thin lines, 8-12 px rounded corners, generous white space, strong hierarchy, left-aligned. No gradients, no drop shadows, no 3D, no glossy effects, no stock photos, no people or faces, no clip-art.
+TEXT RULE: render every string in quotation marks exactly as written, letter by letter. No rewording, no added or missing words, no invented numbers, no extra captions. English only. Text outside quotation marks is an instruction and must NOT appear on the slide. All text must be sharp and readable at normal size.
 
-FRAME (identical on every slide): safe margin 6% on all sides. Top-left: the Biziness logo. Top-right: the Hack4Biz x VPBank logo. A 1 px hairline #D2CDC3 just below them, full width inside the margins. Bottom-right: page counter in small monospace #625E57. The headline sits under the hairline.
-LOGOS: if the two logo images are attached, place them unaltered, about 0.22 in tall on a 7.5 in slide. If no image is attached, leave those two spots EMPTY - do not draw, invent or type any logo or brand name there.
+STYLE: match the attached reference slides of the same deck exactly.
+- Header band: full width, top 10% of the slide, colour #EAE5DF, with a thin terracotta line #AA5433 under it. Top-left: the attached Biziness wordmark, unaltered. Top-right: the attached HACK4BIZ and VPBank logos, unaltered. If the logos are not attached, leave both spots empty.
+- Canvas: dark charcoal canvas #1E1A17 with a very subtle felt texture; all text cream #F3EEE6; hairlines cream at 50% opacity.
+- Headline: large high-contrast editorial serif, cream, left-aligned, with only the marked words in italic.
+- Body: clean humanist sans. Labels, step numbers and source lines: small monospace.
+- Accents: iris purple #4B2BC4, terracotta #B8593F for key figures, saffron #E9A820 only as a real yarn thread.
+- Materials: photographed fabric with frayed or pinking-cut edges, cut paper, felt, one saffron yarn. Soft natural light. Keep them at the edges; they never sit behind text.
+- Mascot: a rounded wallet with two vertical slit eyes and a clasp with one dot. Use it only where the slide asks for it.
+- Thin grey hairlines separate rows and columns. Generous margins of 4%. No page number, no gradients, no glossy 3D, no stock icons, no watermark.
 
-SLIDE 7 OF 10 - FOUR CASES
-PAGE COUNTER: "7 / 10".
-HEADLINE: "Four cases, run in the app".
-MAIN: a clean 3-column table with header row "Case", "Situation", "Result"; four rows separated by hairlines; the Case column shows "S1" to "S4" as bold Iris monospace chips. Header row has fill #ECE9FB. Row text, exactly:
-"S1" | "Distributor, market products" | "Short from the week of 24/12-30/12, needs VND 5.31 billion. MB's secured working capital loan, estimated cost VND 247 million; the VPBank option costs about VND 38 million more"
-"S2" | "Mechanical workshop, VPBank only" | "VPBank domestic factoring of VND 4.04 billion against unpaid invoices, plus ways to manage without a loan"
-"S3" | "Logistics, market products" | "Don't borrow yet: a 15.2% gross margin cannot cover operating costs of 25.1% of revenue, and cash never turns positive within 26 weeks"
-"S4" | "Garment factory, VPBank only (our choice)" | "VPBank purchase order financing of VND 3.89 billion, repaid by the signed order due on 8/3/2027. Applying on 15/12 instead covers only VND 2 billion"
-Highlight row S4 with a thin Iris border and the Iris-tint fill.
-FOOTNOTE small muted: "Figures come from the rules engine and the end-to-end tests of the running app".
+SLIDE 7 OF 10
+HEADLINE (italic on "people decide"): "Rules calculate, AI explains, people decide"
+TOP: three outlined boxes in a row, joined by arrows from left to right: "Web app · React", "API · Fastify", "Orchestrator · 10 steps". From the last box, one line branches down to the three cards below.
+MIDDLE: three large cards, joined by arrows from left to right.
+- cream card: "Rules engine" / "Computes forecasts, eligibility, costs and ranking"
+- iris purple card, white text: "Bizziz · LLM" / "Turns results into plain language"
+- cream card: "Output guard" / "Blocks any number the engine did not compute"
+Below, one thin saffron line across the full width.
+BOTTOM LEFT (60%): monospace label "SAFEGUARDS", then five short lines in two columns:
+"Consent before any data is read"
+"Names masked in prompts and logs"
+"Every figure opens its source"
+"Code-written text if the LLM fails"
+"RM review before the owner sees advice"
+BOTTOM RIGHT (40%): monospace label "TEST RESULTS", then three large serif figures with small text:
+- "13/13" | "checks passed"
+- "50/50" | "cash flow answers match"
+- "684/684" | "eligibility answers match"
+BOTTOM SOURCE LINE: "Core banking, CIC and e-invoice connections are simulated with the competition dataset."
 ```
 
-## Slide 8 - Responsible AI
+## Slide 8 - Value and success metrics
+
+Ảnh tham chiếu: `ref-07-metrics.jpg`
 
 ```text
-Create ONE finished presentation slide as a single image, 16:9 landscape (1920x1080, or the closest 16:9 size supported). Everything on the slide - headline, text, diagrams, numbers, icons - must be drawn inside this one image. No placeholder text, no lorem ipsum, no watermark.
+Create ONE finished presentation slide as a single image, 16:9 landscape, 2560x1440 (or the largest 16:9 size available).
 
-TEXT RULE: render every string in quotation marks exactly as written, letter by letter: no rewording, no translation, no added or dropped words, no invented numbers. Language is English only. Text inside quotation marks is copy; text outside quotation marks is an instruction and must NOT appear on the slide.
+PURPOSE: judges read this slide on their own, without a presenter. Clear information comes first; decoration comes second.
 
-BRAND "Biziness" - calm, editorial, trustworthy banking-fintech. Not flashy.
-- Canvas: warm off-white #FAF9F6. Body text ink #23221F. Secondary text #625E57. Hairlines #D2CDC3 (1 px).
-- Primary accent: Iris purple #6043D4, with a soft tint #ECE9FB for panels. One tiny saffron dot #F4BF4F may be used at most once. Stat numbers may use terracotta #B5532F.
-- Diagram role colours: person = sand fill #FBF0D6, text #8A5A00. Rules engine / code = green fill #E6F0E7, border #2F7A4B. AI = iris tint #ECE9FB, border #6043D4. Mandatory review gate = blue fill #E5EBF3, border #3E6496 (thicker border). System / data = grey fill #ECE9E3, border #837F78.
-- Type: headlines in an elegant serif (Newsreader / Cambria style), colour Iris #6043D4. Body in a clean humanist sans (Arial / Inter style). Numbers, tags and page counter in a monospace font.
-- Look: flat vector, thin lines, 8-12 px rounded corners, generous white space, strong hierarchy, left-aligned. No gradients, no drop shadows, no 3D, no glossy effects, no stock photos, no people or faces, no clip-art.
+TEXT RULE: render every string in quotation marks exactly as written, letter by letter. No rewording, no added or missing words, no invented numbers, no extra captions. English only. Text outside quotation marks is an instruction and must NOT appear on the slide. All text must be sharp and readable at normal size.
 
-FRAME (identical on every slide): safe margin 6% on all sides. Top-left: the Biziness logo. Top-right: the Hack4Biz x VPBank logo. A 1 px hairline #D2CDC3 just below them, full width inside the margins. Bottom-right: page counter in small monospace #625E57. The headline sits under the hairline.
-LOGOS: if the two logo images are attached, place them unaltered, about 0.22 in tall on a 7.5 in slide. If no image is attached, leave those two spots EMPTY - do not draw, invent or type any logo or brand name there.
+STYLE: match the attached reference slides of the same deck exactly.
+- Header band: full width, top 10% of the slide, colour #EAE5DF, with a thin terracotta line #AA5433 under it. Top-left: the attached Biziness wordmark, unaltered. Top-right: the attached HACK4BIZ and VPBank logos, unaltered. If the logos are not attached, leave both spots empty.
+- Canvas: warm paper canvas #F0ECE6 with a very subtle paper texture.
+- Headline: large high-contrast editorial serif, near-black ink #1E1A17, left-aligned, with only the marked words in italic.
+- Body: clean humanist sans. Labels, step numbers and source lines: small monospace.
+- Accents: iris purple #4B2BC4, terracotta #B8593F for key figures, saffron #E9A820 only as a real yarn thread.
+- Materials: photographed fabric with frayed or pinking-cut edges, cut paper, felt, one saffron yarn. Soft natural light. Keep them at the edges; they never sit behind text.
+- Mascot: a rounded wallet with two vertical slit eyes and a clasp with one dot. Use it only where the slide asks for it.
+- Thin grey hairlines separate rows and columns. Generous margins of 4%. No page number, no gradients, no glossy 3D, no stock icons, no watermark.
 
-SLIDE 8 OF 10 - RESPONSIBLE AI
-PAGE COUNTER: "8 / 10".
-HEADLINE: "Responsible AI: safeguards built in".
-MAIN: a 3 x 2 grid of six equal white cards with hairline borders. Each card has a small flat line icon in Iris at the top-left, a bold short title and one regular sentence:
-1. icon: check-shield. "RM review first" - "The RM reviews the advice before the customer sees it; asking earlier gets a waiting screen"
-2. icon: speech bubble with a slash. "No promises" - "No wording promises or implies a loan; every Bizziz answer ends with "This is advice, not a credit decision""
-3. icon: lock. "Consent first" - "Consent is recorded before any data is read"
-4. icon: mask / eye with a bar. "Masked data" - "Names of customers and suppliers and tax codes are masked in prompts and logs"
-5. icon: magnifier over a table. "Every figure traceable" - "Every figure opens its source table, column, row and calculation"
-6. icon: filter / gate. "A guard on every sentence" - "A guard blocks invented numbers, banned words and internal codes; on failure, a sentence written by code is shown"
-Icons are simple abstract line icons, no faces.
+SLIDE 8 OF 10
+HEADLINE (italic on "prove"): "What the pilot will prove"
+ROW 1, larger (55% of the height), light lilac paper background, monospace iris label "FOR THE SME OWNER AND ACCOUNTANT". Three columns, large iris figures, sans text under each:
+- "≥ 21 days" | "of warning before the cash shortage"
+- "1 working day" | "to know the need, RM review included"
+- "≥ 80%" | "of application files complete the first time"
+ROW 2, smaller, plain canvas, monospace label "FOR VPBANK". Three columns, ink figures, sans text under each:
+- "≥ 30% less" | "RM preparation time per case"
+- "≥ 30% less" | "manual data work per case"
+- "≥ 1.3 times" | "as many cases per RM"
+UNDER THE ROWS (sans, bold): "These are pilot targets, measured against the manual process. They are not results."
+BOTTOM SOURCE LINE: "Benchmarks: Bain 2021, 2 to 8 RM hours per SME application. EY case study, document review from 6–8 hours to 15–30 minutes."
+DECORATION: one thin saffron thread with a small loop between the two rows, not crossing any text.
 ```
 
-## Slide 9 - Value and success metrics
+## Slide 9 - CapEx, OpEx and benefits
+
+Ảnh tham chiếu: `ref-05-cases.jpg`, `ref-07-metrics.jpg`
 
 ```text
-Create ONE finished presentation slide as a single image, 16:9 landscape (1920x1080, or the closest 16:9 size supported). Everything on the slide - headline, text, diagrams, numbers, icons - must be drawn inside this one image. No placeholder text, no lorem ipsum, no watermark.
+Create ONE finished presentation slide as a single image, 16:9 landscape, 2560x1440 (or the largest 16:9 size available).
 
-TEXT RULE: render every string in quotation marks exactly as written, letter by letter: no rewording, no translation, no added or dropped words, no invented numbers. Language is English only. Text inside quotation marks is copy; text outside quotation marks is an instruction and must NOT appear on the slide.
+PURPOSE: judges read this slide on their own, without a presenter. Clear information comes first; decoration comes second.
 
-BRAND "Biziness" - calm, editorial, trustworthy banking-fintech. Not flashy.
-- Canvas: warm off-white #FAF9F6. Body text ink #23221F. Secondary text #625E57. Hairlines #D2CDC3 (1 px).
-- Primary accent: Iris purple #6043D4, with a soft tint #ECE9FB for panels. One tiny saffron dot #F4BF4F may be used at most once. Stat numbers may use terracotta #B5532F.
-- Diagram role colours: person = sand fill #FBF0D6, text #8A5A00. Rules engine / code = green fill #E6F0E7, border #2F7A4B. AI = iris tint #ECE9FB, border #6043D4. Mandatory review gate = blue fill #E5EBF3, border #3E6496 (thicker border). System / data = grey fill #ECE9E3, border #837F78.
-- Type: headlines in an elegant serif (Newsreader / Cambria style), colour Iris #6043D4. Body in a clean humanist sans (Arial / Inter style). Numbers, tags and page counter in a monospace font.
-- Look: flat vector, thin lines, 8-12 px rounded corners, generous white space, strong hierarchy, left-aligned. No gradients, no drop shadows, no 3D, no glossy effects, no stock photos, no people or faces, no clip-art.
+TEXT RULE: render every string in quotation marks exactly as written, letter by letter. No rewording, no added or missing words, no invented numbers, no extra captions. English only. Text outside quotation marks is an instruction and must NOT appear on the slide. All text must be sharp and readable at normal size.
 
-FRAME (identical on every slide): safe margin 6% on all sides. Top-left: the Biziness logo. Top-right: the Hack4Biz x VPBank logo. A 1 px hairline #D2CDC3 just below them, full width inside the margins. Bottom-right: page counter in small monospace #625E57. The headline sits under the hairline.
-LOGOS: if the two logo images are attached, place them unaltered, about 0.22 in tall on a 7.5 in slide. If no image is attached, leave those two spots EMPTY - do not draw, invent or type any logo or brand name there.
+STYLE: match the attached reference slides of the same deck exactly.
+- Header band: full width, top 10% of the slide, colour #EAE5DF, with a thin terracotta line #AA5433 under it. Top-left: the attached Biziness wordmark, unaltered. Top-right: the attached HACK4BIZ and VPBank logos, unaltered. If the logos are not attached, leave both spots empty.
+- Canvas: warm paper canvas #F0ECE6 with a very subtle paper texture.
+- Headline: large high-contrast editorial serif, near-black ink #1E1A17, left-aligned, with only the marked words in italic.
+- Body: clean humanist sans. Labels, step numbers and source lines: small monospace.
+- Accents: iris purple #4B2BC4, terracotta #B8593F for key figures, saffron #E9A820 only as a real yarn thread.
+- Materials: photographed fabric with frayed or pinking-cut edges, cut paper, felt, one saffron yarn. Soft natural light. Keep them at the edges; they never sit behind text.
+- Mascot: a rounded wallet with two vertical slit eyes and a clasp with one dot. Use it only where the slide asks for it.
+- Thin grey hairlines separate rows and columns. Generous margins of 4%. No page number, no gradients, no glossy 3D, no stock icons, no watermark.
 
-SLIDE 9 OF 10 - VALUE AND SUCCESS METRICS
-PAGE COUNTER: "9 / 10".
-HEADLINE: "Value and success metrics".
-UPPER HALF: three equal columns, each with a bold Iris label and one sentence:
-  "SMEs" - "see the gap weeks ahead, compare real cost and arrival date, avoid borrowing to cover losses"
-  "RMs" - "less time gathering data and comparing products, and a clear basis for every recommendation, "don't borrow" included"
-  "The bank" - "spots needs early from cash flows it already sees, and offers transaction-based products, not only secured loans"
-LOWER HALF: a 3-column table, header row fill #ECE9FB with the headers "Success metric", "MVP target", "External benchmark". Rows, exactly:
-  "RM analysis and preparation time" | "At least 30% less" | "TransUnion, EY-Parthenon: 50% less credit decision time"
-  "Manual effort per case" | "At least 30% less" | "Zitec: over 65% less SME loan processing time"
-  "Cases handled per RM" | "At least 1.3 times" | "Zitec: nearly 3 times the capacity with the same team"
-The "MVP target" column is bold Iris monospace.
+SLIDE 9 OF 10
+HEADLINE (italic on "returns"): "What it costs and what it returns"
+SUBHEAD (monospace): "BASE CASE FOR VPBANK · VND BILLION"
+MAIN AREA: three equal columns separated by vertical hairlines. Each column has a monospace label, a very large serif total, then rows with hairlines (text left, number right-aligned in monospace).
+COLUMN 1: "CAPEX, ONE TIME" / total "4.4"
+- "Turn the MVP into a product" | "2.0"
+- "Connect core banking, CIC, e-invoices" | "1.6"
+- "Security, legal review, testing" | "0.8"
+COLUMN 2: "OPEX PER YEAR AT FULL USE" / total "1.96"
+- "Maintenance" | "1.20"
+- "RM review time" | "0.50"
+- "Hosting and LLM tokens" | "0.26"
+COLUMN 3, iris purple woven fabric background, white text: "BENEFITS PER YEAR AT FULL USE" / total "10.3"
+- "RM hours saved: 9,180 hours, 5.2 FTE" | "2.2"
+- "Additional income: 306 new facilities" | "8.1"
+BOTTOM: two columns of small but readable sans text.
+- label "PUBLIC SOURCES" | "Nearly 200,000 VPBank business customers (Tạp chí Tòa án, Apr 2026) × 15.3% in manufacturing (White Book 2026). 2 to 8 RM hours per case (Bain, 2021). RM cost VND 428 million a year (VnBusiness, Jul 2026). Margin 1.76% after cost and risk (MBS, Oct 2025)."
+- label "OUR ASSUMPTIONS" | "20% of customers have a case each year. 5% of cases become a new facility. Average balance VND 1.5 billion. Team size and effort."
+BOTTOM SOURCE LINE: "SME benefits are not counted in the ROI. All inputs: BRD, section D5."
 ```
 
-## Slide 10 - Roadmap
+## Slide 10 - ROI scenarios and roadmap
+
+Ảnh tham chiếu: `ref-08-dark-roadmap.jpg`
 
 ```text
-Create ONE finished presentation slide as a single image, 16:9 landscape (1920x1080, or the closest 16:9 size supported). Everything on the slide - headline, text, diagrams, numbers, icons - must be drawn inside this one image. No placeholder text, no lorem ipsum, no watermark.
+Create ONE finished presentation slide as a single image, 16:9 landscape, 2560x1440 (or the largest 16:9 size available).
 
-TEXT RULE: render every string in quotation marks exactly as written, letter by letter: no rewording, no translation, no added or dropped words, no invented numbers. Language is English only. Text inside quotation marks is copy; text outside quotation marks is an instruction and must NOT appear on the slide.
+PURPOSE: judges read this slide on their own, without a presenter. Clear information comes first; decoration comes second.
 
-BRAND "Biziness" - calm, editorial, trustworthy banking-fintech. Not flashy.
-- Canvas: warm off-white #FAF9F6. Body text ink #23221F. Secondary text #625E57. Hairlines #D2CDC3 (1 px).
-- Primary accent: Iris purple #6043D4, with a soft tint #ECE9FB for panels. One tiny saffron dot #F4BF4F may be used at most once. Stat numbers may use terracotta #B5532F.
-- Diagram role colours: person = sand fill #FBF0D6, text #8A5A00. Rules engine / code = green fill #E6F0E7, border #2F7A4B. AI = iris tint #ECE9FB, border #6043D4. Mandatory review gate = blue fill #E5EBF3, border #3E6496 (thicker border). System / data = grey fill #ECE9E3, border #837F78.
-- Type: headlines in an elegant serif (Newsreader / Cambria style), colour Iris #6043D4. Body in a clean humanist sans (Arial / Inter style). Numbers, tags and page counter in a monospace font.
-- Look: flat vector, thin lines, 8-12 px rounded corners, generous white space, strong hierarchy, left-aligned. No gradients, no drop shadows, no 3D, no glossy effects, no stock photos, no people or faces, no clip-art.
+TEXT RULE: render every string in quotation marks exactly as written, letter by letter. No rewording, no added or missing words, no invented numbers, no extra captions. English only. Text outside quotation marks is an instruction and must NOT appear on the slide. All text must be sharp and readable at normal size.
 
-FRAME (identical on every slide): safe margin 6% on all sides. Top-left: the Biziness logo. Top-right: the Hack4Biz x VPBank logo. A 1 px hairline #D2CDC3 just below them, full width inside the margins. Bottom-right: page counter in small monospace #625E57. The headline sits under the hairline.
-LOGOS: if the two logo images are attached, place them unaltered, about 0.22 in tall on a 7.5 in slide. If no image is attached, leave those two spots EMPTY - do not draw, invent or type any logo or brand name there.
+STYLE: match the attached reference slides of the same deck exactly.
+- Header band: full width, top 10% of the slide, colour #EAE5DF, with a thin terracotta line #AA5433 under it. Top-left: the attached Biziness wordmark, unaltered. Top-right: the attached HACK4BIZ and VPBank logos, unaltered. If the logos are not attached, leave both spots empty.
+- Canvas: dark charcoal canvas #1E1A17 with a very subtle felt texture; all text cream #F3EEE6; hairlines cream at 50% opacity.
+- Headline: large high-contrast editorial serif, cream, left-aligned, with only the marked words in italic.
+- Body: clean humanist sans. Labels, step numbers and source lines: small monospace.
+- Accents: iris purple #4B2BC4, terracotta #B8593F for key figures, saffron #E9A820 only as a real yarn thread.
+- Materials: photographed fabric with frayed or pinking-cut edges, cut paper, felt, one saffron yarn. Soft natural light. Keep them at the edges; they never sit behind text.
+- Mascot: a rounded wallet with two vertical slit eyes and a clasp with one dot. Use it only where the slide asks for it.
+- Thin grey hairlines separate rows and columns. Generous margins of 4%. No page number, no gradients, no glossy 3D, no stock icons, no watermark.
 
-SLIDE 10 OF 10 - ROADMAP
-PAGE COUNTER: "10 / 10".
-HEADLINE: "Roadmap".
-MAIN: a horizontal timeline with three stages joined by a thin Iris line and arrowheads; each stage is a white card with an Iris numbered circle (1, 2, 3), a bold title and a sentence:
-  1 "Pilot" - "Run with VPBank RMs on real textile and garment cases, and measure the three targets against the manual process"
-  2 "Integrate" - "Replace the simulated data pack with CIC, core banking and e-invoice data"
-  3 "Extend the journey" - "Draft the credit proposal for appraisal, follow up after funds arrive, renew credit limits"
-BOTTOM BAND (Iris-tint panel, full width): left, in a large serif: "Biziness. See the gap before the bill comes due." Right, two small monospace lines: "Try it: biziness-six.vercel.app" and "Video: <VIDEO LINK>".
+SLIDE 10 OF 10
+HEADLINE (italic on "25 months"): "The base case pays back in 25 months"
+LEFT 58%: a table with hairlines, numbers right-aligned in monospace. Header row: "THREE YEARS, VND BILLION" | "LOW" | "BASE" | "HIGH". The "BASE" column has an iris purple background.
+- "CapEx" | "7.5" | "4.4" | "3.1"
+- "OpEx" | "7.5" | "5.1" | "4.1"
+- "Benefits" | "3.9" | "15.5" | "31.5"
+- "NPV at 12%" | "−10.5" | "3.4" | "17.8"
+- "ROI" | "−74%" | "63%" | "340%" (this row is larger and bold)
+- "Payback" | "Not in 3 years" | "25 months" | "12 months"
+RIGHT 38%: monospace label "WHAT CHANGES (LOW / BASE / HIGH)", then four rows with hairlines:
+- "Customers with a case" | "15 / 20 / 25%"
+- "New facilities per case" | "3 / 5 / 7%"
+- "RM hours per case" | "2 / 5 / 8"
+- "Adoption, years 1 to 3" | "20 / 50 / 80% in all"
+On the clear space above this block, the small cream felt wallet mascot sits with one saffron thread.
+BOTTOM: three columns separated by vertical hairlines, monospace number and serif title, sans text.
+- "01" "Pilot" | "Textile and garment SMEs. Prove the targets."
+- "02" "Integrate" | "CIC, core banking and e-invoices."
+- "03" "Roll out" | "Other manufacturing SMEs. NPV turns positive at about 21,500 customers."
+BOTTOM SOURCE LINE: "3 years after go-live, 12% discount rate, 1,760 hours per FTE. Try it: biziness-six.vercel.app"
 ```

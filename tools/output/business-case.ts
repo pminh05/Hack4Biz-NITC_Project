@@ -1,12 +1,13 @@
 // BUSINESS_CASE.md → CapEx, OpEx, benefit, NPV, ROI and payback for low / base / high [ASM §8.2], with the
 // Appendix B model [ASM §AppB]: CapEx at year 0; OpEx and benefit rows are per year at full adoption, year t
-// uses value × adoption_t; discounted at `discount_rate`.
+// uses value × adoption_t; fixed OpEx (hosting, upkeep) is paid in full every year, whatever the adoption;
+// discounted at `discount_rate`.
 import { keyValues, tables } from './blocks.ts';
 
 export const SCENARIOS = ['low', 'base', 'high'] as const;
 export type Scenario = (typeof SCENARIOS)[number];
 export const SCENARIO_VI: Record<Scenario, string> = { low: 'Thấp', base: 'Cơ sở', high: 'Cao' };
-export const KINDS = ['CapEx', 'OpEx', 'Lợi ích'] as const;
+export const KINDS = ['CapEx', 'OpEx', 'OpEx cố định', 'Lợi ích'] as const;
 export type Kind = (typeof KINDS)[number];
 
 export type Settings = { years: number; rate: number; hoursPerFte: number; adoption: number[]; unit: string };
@@ -51,13 +52,13 @@ export function adoptionByYear(raw: string, years: number): number[] | null {
 
 const kindOf = (s: string): Kind | null => KINDS.find((k) => k.toLowerCase() === s.trim().toLowerCase().normalize('NFC')) ?? null;
 
-/** One scenario. `capex` once at year 0; `opex`, `benefit` per year at full adoption. */
-export function compute(capex: number, opex: number, benefit: number, s: Pick<Settings, 'rate' | 'adoption'>): Result {
+/** One scenario. `capex` once at year 0; `opex`, `benefit` per year at full adoption; `fixed` OpEx in full each year. */
+export function compute(capex: number, opex: number, benefit: number, s: Pick<Settings, 'rate' | 'adoption'>, fixed = 0): Result {
   const y = { opex: [0], benefit: [0], net: [-capex], cum: [-capex] };
   let payback: number | null = capex <= 0 ? 0 : null;
   s.adoption.forEach((a, i) => {
     const t = i + 1;
-    y.opex.push(opex * a);
+    y.opex.push(opex * a + fixed);
     y.benefit.push(benefit * a);
     y.net.push(y.benefit[t]! - y.opex[t]!);
     y.cum.push(y.cum[t - 1]! + y.net[t]!);
@@ -91,7 +92,7 @@ export function parseBusinessCase(md: string): BusinessCase {
   for (const r of table?.rows ?? []) {
     const kind = kindOf(r.cells[1] ?? '');
     if (!kind) {
-      warnings.push({ line: r.line, msg: `"${r.cells[1]}" không phải CapEx, OpEx hay Lợi ích: bỏ qua dòng "${r.cells[0]}"` });
+      warnings.push({ line: r.line, msg: `"${r.cells[1]}" không phải CapEx, OpEx, OpEx cố định hay Lợi ích: bỏ qua dòng "${r.cells[0]}"` });
       continue;
     }
     const values = {} as Record<Scenario, number>;
@@ -106,7 +107,7 @@ export function parseBusinessCase(md: string): BusinessCase {
   }
   const sum = (k: Kind, s: Scenario) => rows.filter((r) => r.kind === k).reduce((a, r) => a + r.values[s], 0);
   const settings = { years, rate, hoursPerFte, adoption, unit };
-  const results = Object.fromEntries(SCENARIOS.map((s) => [s, compute(sum('CapEx', s), sum('OpEx', s), sum('Lợi ích', s), settings)])) as Record<Scenario, Result>;
+  const results = Object.fromEntries(SCENARIOS.map((s) => [s, compute(sum('CapEx', s), sum('OpEx', s), sum('Lợi ích', s), settings, sum('OpEx cố định', s))])) as Record<Scenario, Result>;
   return { ...settings, header: table?.header ?? [], rows, results, warnings };
 }
 

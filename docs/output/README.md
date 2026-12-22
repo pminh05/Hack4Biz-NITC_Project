@@ -38,7 +38,7 @@ D9 và D10 nằm trên GitHub, D11 là video. Các sản phẩm còn lại để
 8. **Ghép file:** dòng `<!-- include: D04. USE_CASES.md -->` sẽ được thay bằng nội dung của file đó khi xuất. Tiêu đề của file được ghép tự lùi xuống một cấp, nằm dưới mục chứa nó.
 9. **Business case** theo mặc định của Phụ lục B [ASM §AppB](../0.%20ASSIGNMENT.md:234): 3 năm, chiết khấu 12%, 1.760 giờ cho mỗi FTE, mức dùng 20%, 50%, 80%.
    - CapEx tính một lần ở năm 0.
-   - OpEx và Lợi ích ghi theo năm, ở mức dùng 100%. Từng năm, lệnh xuất nhân chúng với mức dùng của năm đó.
+   - OpEx và Lợi ích ghi theo năm, ở mức dùng 100%. Từng năm, lệnh xuất nhân chúng với mức dùng của năm đó. Khoản loại `OpEx cố định` (bảo trì, hạ tầng) trả đủ mỗi năm, không nhân.
    - Từ đó lệnh xuất ra tổng chi phí, lợi ích ròng, NPV, ROI và số tháng hoàn vốn cho ba kịch bản.
 
 ## Xuất file

@@ -1,58 +1,43 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><link rel="stylesheet" href="figures.css"></head><body>
-<div id="figure" class="flow" style="width:1800px">
-  <div class="legend"><span style="--b:#6043D4;--f:#ECE9FB">Supported by the AI Working Capital Financing Agent</span><span style="--b:#2F7A4B;--f:#E6F0E7">Outcome</span><span class="dash">Hand-over between lanes</span></div>
+<div id="figure" class="flow lead" style="width:1760px">
+  <div class="legend"><span style="--b:#6043D4;--f:#ECE9FB">Supported by Biziness (AI and rules engine)</span><span style="--b:#3E6496;--f:#E5EBF3">Human review, mandatory</span><span style="--b:#2F7A4B;--f:#E6F0E7">Outcome</span><span class="outside" style="--b:#B5B1A8;--f:#fff">Outside the MVP</span><span class="dash">Hand-over between lanes</span></div>
   <section class="lane sme">
-    <h2>FLOW 1 — SME OWNER &amp; ACCOUNTANT</h2>
-    <div class="steps" style="grid-template-columns:repeat(6,1fr)">
-      <div class="box" id="t1" style="grid-area:1/1/span 2"><b>1. Operating needs arise</b><ul><li>Receive orders / production plans</li><li>Purchases of raw materials, payroll and operating costs arise</li><li>Receivables and payables by schedule</li></ul></div>
-      <div class="box" id="t2" style="grid-area:1/2/span 2"><b>2. Provide and confirm information</b><ul><li>Share financial, transaction, debt and order data</li><li>Supplement missing information and confirm business assumptions</li></ul></div>
-      <div class="box" id="t3" style="grid-area:1/3/span 2"><b>3. Discuss situation and plan</b><ul><li>Clarify the revenue – expense plan and order progress</li><li>Confirm ability to adjust debts, costs or payment schedule</li></ul></div>
-      <div class="decision" id="d1" style="grid-area:1/4/span 2">Funding needed?</div>
-      <div class="box soft" id="t4a" style="grid-area:1/5"><b>4A. Implement non-borrowing option</b><ul><li>Adjust the spending plan</li><li>Speed up receivables collection</li><li>Renegotiate payment terms with suppliers</li></ul></div>
-      <div class="box good center" id="out" style="grid-area:1/6"><b>Result:</b>The SME implements a cash flow management plan without borrowing; the RM continues to monitor funding needs.</div>
-      <div class="box soft" id="t4b" style="grid-area:2/5"><b>4B. Select financing option</b><ul><li>Review the option advised by the RM</li><li>Confirm desired needs and options</li><li>Agree to prepare the application file</li></ul></div>
+    <h2><span><small>PRIMARY USER</small>SME OWNER &amp; ACCOUNTANT</span></h2>
+    <div class="steps" style="grid-template-columns:1fr 1fr 1.12fr 1.12fr 0.8fr 1.2fr 0.95fr;gap:22px 34px">
+      <div class="box" id="t1" style="grid-area:1/1/span 2"><b>1. Give consent</b><ul><li>The owner allows the CIC check and read-only access to accounts and invoices</li></ul></div>
+      <div class="box" id="t2" style="grid-area:1/2/span 2"><b>2. Check the figures</b><ul><li>The accountant checks seven figures with their sources</li><li>Flags anything wrong</li></ul></div>
+      <div class="box ai" id="t3" style="grid-area:1/3/span 2"><b>3. See the 26-week cash flow</b><ul><li>When cash runs short, by how much, for how long</li><li>Shown as soon as the analysis is done</li><li>Ask Bizziz why</li></ul></div>
+      <div class="box ai" id="t4" style="grid-area:1/4/span 2"><b>4. Options are compared</b><ul><li>Product conditions, cost, arrival date and repayment source</li><li>Borrowing is tested against managing without a loan</li><li>Locked until the review</li></ul></div>
+      <div class="decision" id="d1" style="grid-area:1/5/span 2">Should we borrow?</div>
+      <div class="box ai" id="t6a" style="grid-area:1/6"><b>6A. Plan without a loan</b><ul><li>Collect sooner, pay later, cut or delay spending</li></ul></div>
+      <div class="box ai" id="t6b" style="grid-area:2/6"><b>6B. Best-fit financing</b><ul><li>Amount, cost, arrival date, how to repay</li><li>Documents and the filing deadline</li></ul></div>
+      <div class="box good" id="out" style="grid-area:1/7/span 2"><b>Outcome</b>The owner decides weeks before the bill is due, knowing the cost and how to repay.</div>
     </div>
   </section>
-  <section class="lane rm">
-    <h2>FLOW 2 — RELATIONSHIP MANAGER (RM)</h2>
-    <div class="steps" style="grid-template-columns:repeat(6,1fr)">
-      <div class="box" id="m1"><b>1. Proactively identify and approach SMEs</b><ul><li>Monitor customer portfolio and signs of capital needs</li><li>Discuss business plans with the enterprise</li></ul></div>
-      <div class="box ai" id="m2"><b>2. Analyze financial situation and cash flow</b><ul><li>Consolidate transaction data, revenue, costs, receivables – payables</li><li>Forecast cash flow and identify when shortfalls may occur</li></ul></div>
-      <div class="box ai" id="m3"><b>3. Determine funding need and capacity</b><ul><li>Estimate the shortfall amount, timing and required duration</li><li>Analyze causes of shortfall and expected repayment sources</li><li>Preliminarily assess ability to meet financial obligations</li></ul></div>
-      <div class="box ai" id="m4"><b>4. Evaluate and select options</b><ul><li>Compare working capital loans, overdrafts, payment guarantees and other suitable solutions</li><li>Cross-check cost, disbursement time, limit, collateral and product conditions</li><li>Consider a non-borrowing option if more suitable</li></ul></div>
-      <div class="box" id="m5"><b>5. Preliminary legal and credit conditions check</b><ul><li>Cross-check legal capacity and business records</li><li>Check product conditions, collateral and credit information per regulations</li><li>Identify required documents</li></ul></div>
-      <div class="box" id="m6"><b>6. Advise and finalize proposal</b><ul><li>Explain the basis for recommendation, costs and risks</li><li>Align the option with the customer</li><li>Prepare file, limit, term and expected repayment source</li></ul></div>
+  <section class="lane rm support">
+    <h2><span><small>REVIEWER</small>BANK RM</span></h2>
+    <div class="steps" style="grid-template-columns:1fr 1fr 1.12fr 1.12fr 0.8fr 1.2fr 0.95fr;gap:20px 34px">
+      <div class="box" id="m1" style="grid-column:1 / span 2"><b>Sees which customers may run short</b><ul><li>Contacts them before the need becomes urgent</li></ul></div>
+      <div class="box gate" id="m5" style="grid-column:4 / span 2"><b>5. Reviews the advice</b><ul><li>Sends it to the owner, or returns it with a reason</li><li>Cannot edit a figure: a return runs the analysis again</li></ul></div>
     </div>
   </section>
-  <section class="lane cad">
-    <h2>FLOW 3 — CREDIT APPRAISAL &amp; APPROVAL DEPARTMENT</h2>
-    <div class="steps" style="grid-template-columns:repeat(6,1fr);padding-bottom:46px">
-      <div class="box" id="a7" style="grid-area:1/2"><b>7. Receive and appraise file</b><ul><li>Check file completeness and validity</li><li>Assess legal, financial, loan purpose, collateral and credit risk</li><li>Appraise repayment capacity</li></ul></div>
-      <div class="decision" id="d2" style="grid-area:1/3;align-self:start">Credit approved?</div>
-      <div class="box" id="a8a" style="grid-area:1/4"><b>8A. Request supplement / adjustment</b><ul><li>Give clear feedback on what needs clarifying</li><li>RM coordinates with the customer to complete the file</li></ul></div>
-      <div class="box good" id="a9" style="grid-area:1/6"><b>9. Disbursement &amp; monitoring</b><ul><li>Disburse according to approval</li><li>Monitor use of funds, repayment schedule and cash flow</li></ul></div>
-      <div class="box good" id="a8b" style="grid-area:1/5"><b>8B. Approve the loan</b><ul><li>Notify credit granting conditions</li><li>Complete procedures per bank regulations</li></ul></div>
+  <section class="lane outside support">
+    <h2><span>BANK CREDIT</span></h2>
+    <div class="steps" style="grid-template-columns:1fr 1fr 1.12fr 1.12fr 0.8fr 1.2fr 0.95fr;gap:20px 34px">
+      <div class="box" id="a7" style="grid-column:4 / span 4"><b>Credit proposal, appraisal, approval and disbursement</b> The bank decides on lending in its own process. Biziness gives advice, not a credit decision.</div>
     </div>
   </section>
 </div>
 <script>
 window.LINKS = [
-  { from: 't1', to: 't2' }, { from: 't2', to: 't3' },
-  { from: 't3', to: 'd1' },
-  { from: 'd1', to: 't4a', fs: 'top', ts: 'left', tt: 0.2, label: 'No', lx: 22, ly: -14 },
-  { from: 'd1', to: 't4b', fs: 'right', ts: 'left', tt: 0.2, label: 'Yes', lx: 26, ly: 16 },
-  { from: 't4a', to: 'out' },
-  { from: 'm1', to: 'm2' }, { from: 'm2', to: 'm3' }, { from: 'm3', to: 'm4' }, { from: 'm4', to: 'm5' }, { from: 'm5', to: 'm6' },
-  { from: 'a7', to: 'd2' },
-  { from: 'd2', to: 'a8a', label: 'Not met / needs supplement', width: 104, ly: -26 },
-  { from: 'd2', to: 'a8b', fs: 'bottom', ts: 'bottom', below: 22, label: 'Met' },
-  { from: 'a8b', to: 'a9' },
-  { from: 't2', to: 'm2', kind: 'x', fs: 'bottom', ts: 'top', label: 'Customer data and information', lg: 0.5, width: 190 },
-  { from: 'm3', to: 't3', kind: 'x', fs: 'top', ts: 'bottom', label: 'RM shares analysis results', lg: 0.5, width: 190 },
-  { from: 'm4', to: 't4b', kind: 'x', fs: 'top', ts: 'bottom', tt: 0.3, gap: 0.25, label: 'RM advises on options', lg: 0.62, width: 150 },
-  { from: 't4b', to: 'm5', kind: 'x', fs: 'bottom', ts: 'top', ft: 0.75, tt: 0.75, label: 'Customer agrees to loan review', lg: 0.62, width: 170 },
-  { from: 'm6', to: 'a7', kind: 'x', fs: 'bottom', ts: 'top', ft: 0.3, gap: 0.3, label: 'File and credit proposal' },
-  { from: 'a8a', to: 'm6', kind: 'x', fs: 'top', ts: 'bottom', tt: 0.75, gap: 0.72, label: 'RM coordinates to complete' },
+  { from: 't1', to: 't2' }, { from: 't2', to: 't3' }, { from: 't3', to: 't4' },
+  { from: 't4', to: 'm5', kind: 'x', fs: 'bottom', ts: 'top', ft: 0.5, tt: 0.27, label: 'Draft advice', lg: 0.5 },
+  { from: 'm5', to: 'd1', kind: 'x', fs: 'top', ts: 'bottom', ft: 0.8, label: 'Reviewed advice', lg: 0.5 },
+  { from: 'd1', to: 't6a', fs: 'top', ts: 'left', tt: 0.35, label: 'Not now', lx: 14, ly: -15 },
+  { from: 'd1', to: 't6b', label: 'Yes', lx: -2, ly: -17 },
+  { from: 't6a', to: 'out' }, { from: 't6b', to: 'out', ft: 0.1, tt: 0.823 },
+  { from: 'm1', to: 't1', kind: 'x', fs: 'top', ts: 'bottom', ft: 0.24, label: 'Early contact', lg: 0.5 },
+  { from: 't6b', to: 'a7', kind: 'x', fs: 'bottom', ts: 'top', tt: 0.6235, label: 'Owner applies, with the file ready', gap: 0.5 },
 ];
 </script>
 <script src="connectors.js"></script>
