@@ -18,6 +18,7 @@ import { SAMPLE_CASES, type Cases, type Consent, type Dossier, type Edit, type H
 import { forCustomer, isSme, neutralSteps } from './customer.ts';
 import { bufferDays, cheaperBy, nonLoanTotal } from './figures.ts';
 import { lateScenario } from './late.ts';
+import { repaymentPlan } from './repayment.ts';
 import { assumptions, dossierKpis, healthKpis, snapshotItems } from './kpis.ts';
 
 /** [ASM §6.4-P1] The RM sees the draft to review it; the SME side sees it only once approved. */
@@ -118,7 +119,7 @@ async function dossierOf(ctx: Ctx, st: CaseState, role: Role): Promise<Dossier |
   const out: Dossier = {
     caseId: st.caseId, runId: run.runId, status: st.status, type: r.type, top: r.top, ranking: r.eligible, excluded: r.excluded,
     vpb: r.vpb, gate: r.gate, nonLoan: r.nonLoan, docs: r.docs, conditional: r.conditional, remaining: r.remaining,
-    kpis: dossierKpis(r), cheaperBy: cheaperBy(r), nonLoanTotal: nonLoanTotal(r), draft: o.draft, rmNote: run.approvedAt ? run.rmNote ?? '' : st.rmNote,
+    kpis: dossierKpis(r), cheaperBy: cheaperBy(r), nonLoanTotal: nonLoanTotal(r), repayment: repaymentPlan(r), draft: o.draft, rmNote: run.approvedAt ? run.rmNote ?? '' : st.rmNote,
   };
   return isSme(role) ? forCustomer(out, r.cf.weeks) : out;
 }

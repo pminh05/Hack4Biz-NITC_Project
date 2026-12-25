@@ -56,6 +56,14 @@ _Avoid_: tài sản bảo đảm (chỉ là một loại nguồn)
 Một khoản tiền vào gọi tên được (khoản phải thu, đơn hàng, vụ mùa) kèm ngày thu, dùng để trả khoản tài trợ [ASM §6.2-Recommend](docs/0.%20ASSIGNMENT.md:116), [§AppC-N4](docs/0.%20ASSIGNMENT.md:270).
 _Avoid_: dòng tiền trả nợ, khả năng trả nợ
 
+**Kế hoạch trả nợ theo năm**:
+Bảng giả định cho biết nếu trả dần số tiền của **Khuyến nghị** trong 2–5 năm thì mỗi năm phải trả bao nhiêu lãi, gốc và tổng cộng, so với **Dòng tiền tạo ra** năm đó. Có ba phương thức: gốc trả đều, niên kim cố định, gốc theo thỏa thuận. Chỉ để kiểm tra, không phải sản phẩm và không thay **Nguồn trả nợ** [ASM §2-Q3](docs/0.%20ASSIGNMENT.md:42), [§5.2](docs/0.%20ASSIGNMENT.md:89).
+_Avoid_: lịch trả nợ của ngân hàng, xếp hạng rủi ro
+
+**Dòng tiền tạo ra**:
+Số tiền hoạt động kinh doanh để lại trong một năm sau khi trả lãi nợ hiện có, trước khoản vay mới và trước thuế [ASM §AppC-N3](docs/0.%20ASSIGNMENT.md:269).
+_Avoid_: lợi nhuận, số dư
+
 **Sản phẩm gắn giao dịch**:
 Sản phẩm lấy chính một giao dịch làm **Nguồn tài trợ** thay cho tài sản cứng: tài trợ đơn hàng, bao thanh toán, chiết khấu chứng từ xuất khẩu, tài trợ chuỗi cung ứng [ASM §AppC-N5](docs/0.%20ASSIGNMENT.md:271).
 _Avoid_: sản phẩm không tài sản bảo đảm, tín chấp

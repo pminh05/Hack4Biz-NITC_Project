@@ -102,6 +102,41 @@ export const HealthResponse = z.object({
   explanation: HealthExplanation.nullable(),
 });
 
+/** How the principal comes back: equal yearly payments (annuity), equal principal, or principal shares agreed with the bank. */
+export const RepayMethod = z.enum(['equal', 'annuity', 'agreed']);
+export type RepayMethod = z.infer<typeof RepayMethod>;
+/** A year's cash against its payment: covered with room to spare (`safeCover`), covered with less, or not covered. */
+export const RepayFit = z.enum(['ok', 'tight', 'short']);
+export type RepayFit = z.infer<typeof RepayFit>;
+/**
+ * [ASM §2-Q3] [ASM §AppC-N3] Could the business repay the lead option's amount over several years? One schedule per
+ * term and method, each year against the cash the business generates. A business assumption [ASM §5.2]: no product of
+ * the catalogue runs past 365 days, and the option itself is repaid from its named source.
+ */
+export const RepaymentPlan = z.object({
+  /** Cash over payment from which a year is `ok` (1.2 = 20% to spare). */
+  safeCover: z.number(),
+  /** cash[k − 1]: what year k leaves to repay new debt. */
+  cash: z.array(TracedNumber),
+  terms: z.array(z.object({
+    years: z.number().int(),
+    /** The method that fits this term; null when none covers every year. */
+    suggested: RepayMethod.nullable(),
+    methods: z.array(z.object({
+      method: RepayMethod,
+      /** The tightest year's. */
+      fit: RepayFit,
+      totalInterest: TracedNumber,
+      rows: z.array(z.object({
+        year: z.number().int(), interest: z.number(), principal: z.number(), total: TracedNumber,
+        /** Cash of the year minus the payment; negative when it falls short. */
+        left: z.number(),
+        fit: RepayFit,
+      })),
+    })),
+  })),
+});
+
 // GET /cases/{id}/dossier: type, top option, comparison, VPBank option, documents, non-loan plan
 export const DossierResponse = z.object({
   caseId,
@@ -122,6 +157,8 @@ export const DossierResponse = z.object({
   // feasible one (null when it does not), and the sum of the non-loan options with an amount (null when none has one).
   cheaperBy: TracedNumber.nullable().optional(),
   nonLoanTotal: TracedNumber.nullable().optional(),
+  /** Yearly repayment plan of the lead option; null when no loan is advised. */
+  repayment: RepaymentPlan.nullable().optional(),
   draft: DossierDraft.nullable(),
   rmNote: z.string(),
 });

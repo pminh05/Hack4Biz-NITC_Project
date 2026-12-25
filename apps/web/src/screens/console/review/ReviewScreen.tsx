@@ -33,7 +33,7 @@ const T = ui.console.review;
 const HAS_RUN = ['draft', 'pending', 'approved', 'returned'];
 type Part = 'health' | 'reco' | 'docs';
 /** The phone tab that holds each section the summary links to; the preview sits above the tabs. */
-const TAB_OF: Record<SectionKey, Part | null> = { health: 'health', compare: 'reco', reco: 'reco', docs: 'docs', preview: null };
+const TAB_OF: Record<SectionKey, Part | null> = { health: 'health', compare: 'reco', repayment: 'reco', reco: 'reco', docs: 'docs', preview: null };
 
 /** The page header of the open case, as the design draws it: "Hàng đợi / Anh Minh", persona and industry with
  *  the status and scope pills, then its facts. The shell leaves this screen's header to it. */
@@ -94,7 +94,7 @@ export function ReviewScreen() {
       docs: <VStack id={sectionId('docs')}><DocsSection d={d} h={h} /></VStack>,
     };
     const hasCompare = h.forecast.need > 0 && d.ranking.length > 0;
-    const links: SectionKey[] = ['health', ...(hasCompare ? (['compare'] as const) : []), 'reco', 'docs', 'preview'];
+    const links: SectionKey[] = ['health', ...(d.repayment ? (['repayment'] as const) : []), ...(hasCompare ? (['compare'] as const) : []), 'reco', 'docs', 'preview'];
     const summary = <Summary h={h} d={d} sections={links} onJump={(k) => TAB_OF[k] && setTab(TAB_OF[k])} />;
     const side = (
       <VStack gap={4}>

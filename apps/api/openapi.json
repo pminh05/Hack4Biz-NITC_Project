@@ -1858,6 +1858,16 @@
               }
             ]
           },
+          "repayment": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RepaymentPlan"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "draft": {
             "anyOf": [
               {
@@ -3675,6 +3685,132 @@
           "date",
           "name",
           "src"
+        ],
+        "additionalProperties": false
+      },
+      "RepayFit": {
+        "type": "string",
+        "enum": [
+          "ok",
+          "tight",
+          "short"
+        ]
+      },
+      "RepayMethod": {
+        "type": "string",
+        "enum": [
+          "equal",
+          "annuity",
+          "agreed"
+        ]
+      },
+      "RepaymentPlan": {
+        "type": "object",
+        "properties": {
+          "safeCover": {
+            "type": "number"
+          },
+          "cash": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TracedNumber"
+            }
+          },
+          "terms": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "years": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "suggested": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/RepayMethod"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "methods": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "method": {
+                        "$ref": "#/components/schemas/RepayMethod"
+                      },
+                      "fit": {
+                        "$ref": "#/components/schemas/RepayFit"
+                      },
+                      "totalInterest": {
+                        "$ref": "#/components/schemas/TracedNumber"
+                      },
+                      "rows": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "year": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            "interest": {
+                              "type": "number"
+                            },
+                            "principal": {
+                              "type": "number"
+                            },
+                            "total": {
+                              "$ref": "#/components/schemas/TracedNumber"
+                            },
+                            "left": {
+                              "type": "number"
+                            },
+                            "fit": {
+                              "$ref": "#/components/schemas/RepayFit"
+                            }
+                          },
+                          "required": [
+                            "year",
+                            "interest",
+                            "principal",
+                            "total",
+                            "left",
+                            "fit"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    },
+                    "required": [
+                      "method",
+                      "fit",
+                      "totalInterest",
+                      "rows"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "years",
+                "suggested",
+                "methods"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "safeCover",
+          "cash",
+          "terms"
         ],
         "additionalProperties": false
       },

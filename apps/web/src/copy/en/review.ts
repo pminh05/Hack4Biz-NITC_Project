@@ -12,7 +12,7 @@ export const review = {
     note: "Bizziz's note for the RM",
     yourNote: "RM's note",
     jump: 'Go to',
-    nav: { health: 'Cash flow', compare: 'Collateral & repayment source', reco: 'Options', docs: 'Documents', preview: 'What the customer sees' },
+    nav: { health: 'Cash flow', repayment: 'Repayment plan', compare: 'Collateral & repayment source', reco: 'Options', docs: 'Documents', preview: 'What the customer sees' },
   },
   wait: {
     none: 'No analysis for this case yet. The customer must allow data sharing and the accountant must check the figures first.',

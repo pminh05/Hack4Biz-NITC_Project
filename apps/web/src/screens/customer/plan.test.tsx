@@ -1,5 +1,5 @@
 import { findBanned, findCodes, STEP_NAMES, type CaseStatus } from '@biz/contracts';
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, expect, test, vi } from 'vitest';
 import { App } from '../../App.tsx';
 import { resetLanding } from '../../lib/landing.ts';
@@ -121,6 +121,41 @@ async function sourceOf(display: string) {
   fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Escape' });
   return sheet;
 }
+
+// Mentor feedback 26/12: interest, principal and total each year under three methods, against the business's cash
+// [ASM §2-Q3] [ASM §AppC-N3].
+test('the yearly repayment plan: a term, the suggested method, each year against the cash; no plan without a loan', async () => {
+  api('SME0009', 'approved', health9, (p) => (p === '/cases/SME0009/dossier' ? { body: dossier9 } : undefined));
+  const borrow = open('/app/plan', 'SME0009');
+  expect(await screen.findByText('Kế hoạch trả nợ theo năm')).toBeTruthy();
+  expect(seen()).toContain('danh mục chưa có khoản vay nhiều năm'); // said to be an assumption [ASM §5.2]
+  const rows = () => within(screen.getAllByRole('table').at(-1)!).getAllByRole('row').slice(1).map((r) => {
+    const row = r.cloneNode(true) as HTMLElement;
+    row.querySelectorAll('dialog').forEach((d) => d.remove());
+    return [...row.querySelectorAll('td')].map((c) => c.textContent);
+  });
+  // 5,306 tr at 10.36% over 3 years, equal principal.
+  expect(seen()).toContain('Gốc trả đều là hợp');
+  expect(rows()).toEqual([
+    ['1', '550 tr', '1,77 tỷ', '2,32 tỷ', '3,39 tỷ', '1,08 tỷĐủ'],
+    ['2', '366 tr', '1,77 tỷ', '2,14 tỷ', '4,19 tỷ', '2,05 tỷĐủ'],
+    ['3', '183 tr', '1,77 tỷ', '1,95 tỷ', '4,19 tỷ', '2,24 tỷĐủ'],
+  ]);
+  // Over 2 years year 1 is tight under every method: the fixed payment is suggested and shown.
+  fireEvent.click(screen.getByRole('radio', { name: '2 năm' }));
+  expect(seen()).toContain('Niên kim cố định là cách đỡ căng nhất');
+  expect(rows().map((r) => r[3])).toEqual(['3,07 tỷ', '3,07 tỷ']);
+  fireEvent.click(screen.getByRole('radio', { name: 'Gốc trả đều' }));
+  expect(rows()[0]).toEqual(['1', '550 tr', '2,65 tỷ', '3,2 tỷ', '3,39 tỷ', '192 trSát']);
+  expect(await sourceOf('3,2 tỷ')).toContain('gốc = 5.306.000.000 ₫ / 2 năm = 2.653.000.000 ₫');
+  plainOnly();
+  borrow.unmount();
+  resetLanding();
+  api('SME0007', 'approved', health7, (p) => (p === '/cases/SME0007/dossier' ? { body: dossier7 } : undefined));
+  open('/app/plan', 'SME0007');
+  expect(await screen.findByRole('heading', { name: 'Chưa nên vay lúc này' })).toBeTruthy();
+  expect(seen()).not.toContain('Kế hoạch trả nợ theo năm');
+});
 
 test('the plan\'s "cheaper by" and non-loan total are the server\'s figures, with their source', async () => {
   api('SME0009', 'approved', health9, (p) => (p === '/cases/SME0009/dossier' ? { body: dossier9 } : undefined));

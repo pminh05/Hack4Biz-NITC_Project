@@ -11,8 +11,10 @@ import { Clock } from 'lucide-react';
 import { Fragment } from 'react';
 import { ui } from '../../copy/index.ts';
 import { useDemo } from '../../demo/state.ts';
+import { usePhoneApp } from '../../lib/persona.ts';
 import { fill, tpl } from '../../lib/tpl.tsx';
 import { Num } from '../../parts/Num.tsx';
+import { RepaymentCard } from '../../parts/RepaymentCard.tsx';
 import { Callout, Pill } from './bits.tsx';
 import { ActsCard, NotEligibleCard, RmNote } from './NoLoan.tsx';
 import { AdviceCard, Bullets, Excluded, SideCard, Stat, TwoCol } from './PlanParts.tsx';
@@ -101,6 +103,7 @@ function Others({ d, v }: { d: Dossier; v: ForecastView }) {
 /** Phương án nên vay: borrow, partial, or not eligible yet; then the way to the documents [ASM §6.2-Recommend] [ASM §6.3]. */
 export function OfferView({ d, v }: { d: Dossier; v: ForecastView }) {
   const offer = offerOf(d, v);
+  const isPhone = usePhoneApp();
   const acts = actsOf(d, v);
   const vpb = vpbLines(d, v);
   const left = (
@@ -112,6 +115,7 @@ export function OfferView({ d, v }: { d: Dossier; v: ForecastView }) {
         </Callout>
       )}
       <RmNote note={d.rmNote} />
+      {d.top && d.repayment && <RepaymentCard plan={d.repayment} top={d.top} isPhone={isPhone} />}
       {offer && (
         <Card padding={5}>
           <VStack gap={2}>

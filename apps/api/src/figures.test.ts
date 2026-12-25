@@ -44,6 +44,12 @@ describe('figures the customer screens show, with their source (finding 27)', ()
     expect((await dossier('SME1136')).cheaperBy).toBeNull(); // the next option costs less: no "cheaper by"
     const d7 = await dossier('SME0007');
     expect([d7.cheaperBy, d7.nonLoanTotal?.value]).toEqual([null, 1_653_126_000]); // no lead option; three amounts
+    // The yearly repayment plan [ASM §2-Q3] [ASM §AppC-N3]: 5.306 tr at 10,36%, a half of the principal in year 1 of 2.
+    // The RM reviews the same plan the owner reads; no loan advised, no plan.
+    expect(d9.repayment!.terms[0]!.methods[0]!.rows[0]).toMatchObject({ interest: 549_701_600, principal: 2_653_000_000, total: { value: 3_202_701_600 }, fit: 'tight' });
+    const figures = (d: typeof d9) => d.repayment!.terms.map((x) => [x.years, x.suggested, x.methods.map((m) => m.rows.map((y) => [y.total.value, y.left, y.fit]))]);
+    expect(figures(await dossier('SME0009', 'rm'))).toEqual(figures(d9)); // the wording differs: the owner reads no case id
+    expect(d7.repayment).toBeNull();
   });
 });
 

@@ -11,7 +11,7 @@ export const review = {
     note: 'Bizziz ghi chú cho chuyên viên',
     yourNote: 'Ghi chú của chuyên viên',
     jump: 'Đi tới phần',
-    nav: { health: 'Dòng tiền', compare: 'Tài sản bảo đảm & nguồn trả nợ', reco: 'Phương án', docs: 'Giấy tờ', preview: 'Khách sẽ thấy' },
+    nav: { health: 'Dòng tiền', repayment: 'Kế hoạch trả nợ', compare: 'Tài sản bảo đảm & nguồn trả nợ', reco: 'Phương án', docs: 'Giấy tờ', preview: 'Khách sẽ thấy' },
   },
   wait: {
     none: 'Hồ sơ này chưa có bản phân tích. Khách cần đồng ý dữ liệu và kế toán kiểm số liệu trước.',

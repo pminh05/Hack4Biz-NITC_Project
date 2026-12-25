@@ -16,6 +16,7 @@ import type { Res } from '../../../api.ts';
 import { LANG, ui } from '../../../copy/index.ts';
 import { PHONE_QUERY } from '../../../demo/state.ts';
 import { Num } from '../../../parts/Num.tsx';
+import { RepaymentCard } from '../../../parts/RepaymentCard.tsx';
 import { dm, dmy, pct, short } from '../../../lib/format.ts';
 import { TypeToken } from '../Tokens.tsx';
 import { optionName, plain } from '../../../lib/words.ts';
@@ -171,6 +172,9 @@ export function RecoSection({ d, h }: { d: Dossier; h: Health }) {
           <Lines title={T.benefits} items={d.draft.benefits.map((x) => plain(x, cf.weeks))} />
         </Grid>
       ) : <Text color="secondary">{T.noDraft}</Text>}
+      {d.top && d.repayment && (
+        <VStack id={sectionId('repayment')}><RepaymentCard plan={d.repayment} top={d.top} isPhone={isPhone} /></VStack>
+      )}
       {cf.need > 0 && d.ranking.length > 0 && (
         <Card padding={5}>
           {/* The summary's "Tài sản bảo đảm & nguồn trả nợ" lands here: the table holds both per option. */}
